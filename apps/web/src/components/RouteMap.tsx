@@ -110,6 +110,8 @@ export function RouteMap({ latDeg, lngDeg }: { latDeg?: number[]; lngDeg?: numbe
             style={{
               left: `${(tile.left / WIDTH) * 100}%`,
               top: `${(tile.top / HEIGHT) * 100}%`,
+              width: `${(TILE / WIDTH) * 100}%`,
+              height: `${(TILE / HEIGHT) * 100}%`,
             }}
             draggable={false}
             loading="lazy"

@@ -367,8 +367,6 @@ footer {
 }
 .route-map-tile {
   position: absolute;
-  width: 25%;
-  height: 80%;
   object-fit: cover;
   user-select: none;
   pointer-events: none;

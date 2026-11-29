@@ -115,9 +115,10 @@ describe('ActivityDetail', () => {
     expect(screen.getByText('Race')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Route' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open map on OpenStreetMap' })).toBeTruthy();
-    expect(document.querySelector('.route-map-tile')?.getAttribute('src')).toContain(
-      'tile.openstreetmap.org',
-    );
+    const tile = document.querySelector('.route-map-tile') as HTMLElement | null;
+    expect(tile?.getAttribute('src')).toContain('tile.openstreetmap.org');
+    expect(tile?.style.width).toBe('40%');
+    expect(tile?.style.height).toBe('80%');
     expect(screen.getAllByRole('img').length).toBeGreaterThan(0);
     expect(await screen.findByText(/No similar activities yet/)).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/activities/a1', { token: 'tok' });
