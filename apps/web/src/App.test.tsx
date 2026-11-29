@@ -203,6 +203,7 @@ describe('App auth flow', () => {
       query: { limit: '100' },
     });
 
+    fireEvent.click(screen.getByRole('button', { name: 'menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sign Out' }));
 
     expect(clearTokens).toHaveBeenCalledTimes(1);
@@ -222,6 +223,7 @@ describe('App auth flow', () => {
         body: { limit: 100, types: ['RUN'] },
       }),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'menu' }));
     expect(screen.getByRole('link', { name: 'Advanced search' }).getAttribute('aria-current')).toBe(
       'page',
     );

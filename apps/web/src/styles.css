@@ -82,27 +82,56 @@ header .sources {
 header h1 {
   margin-right: auto;
 }
-.header-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
+.menu-wrap {
+  position: relative;
   margin-left: auto;
 }
-.header-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  padding: 6px 10px;
+.hamburger {
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 14px;
-}
-.header-nav a:hover,
-.header-nav a.active {
   color: var(--text);
-  background: var(--hover);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 6px 12px;
 }
-.header-nav a.active {
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: 6px;
+  z-index: 50;
+}
+.menu a,
+.menu button {
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  text-align: left;
+  text-decoration: none;
+}
+.menu a:hover,
+.menu button:hover {
+  background: var(--border);
+}
+.menu a.active {
   color: var(--accent);
+}
+.menu .menu-signout {
+  color: var(--danger);
 }
 a:focus-visible,
 button:focus-visible,

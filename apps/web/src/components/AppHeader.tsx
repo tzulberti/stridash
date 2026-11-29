@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../lib/i18n/index';
 
 export function AppHeader(props: {
@@ -11,6 +12,30 @@ export function AppHeader(props: {
 }) {
   const { current, goHome, openSearch, openConnections, openGear, openSettings, signOut } = props;
   const active = (name: string) => (current === name ? 'active' : undefined);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close the hamburger on an outside click or Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const navigate = (action: () => void) => {
+    setMenuOpen(false);
+    action();
+  };
 
   return (
     <header>
@@ -20,60 +45,77 @@ export function AppHeader(props: {
         title={t('nav.brandTitle')}
         onClick={(e) => {
           e.preventDefault();
-          goHome();
+          navigate(goHome);
         }}
       >
         <h1>🦾 Stridash</h1>
       </a>
-      <nav className="header-nav" aria-label="Primary">
-        <a
-          href="/search"
-          className={active('search')}
-          aria-current={current === 'search' ? 'page' : undefined}
+      <div className="menu-wrap" ref={menuRef}>
+        <button
+          type="button"
+          className="hamburger"
+          aria-label={t('nav.menu')}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
           onClick={(e) => {
-            e.preventDefault();
-            openSearch();
+            e.stopPropagation();
+            setMenuOpen((open) => !open);
           }}
         >
-          {t('nav.search')}
-        </a>
-        <a
-          href="/connections"
-          className={active('connections')}
-          aria-current={current === 'connections' ? 'page' : undefined}
-          onClick={(e) => {
-            e.preventDefault();
-            openConnections();
-          }}
-        >
-          {t('nav.providers')}
-        </a>
-        <a
-          href="/gear"
-          className={active('gear')}
-          aria-current={current === 'gear' ? 'page' : undefined}
-          onClick={(e) => {
-            e.preventDefault();
-            openGear();
-          }}
-        >
-          {t('nav.gear')}
-        </a>
-        <a
-          href="/settings"
-          className={active('settings')}
-          aria-current={current === 'settings' ? 'page' : undefined}
-          onClick={(e) => {
-            e.preventDefault();
-            openSettings();
-          }}
-        >
-          {t('nav.settings')}
-        </a>
-        <button type="button" className="btn ghost small" onClick={signOut}>
-          {t('nav.signOut')}
+          ☰
         </button>
-      </nav>
+        {menuOpen && (
+          <nav id="primary-navigation" className="menu" aria-label="Primary">
+            <a
+              href="/search"
+              className={active('search')}
+              aria-current={current === 'search' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(openSearch);
+              }}
+            >
+              {t('nav.search')}
+            </a>
+            <a
+              href="/connections"
+              className={active('connections')}
+              aria-current={current === 'connections' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(openConnections);
+              }}
+            >
+              {t('nav.providers')}
+            </a>
+            <a
+              href="/gear"
+              className={active('gear')}
+              aria-current={current === 'gear' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(openGear);
+              }}
+            >
+              {t('nav.gear')}
+            </a>
+            <a
+              href="/settings"
+              className={active('settings')}
+              aria-current={current === 'settings' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(openSettings);
+              }}
+            >
+              {t('nav.settings')}
+            </a>
+            <button type="button" className="menu-signout" onClick={() => navigate(signOut)}>
+              {t('nav.signOut')}
+            </button>
+          </nav>
+        )}
+      </div>
     </header>
   );
 }
