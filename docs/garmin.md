@@ -191,8 +191,8 @@ files; iGPSPORT head-unit files do not carry them):
 `verticalOscillationM, stanceTimePct, verticalRatioPct, stepLengthM,
 respirationRate, staminaPct`.
 
-GPS routes (`latDeg`/`lngDeg`) are stored from the FIT and rendered as a
-dependency-free SVG track on `/activity/:id`, with an OpenStreetMap link; swims
+GPS routes (`latDeg`/`lngDeg`) are stored from the FIT and rendered over
+OpenStreetMap raster tiles with an SVG route overlay on `/activity/:id`; swims
 and other pool/manual activities legitimately have no GPS stream.
 
 Unit gotchas: `fit-file-parser` rescales `distance`/`altitude` per

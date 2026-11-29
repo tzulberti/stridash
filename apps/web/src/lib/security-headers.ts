@@ -13,7 +13,7 @@ export const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   "frame-ancestors 'none'",
   "form-action 'self'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://tile.openstreetmap.org",
   "font-src 'self' data:",
   // React writes inline style attributes (chart colours); no inline scripts.
   "style-src 'self' 'unsafe-inline'",

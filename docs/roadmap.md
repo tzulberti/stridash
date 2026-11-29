@@ -218,7 +218,7 @@ active state, focus/hover system, wider content column).
       (`docs/advanced-search.md`)
 - [x] Garmin activity classification + GPS route view — `eventType` is stored
       as `activities.tags` (empty for `uncategorized`), and the activity page
-      renders the stored `latDeg`/`lngDeg` FIT track as a dependency-free SVG
+      renders the stored `latDeg`/`lngDeg` FIT track over OpenStreetMap tiles
       with an OpenStreetMap link
 - [ ] Direct BLE pairing to the Omron scale on mobile (bypass cloud)
 - [x] Production Docker Compose: single API + web image, Postgres volume,
