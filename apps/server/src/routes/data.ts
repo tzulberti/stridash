@@ -13,6 +13,7 @@ import { resyncZwiftActivity } from '../services/zwift-sync.js';
 import { serializeRow } from '../serialize.js';
 import { uuidParam } from '../params.js';
 import { createApiToken, listApiTokens, revokeApiToken } from '../services/api-tokens.js';
+import { fetchActivityWeather } from '../services/weather.js';
 
 const ACTIVITY_TYPES = [
   'RUN',
@@ -626,6 +627,62 @@ export function dataRoutes(env: Env): Hono<{ Variables: { userId: string } }> {
     return c.json({ items: items.map(serializeRow) });
   });
 
+  /** On-demand activity weather, cached on the activity row. No GPS means no
+   * weather (indoor/pool/manual activities). */
+  routes.get('/activities/:id/weather', async (c) => {
+    const id = uuidParam(c);
+    if (!id) return c.json({ error: 'Invalid activity id' }, 400);
+    const activity = await prisma.activity.findFirst({
+      where: { id, userId: c.get('userId') },
+      select: { id: true, startTime: true, durationS: true, weather: true },
+    });
+    if (!activity) return c.json({ error: 'Not found' }, 404);
+    if (activity.weather) return c.json(activity.weather);
+
+    const points = await prisma.activityDataPoint.findMany({
+      where: { activityId: id },
+      select: { series: true },
+    });
+    let lat: number | undefined;
+    let lng: number | undefined;
+    for (const point of points) {
+      const series = point.series as { latDeg?: unknown; lngDeg?: unknown };
+      const lats = Array.isArray(series.latDeg) ? series.latDeg : [];
+      const lngs = Array.isArray(series.lngDeg) ? series.lngDeg : [];
+      for (let i = 0; i < Math.min(lats.length, lngs.length); i++) {
+        if (Number.isFinite(lats[i]) && Number.isFinite(lngs[i])) {
+          lat = lats[i] as number;
+          lng = lngs[i] as number;
+          break;
+        }
+      }
+      if (lat !== undefined && lng !== undefined) break;
+    }
+    if (lat === undefined || lng === undefined) {
+      return c.json({
+        source: 'open-meteo',
+        fetchedAt: new Date().toISOString(),
+        latitude: 0,
+        longitude: 0,
+        intervalMinutes: 30,
+        samples: [],
+        reason: 'no GPS stream',
+      });
+    }
+
+    try {
+      const weather = await fetchActivityWeather(lat, lng, activity.startTime, activity.durationS);
+      await prisma.activity.update({
+        where: { id },
+        data: { weather: weather as unknown as Prisma.InputJsonValue },
+      });
+      return c.json(weather);
+    } catch (err) {
+      console.error('[weather] activity fetch failed:', err);
+      return c.json({ error: 'Weather unavailable' }, 502);
+    }
+  });
+
   routes.get('/activities/:id', async (c) => {
     const id = uuidParam(c);
     if (!id) return c.json({ error: 'Invalid activity id' }, 400);
@@ -731,6 +788,10 @@ export function dataRoutes(env: Env): Hono<{ Variables: { userId: string } }> {
         );
         results.push({ provider: s.connection.provider, status: 'error', error: message });
       }
+    }
+    // GPS/start/duration may have changed; let the next detail view re-sample.
+    if (results.some((r) => r.status === 'ok')) {
+      await prisma.activity.update({ where: { id }, data: { weather: Prisma.DbNull } });
     }
     return c.json({ results });
   });

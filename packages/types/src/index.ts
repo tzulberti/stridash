@@ -155,6 +155,33 @@ export interface SyncLog {
 export type ActivityType =
   'RUN' | 'RIDE' | 'VIRTUAL_RIDE' | 'WALK' | 'HIKE' | 'SWIM' | 'WORKOUT' | 'OTHER';
 
+/** One 30-minute weather sample for an activity. Times are UTC ISO strings;
+ * clients render them in the viewer's local timezone. */
+export interface ActivityWeatherSample {
+  time: string;
+  temperatureC: number | null;
+  apparentTemperatureC: number | null;
+  precipitationMm: number | null;
+  rainMm: number | null;
+  weatherCode: number | null;
+  windSpeedKmh: number | null;
+  windDirectionDeg: number | null;
+  humidityPct: number | null;
+  cloudCoverPct: number | null;
+  isDay: boolean | null;
+}
+
+export interface ActivityWeather {
+  source: 'open-meteo';
+  fetchedAt: string;
+  latitude: number;
+  longitude: number;
+  intervalMinutes: number;
+  samples: ActivityWeatherSample[];
+  /** Set when weather cannot be derived (e.g. an activity with no GPS stream). */
+  reason?: string;
+}
+
 export interface Activity {
   id: string;
   userId: string;
@@ -164,6 +191,8 @@ export interface Activity {
   type: ActivityType;
   /** provider activity classifications/tags (Garmin eventType such as "race") */
   tags?: string[];
+  /** cached on-demand weather samples; detail endpoint only */
+  weather?: ActivityWeather | null;
   startTime: string; // ISO datetime — dedup key component
   durationS: number;
   movingTimeS: number | null;

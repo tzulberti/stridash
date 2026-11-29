@@ -443,6 +443,8 @@ model Activity {
   /// /api/activities/:id); null for providers with no richer endpoint than
   /// the list row (iGPSPORT's FIT already lives in the series table)
   detailRaw    Json?        @map("detail_raw")
+  /// Cached Open-Meteo samples (30-minute activity intervals; see services/weather.ts)
+  weather      Json?
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
 

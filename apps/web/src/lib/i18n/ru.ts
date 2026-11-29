@@ -326,5 +326,9 @@ export const ru: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Теги активности',
   'detail.route': 'Маршрут',
+  'detail.weather': 'Погода',
+  'detail.rain': 'дождь',
+  'detail.wind': 'ветер',
+  'detail.weatherSource': 'Open-Meteo · выборки каждые 30 мин',
   'detail.openMap': 'Открыть карту на OpenStreetMap',
 };

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Activity } from '@stridash/types';
-import { ActivityDetail } from './ActivityDetail';
+import { ActivityDetail, weatherIcon } from './ActivityDetail';
 import { setLang } from '../lib/i18n/index';
 import { setLocale, setUnit } from '../lib/format';
 
@@ -73,6 +73,43 @@ function mockDetail(overrides: Record<string, unknown> = {}) {
       return { items: [{ ...activity, ...overrides, series }] };
     }
     if (path === '/activities/a1/similar') return { items: [] };
+    if (path === '/activities/a1/weather') {
+      return {
+        source: 'open-meteo',
+        fetchedAt: '2026-11-20T08:01:00.000Z',
+        latitude: 1.29,
+        longitude: 103.8,
+        intervalMinutes: 30,
+        samples: [
+          {
+            time: '2026-11-20T08:00:00.000Z',
+            temperatureC: 24.6,
+            apparentTemperatureC: 25.6,
+            precipitationMm: 0.2,
+            rainMm: 0.2,
+            weatherCode: 53,
+            windSpeedKmh: 7,
+            windDirectionDeg: 180,
+            humidityPct: 85,
+            cloudCoverPct: 90,
+            isDay: true,
+          },
+          {
+            time: '2026-11-20T08:30:00.000Z',
+            temperatureC: 26.4,
+            apparentTemperatureC: 27.0,
+            precipitationMm: 0,
+            rainMm: 0,
+            weatherCode: 1,
+            windSpeedKmh: 5,
+            windDirectionDeg: 170,
+            humidityPct: 80,
+            cloudCoverPct: 20,
+            isDay: true,
+          },
+        ],
+      };
+    }
     if (path === '/activities/a1/resync') {
       return { results: [{ provider: 'GARMIN', status: 'ok' }] };
     }
@@ -122,6 +159,18 @@ describe('ActivityDetail', () => {
     expect(screen.getAllByRole('img').length).toBeGreaterThan(0);
     expect(await screen.findByText(/No similar activities yet/)).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/activities/a1', { token: 'tok' });
+  });
+
+  it('renders the cached 30-minute weather samples', async () => {
+    mockDetail();
+    render(<ActivityDetail {...baseProps} />);
+
+    expect(await screen.findByRole('heading', { name: 'Weather' })).toBeTruthy();
+    expect(screen.getByText('25°C')).toBeTruthy();
+    expect(screen.getAllByText('0.2 mm rain')).toHaveLength(1);
+    expect(screen.getByText('7 km/h wind')).toBeTruthy();
+    expect(screen.getByText('Open-Meteo · sampled every 30 min')).toBeTruthy();
+    expect(apiMock).toHaveBeenCalledWith('/activities/a1/weather', { token: 'tok' });
   });
 
   it('shows not-found and fetch errors', async () => {
@@ -215,6 +264,22 @@ describe('ActivityDetail', () => {
     expect(await screen.findByRole('heading', { name: 'Compare' })).toBeTruthy();
     expect((await screen.findAllByText(/Other Ride/)).length).toBeGreaterThan(0);
     expect(apiMock).toHaveBeenCalledWith('/activities/a2', { token: 'tok' });
+  });
+
+  it('maps WMO weather codes to compact icons', () => {
+    expect(weatherIcon(null)).toBe('🌡️');
+    expect(weatherIcon(0)).toBe('☀️');
+    expect(weatherIcon(1)).toBe('🌤️');
+    expect(weatherIcon(3)).toBe('☁️');
+    expect(weatherIcon(45)).toBe('🌫️');
+    expect(weatherIcon(50)).toBe('🌡️');
+    expect(weatherIcon(51)).toBe('🌦️');
+    expect(weatherIcon(61)).toBe('🌧️');
+    expect(weatherIcon(71)).toBe('🌨️');
+    expect(weatherIcon(80)).toBe('🌦️');
+    expect(weatherIcon(85)).toBe('🌨️');
+    expect(weatherIcon(95)).toBe('⛈️');
+    expect(weatherIcon(99)).toBe('⛈️');
   });
 
   it('toggles the shared X axis and persists it in the URL', async () => {

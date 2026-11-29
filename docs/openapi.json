@@ -1598,6 +1598,64 @@
         }
       }
     },
+    "/api/activities/{id}/weather": {
+      "get": {
+        "tags": [
+          "activities"
+        ],
+        "summary": "Activity weather samples",
+        "description": "Fetches Open-Meteo weather at the activity start GPS coordinate for the start and every 30 elapsed minutes, then caches the result on the activity. Returns no samples for activities without GPS.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/activities/{id}/similar": {
       "get": {
         "tags": [

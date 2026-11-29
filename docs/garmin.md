@@ -195,6 +195,14 @@ GPS routes (`latDeg`/`lngDeg`) are stored from the FIT and rendered over
 OpenStreetMap raster tiles with an SVG route overlay on `/activity/:id`; swims
 and other pool/manual activities legitimately have no GPS stream.
 
+The activity page also shows weather at the start coordinate for the start and
+every **30 elapsed minutes**. Samples are fetched on demand from
+[Open-Meteo](https://open-meteo.com/) (no API key), using its 15-minute recent
+history when available and hourly archive data for older activities, then
+cached in `activities.weather` so reopening the page does not call the provider
+again. Times are stored in UTC and displayed in the viewer's local timezone;
+activities without a GPS stream skip the section.
+
 Unit gotchas: `fit-file-parser` rescales `distance`/`altitude` per
 `lengthUnit`, but leaves `vertical_oscillation` and `step_length` in raw
 **millimetres** — the parser divides by 1000.

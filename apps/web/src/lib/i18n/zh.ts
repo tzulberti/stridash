@@ -322,5 +322,9 @@ export const zh: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '活动标签',
   'detail.route': '路线',
+  'detail.weather': '天气',
+  'detail.rain': '降雨',
+  'detail.wind': '风',
+  'detail.weatherSource': 'Open-Meteo · 每 30 分钟采样',
   'detail.openMap': '在 OpenStreetMap 上打开地图',
 };

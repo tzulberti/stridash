@@ -3,7 +3,7 @@
  * database and docker-compose db are never touched.
  */
 
-import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 
 // the sync service is the network boundary — mocked so the route/DB/persistence
@@ -121,6 +121,7 @@ describe('health', () => {
     expect((body.paths as Json)['/api/export/csv']).toBeTruthy();
     expect(JSON.stringify((body.paths as Json)['/api/activities'])).toContain('distanceMinM');
     expect((body.paths as Json)['/api/activities/query']).toHaveProperty('query');
+    expect((body.paths as Json)['/api/activities/{id}/weather']).toBeTruthy();
   });
 });
 
@@ -935,6 +936,134 @@ describe('activities list', () => {
     expect(a.detailRaw).toBeTruthy();
     expect(a.notes).toBe('private note');
     expect(a.hrZonesMin).toEqual([1, 2, 3]);
+  });
+});
+
+// ─── Activity weather (on-demand Open-Meteo cache) ──────────────────────────
+
+describe('activity weather', () => {
+  let weatherRunId = '';
+  let weatherNoGpsId = '';
+  let weatherFailId = '';
+
+  function weatherResponse(): Response {
+    return new Response(
+      JSON.stringify({
+        minutely_15: {
+          time: ['2026-11-27T22:15', '2026-11-27T22:45', '2026-11-27T23:15'],
+          temperature_2m: [24.6, 24.7, 24.8],
+          apparent_temperature: [25.6, 25.7, 25.8],
+          precipitation: [0, 0.2, 0.4],
+          rain: [0, 0.2, 0.4],
+          weather_code: [1, 53, 61],
+          wind_speed_10m: [6, 7, 8],
+          wind_direction_10m: [170, 180, 190],
+          relative_humidity_2m: [85, 86, 87],
+          cloud_cover: [30, 80, 95],
+          is_day: [1, 1, 0],
+        },
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  }
+
+  beforeAll(async () => {
+    const aliceId = (
+      await prisma.user.findUniqueOrThrow({ where: { email: 'alice@test.stridash' } })
+    ).id;
+    const mk = (headline: string, startTime: string) =>
+      prisma.activity.create({
+        data: {
+          userId: aliceId,
+          headline,
+          type: 'RUN',
+          startTime: new Date(startTime),
+          durationS: 3_601,
+          distanceM: 10_000,
+          raw: { provider: 'GARMIN', sourceRow: {} },
+        },
+      });
+    const run = await mk('Weather run', '2026-11-27T22:15:16Z');
+    weatherRunId = run.id;
+    await prisma.activityDataPoint.create({
+      data: {
+        activityId: run.id,
+        provider: 'GARMIN',
+        sampleCount: 2,
+        series: {
+          latDeg: [1.294578, 1.2946],
+          lngDeg: [103.887323, 103.8874],
+        },
+      },
+    });
+
+    weatherNoGpsId = (await mk('Treadmill run', '2026-11-28T08:00:00Z')).id;
+    const fail = await mk('Weather failure run', '2026-11-28T09:00:00Z');
+    weatherFailId = fail.id;
+    await prisma.activityDataPoint.create({
+      data: {
+        activityId: fail.id,
+        provider: 'GARMIN',
+        sampleCount: 1,
+        series: { latDeg: [1.3], lngDeg: [103.9] },
+      },
+    });
+  }, 30_000);
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('fetches once, samples every 30 minutes and caches on the activity', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(weatherResponse());
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await app.request(`/api/activities/${weatherRunId}/weather`, authed(aliceToken));
+    expect(res.status).toBe(200);
+    const body = await json(res);
+    expect(body.source).toBe('open-meteo');
+    expect(body.intervalMinutes).toBe(30);
+    expect((body.samples as Json[]).map((s) => s.time)).toEqual([
+      '2026-11-27T22:15:16.000Z',
+      '2026-11-27T22:45:16.000Z',
+      '2026-11-27T23:15:16.000Z',
+    ]);
+    expect(body.samples).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const stored = await prisma.activity.findUniqueOrThrow({ where: { id: weatherRunId } });
+    expect(stored.weather).toBeTruthy();
+
+    // cached response: no second provider call
+    const again = await app.request(`/api/activities/${weatherRunId}/weather`, authed(aliceToken));
+    expect(again.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns no samples for an activity without GPS', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await app.request(`/api/activities/${weatherNoGpsId}/weather`, authed(aliceToken));
+    expect(res.status).toBe(200);
+    const body = await json(res);
+    expect(body.samples).toEqual([]);
+    expect(body.reason).toBe('no GPS stream');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('scopes weather to the owner', async () => {
+    const res = await app.request(`/api/activities/${weatherRunId}/weather`, authed(bobToken));
+    expect(res.status).toBe(404);
+  });
+
+  it('answers 502 when the provider is unreachable', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('offline'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await app.request(`/api/activities/${weatherFailId}/weather`, authed(aliceToken));
+    expect(res.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(2); // forecast, then archive fallback
   });
 });
 

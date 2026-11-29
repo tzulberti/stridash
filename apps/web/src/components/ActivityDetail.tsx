@@ -1,5 +1,11 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
-import type { Activity, ChartChannelConfig, ChartProvider, Device } from '@stridash/types';
+import type {
+  Activity,
+  ActivityWeather,
+  ChartChannelConfig,
+  ChartProvider,
+  Device,
+} from '@stridash/types';
 import { api } from '../lib/api';
 import { t, type MsgKey } from '../lib/i18n/index';
 import {
@@ -11,6 +17,7 @@ import {
   fmtPace,
   fmtSpeed,
   fmtSplitTime,
+  fmtTime,
   numDelta,
   pctDelta,
   teMessageHuman,
@@ -62,6 +69,22 @@ const tagLabel = (tag: string): string =>
     .replaceAll('_', ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
+/** WMO weather code → a compact visual cue; details stay textual. */
+export function weatherIcon(code: number | null): string {
+  if (code === null) return '🌡️';
+  if (code === 0) return '☀️';
+  if (code <= 2) return '🌤️';
+  if (code === 3) return '☁️';
+  if (code === 45 || code === 48) return '🌫️';
+  if (code >= 51 && code <= 57) return '🌦️';
+  if (code >= 61 && code <= 67) return '🌧️';
+  if (code >= 71 && code <= 77) return '🌨️';
+  if (code >= 80 && code <= 82) return '🌦️';
+  if (code >= 85 && code <= 86) return '🌨️';
+  if (code >= 95) return '⛈️';
+  return '🌡️';
+}
+
 export function ActivityDetail({
   id,
   token,
@@ -81,6 +104,7 @@ export function ActivityDetail({
   /** detail row = list activity + the recording device (from /activities/:id) */
   const [act, setAct] = useState<(Activity & { device?: Device | null }) | null>(preview);
   const [rows, setRows] = useState<ActivitySeriesRow[] | null>(null);
+  const [weather, setWeather] = useState<ActivityWeather | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** shared X axis for the stream charts: elapsed time (default) or distance */
   const [xAxis, setXAxis] = useState<'time' | 'distance'>(() =>
@@ -124,6 +148,23 @@ export function ActivityDetail({
       alive = false;
     };
   }, [id, token, preview]);
+
+  // Weather is fetched lazily and cached server-side; activities without GPS
+  // return an empty sample list, which simply hides the section.
+  useEffect(() => {
+    let alive = true;
+    setWeather(null);
+    api<ActivityWeather>(`/activities/${id}/weather`, { token })
+      .then((w) => {
+        if (alive) setWeather(w);
+      })
+      .catch(() => {
+        if (alive) setWeather(null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id, token]);
 
   // ─── Force re-sync from the owning provider ────────────────────────────────
 
@@ -740,6 +781,33 @@ export function ActivityDetail({
         <section className="route-section">
           <h3>{t('detail.route')}</h3>
           <RouteMap latDeg={gps.latDeg} lngDeg={gps.lngDeg} />
+        </section>
+      ) : null}
+      {weather?.samples?.length ? (
+        <section className="weather-section">
+          <h3>{t('detail.weather')}</h3>
+          <div className="weather-strip">
+            {weather.samples.map((s) => (
+              <div key={s.time} className="weather-sample">
+                <div className="weather-time">{fmtTime(s.time)}</div>
+                <div className="weather-main">
+                  <span aria-hidden="true">{weatherIcon(s.weatherCode)}</span>
+                  <span>{s.temperatureC != null ? `${Math.round(s.temperatureC)}°C` : '—'}</span>
+                </div>
+                <div className="weather-detail">
+                  {s.precipitationMm != null
+                    ? `${s.precipitationMm.toFixed(1)} mm ${t('detail.rain')}`
+                    : '—'}
+                </div>
+                <div className="weather-detail">
+                  {s.windSpeedKmh != null
+                    ? `${Math.round(s.windSpeedKmh)} km/h ${t('detail.wind')}`
+                    : '—'}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="conn-sub weather-source">{t('detail.weatherSource')}</p>
         </section>
       ) : null}
       {error && <p className="error">{error}</p>}

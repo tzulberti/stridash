@@ -412,6 +412,44 @@ footer {
   font-size: 12px;
   color: var(--accent);
 }
+.weather-section {
+  margin: 18px 0;
+}
+.weather-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(124px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.weather-sample {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.weather-time {
+  color: var(--muted);
+  font-size: 12px;
+}
+.weather-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.weather-detail {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.weather-source {
+  margin-top: 6px;
+}
 
 /* remember-me checkbox on the login card */
 .remember-me {

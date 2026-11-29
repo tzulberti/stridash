@@ -220,6 +220,10 @@ active state, focus/hover system, wider content column).
       as `activities.tags` (empty for `uncategorized`), and the activity page
       renders the stored `latDeg`/`lngDeg` FIT track over OpenStreetMap tiles
       with an OpenStreetMap link
+- [x] Activity weather — on-demand Open-Meteo samples (no API key) at the
+      start GPS coordinate for the start and every 30 elapsed minutes, cached
+      in `activities.weather`; 15-minute recent data with an hourly archive
+      fallback, displayed in local time (2026-11)
 - [ ] Direct BLE pairing to the Omron scale on mobile (bypass cloud)
 - [x] Production Docker Compose: single API + web image, Postgres volume,
       Caddy TLS, migrations on startup

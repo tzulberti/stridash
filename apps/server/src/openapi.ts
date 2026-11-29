@@ -622,6 +622,21 @@ export function openapiDocument(version = '0.1.0') {
           responses: { '200': jsonResponse(object), '404': errorResponse },
         },
       },
+      '/api/activities/{id}/weather': {
+        get: {
+          tags: ['activities'],
+          summary: 'Activity weather samples',
+          description:
+            'Fetches Open-Meteo weather at the activity start GPS coordinate for the start and every 30 elapsed minutes, then caches the result on the activity. Returns no samples for activities without GPS.',
+          security: bearer,
+          parameters: [idParam],
+          responses: {
+            '200': jsonResponse(object),
+            '404': errorResponse,
+            '502': errorResponse,
+          },
+        },
+      },
       '/api/activities/{id}/similar': {
         get: {
           tags: ['activities'],

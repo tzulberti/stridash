@@ -326,5 +326,9 @@ export const hi: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'गतिविधि टैग',
   'detail.route': 'मार्ग',
+  'detail.weather': 'मौसम',
+  'detail.rain': 'बारिश',
+  'detail.wind': 'हवा',
+  'detail.weatherSource': 'Open-Meteo · हर 30 मिनट पर नमूने',
   'detail.openMap': 'OpenStreetMap पर मानचित्र खोलें',
 };

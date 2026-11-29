@@ -327,5 +327,9 @@ export const es: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Etiquetas de actividad',
   'detail.route': 'Ruta',
+  'detail.weather': 'Tiempo',
+  'detail.rain': 'lluvia',
+  'detail.wind': 'viento',
+  'detail.weatherSource': 'Open-Meteo · muestras cada 30 min',
   'detail.openMap': 'Abrir mapa en OpenStreetMap',
 };

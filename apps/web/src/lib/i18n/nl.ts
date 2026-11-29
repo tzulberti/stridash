@@ -329,5 +329,9 @@ export const nl: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Activiteitstags',
   'detail.route': 'Route',
+  'detail.weather': 'Weer',
+  'detail.rain': 'regen',
+  'detail.wind': 'wind',
+  'detail.weatherSource': 'Open-Meteo · steekproeven elke 30 min',
   'detail.openMap': 'Kaart openen op OpenStreetMap',
 };

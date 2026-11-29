@@ -70,6 +70,10 @@ export function fmtDate(iso: string | undefined): string {
     ? new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
     : '—';
 }
+/** Time-only label in the viewer's local timezone. */
+export function fmtTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+}
 
 /** Signed duration delta for the compare table: `+0:23` / `−1:05` / `+1:02:03`
  * (h:mm:ss beyond an hour), `null` when either side is unknown. */

@@ -128,6 +128,7 @@ don't map get parked in `raw` for later backfill.
 | `gear_id` | `uuid` (v7) FK → gear nullable | |
 | `device_id` | `uuid` (v7) FK → devices nullable | the recorder (watch / head unit); null for Zwift/Omron and not-yet-backfilled rows |
 | `notes` | text | edited in Stridash only (never pushed back) |
+| `weather` | jsonb nullable | on-demand Open-Meteo cache keyed to the activity; 30-minute samples at the start GPS coordinate (no GPS → null) |
 | `raw` | jsonb | original provider payload |
 | `created_at` / `updated_at` | timestamptz | |
 
@@ -164,8 +165,10 @@ npm run data:merge-activities -w @stridash/server -- --apply
 npm run data:merge-activities -w @stridash/server -- --user <uuid>  # one user
 ```
 
-The feed list uses a projection that omits `raw`, `detail_raw`, `notes` and
-`hr_zones_min`; `/activities/:id` still returns the full row plus its series.
+The feed list uses a projection that omits `raw`, `detail_raw`, `notes`,
+`hr_zones_min` and `weather`; `/activities/:id` still returns the full row plus
+its series, and `GET /api/activities/:id/weather` fetches/caches the weather
+samples on demand.
 
 ### `activity_sources`
 

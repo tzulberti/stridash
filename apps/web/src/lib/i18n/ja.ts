@@ -327,5 +327,9 @@ export const ja: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'アクティビティタグ',
   'detail.route': 'ルート',
+  'detail.weather': '天気',
+  'detail.rain': '雨',
+  'detail.wind': '風',
+  'detail.weatherSource': 'Open-Meteo · 30分ごとのサンプル',
   'detail.openMap': 'OpenStreetMap で地図を開く',
 };

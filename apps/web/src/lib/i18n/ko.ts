@@ -327,5 +327,9 @@ export const ko: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '활동 태그',
   'detail.route': '경로',
+  'detail.weather': '날씨',
+  'detail.rain': '비',
+  'detail.wind': '바람',
+  'detail.weatherSource': 'Open-Meteo · 30분 간격 샘플',
   'detail.openMap': 'OpenStreetMap에서 지도 열기',
 };
