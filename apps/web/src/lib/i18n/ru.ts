@@ -330,5 +330,9 @@ export const ru: Record<MsgKey, string> = {
   'detail.rain': 'дождь',
   'detail.wind': 'ветер',
   'detail.weatherSource': 'Open-Meteo · выборки каждые 30 мин',
+  'detail.avgPace': 'Средний темп',
+  'detail.maxSpeed': 'Макс. скорость',
+  'detail.allStats': 'Все показатели',
+  'detail.charts': 'Графики',
   'detail.openMap': 'Открыть карту на OpenStreetMap',
 };

@@ -330,5 +330,9 @@ export const hi: Record<MsgKey, string> = {
   'detail.rain': 'बारिश',
   'detail.wind': 'हवा',
   'detail.weatherSource': 'Open-Meteo · हर 30 मिनट पर नमूने',
+  'detail.avgPace': 'औसत गति',
+  'detail.maxSpeed': 'अधिकतम गति',
+  'detail.allStats': 'सभी आँकड़े',
+  'detail.charts': 'चार्ट',
   'detail.openMap': 'OpenStreetMap पर मानचित्र खोलें',
 };

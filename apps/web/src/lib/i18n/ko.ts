@@ -331,5 +331,9 @@ export const ko: Record<MsgKey, string> = {
   'detail.rain': '비',
   'detail.wind': '바람',
   'detail.weatherSource': 'Open-Meteo · 30분 간격 샘플',
+  'detail.avgPace': '평균 페이스',
+  'detail.maxSpeed': '최고 속도',
+  'detail.allStats': '전체 통계',
+  'detail.charts': '차트',
   'detail.openMap': 'OpenStreetMap에서 지도 열기',
 };

@@ -149,7 +149,14 @@ describe('ActivityDetail', () => {
     expect(screen.getByText('Distance')).toBeTruthy();
     expect(screen.getByText('30.00 km')).toBeTruthy();
     expect(screen.getByText('1:00:00')).toBeTruthy();
+    expect(screen.getByText('Avg speed')).toBeTruthy();
     expect(screen.getByText('Race')).toBeTruthy();
+    const details = document.querySelector('.activity-details') as HTMLDetailsElement | null;
+    expect(details?.open).toBe(false);
+    fireEvent.click(details!.querySelector('summary')!);
+    expect(details?.open).toBe(true);
+    expect(screen.getByText('Sweat loss')).toBeTruthy();
+    expect(screen.getByText('Max speed')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Route' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open map on OpenStreetMap' })).toBeTruthy();
     const tile = document.querySelector('.route-map-tile') as HTMLElement | null;
@@ -264,6 +271,14 @@ describe('ActivityDetail', () => {
     expect(await screen.findByRole('heading', { name: 'Compare' })).toBeTruthy();
     expect((await screen.findAllByText(/Other Ride/)).length).toBeGreaterThan(0);
     expect(apiMock).toHaveBeenCalledWith('/activities/a2', { token: 'tok' });
+  });
+
+  it('shows average pace for run-type activities', async () => {
+    mockDetail({ type: 'RUN', avgSpeedMs: 1_000 / 360 });
+    render(<ActivityDetail {...baseProps} />);
+
+    expect(await screen.findByText('Avg pace')).toBeTruthy();
+    expect(screen.getByText('6:00 /km')).toBeTruthy();
   });
 
   it('maps WMO weather codes to compact icons', () => {

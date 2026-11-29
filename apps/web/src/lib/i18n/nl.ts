@@ -333,5 +333,9 @@ export const nl: Record<MsgKey, string> = {
   'detail.rain': 'regen',
   'detail.wind': 'wind',
   'detail.weatherSource': 'Open-Meteo · steekproeven elke 30 min',
+  'detail.avgPace': 'Gem. tempo',
+  'detail.maxSpeed': 'Max. snelheid',
+  'detail.allStats': 'Alle statistieken',
+  'detail.charts': 'Grafieken',
   'detail.openMap': 'Kaart openen op OpenStreetMap',
 };

@@ -326,5 +326,9 @@ export const zh: Record<MsgKey, string> = {
   'detail.rain': '降雨',
   'detail.wind': '风',
   'detail.weatherSource': 'Open-Meteo · 每 30 分钟采样',
+  'detail.avgPace': '平均配速',
+  'detail.maxSpeed': '最高速度',
+  'detail.allStats': '全部数据',
+  'detail.charts': '图表',
   'detail.openMap': '在 OpenStreetMap 上打开地图',
 };

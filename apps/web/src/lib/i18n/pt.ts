@@ -332,5 +332,9 @@ export const pt: Record<MsgKey, string> = {
   'detail.rain': 'chuva',
   'detail.wind': 'vento',
   'detail.weatherSource': 'Open-Meteo · amostras a cada 30 min',
+  'detail.avgPace': 'Ritmo médio',
+  'detail.maxSpeed': 'Velocidade máx.',
+  'detail.allStats': 'Todas as métricas',
+  'detail.charts': 'Gráficos',
   'detail.openMap': 'Abrir mapa no OpenStreetMap',
 };

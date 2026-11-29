@@ -331,5 +331,9 @@ export const ja: Record<MsgKey, string> = {
   'detail.rain': '雨',
   'detail.wind': '風',
   'detail.weatherSource': 'Open-Meteo · 30分ごとのサンプル',
+  'detail.avgPace': '平均ペース',
+  'detail.maxSpeed': '最高速度',
+  'detail.allStats': 'すべての統計',
+  'detail.charts': 'グラフ',
   'detail.openMap': 'OpenStreetMap で地図を開く',
 };

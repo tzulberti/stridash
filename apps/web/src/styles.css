@@ -344,7 +344,133 @@ footer {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin: 8px 0 12px;
+  margin: 8px 0 0;
+}
+.activity-hero {
+  margin: 16px 0 18px;
+}
+.activity-hero-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.activity-hero-title {
+  min-width: 0;
+}
+.activity-hero-title h2 {
+  margin: 0 0 2px;
+}
+.activity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.activity-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.hero-stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.hero-stat-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.hero-stat-value {
+  margin-top: 4px;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.hero-stat-sub {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.activity-details {
+  margin-top: 10px;
+}
+.activity-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+.activity-details > summary::-webkit-details-marker {
+  display: none;
+}
+.activity-details > summary::before {
+  content: '▸';
+  transition: transform 120ms ease;
+}
+.activity-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.details-count {
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 11px;
+}
+.benefit-notes {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.benefit-note {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) 1fr;
+  gap: 10px;
+  font-size: 13px;
+}
+.benefit-note-label {
+  color: var(--muted);
+}
+.detail-cards {
+  margin-top: 10px;
+}
+.detail-cards .card {
+  padding: 10px 12px;
+}
+.detail-cards .card-value {
+  font-size: 18px;
+}
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.chart-toolbar h3 {
+  margin: 0;
+}
+.chart-toolbar .metric-tabs {
+  margin-bottom: 0;
 }
 .route-section {
   margin: 18px 0;
@@ -1124,6 +1250,27 @@ footer {
   .card-value {
     font-size: 18px;
   }
+  .activity-hero-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .activity-actions {
+    align-items: flex-start;
+  }
+  .hero-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hero-stat {
+    padding: 10px 12px;
+  }
+  .hero-stat-value {
+    font-size: 20px;
+  }
+  .benefit-note {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
   .range-bar {
     gap: 6px;
     padding: 8px;
@@ -1191,6 +1338,9 @@ footer {
   }
   .cards {
     grid-template-columns: 1fr;
+  }
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .chart-tip-date,
   .chart-tip-val {
