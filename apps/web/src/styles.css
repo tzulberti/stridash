@@ -359,9 +359,9 @@ footer {
 .route-map-canvas {
   position: relative;
   overflow: hidden;
-  width: 100%;
+  width: min(100%, 720px);
   aspect-ratio: 2 / 1;
-  max-height: 360px;
+  margin: 0 auto;
   border-radius: 8px;
   background: #d9e2e8;
 }
