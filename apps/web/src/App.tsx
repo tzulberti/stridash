@@ -8,9 +8,9 @@
 
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import type { MeResponse, ChartChannelConfig, ChartProvider } from '@stridash/types';
-import { clearTokens, readToken, saveTokens, storedRefreshToken } from './lib/token-storage';
+import { clearTokens, readToken, storedRefreshToken } from './lib/token-storage';
 import { summarizeSyncStatus, type SyncStatusJson } from './lib/sync-summary';
-import { api, setTokenListener } from './lib/api';
+import { api, setTokenListener, tryRefresh } from './lib/api';
 
 // (fmtPace / fmtSplitTime moved to lib/format.ts)
 
@@ -65,7 +65,11 @@ const BOOT_URL = (() => {
 // (Route type + parseRoute moved to lib/format.ts)
 
 export default function App() {
-  const [token, setToken] = useState<string | null>(() => readToken());
+  // Legacy local/session tokens are still read; new web sessions live in
+  // HttpOnly cookies and are restored with a silent refresh on boot.
+  const [initialToken] = useState<string | null>(() => readToken());
+  const [token, setToken] = useState<string | null>(initialToken);
+  const [authReady, setAuthReady] = useState(!!initialToken);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -174,6 +178,18 @@ export default function App() {
   useEffect(() => {
     setTokenListener(setToken);
   }, [token, load]);
+  // A fresh tab/browser may only have the HttpOnly refresh cookie. Mint an
+  // in-memory access token before deciding whether to show the login page.
+  useEffect(() => {
+    if (authReady) return;
+    let alive = true;
+    void tryRefresh().finally(() => {
+      if (alive) setAuthReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [authReady]);
   // browser back/forward between the dashboard and activity pages
   useEffect(() => {
     const onPop = () => {
@@ -188,10 +204,11 @@ export default function App() {
     try {
       const r = await api<{ accessToken: string; refreshToken: string }>('/auth/login', {
         method: 'POST',
-        body: { email, password },
+        body: { email, password, remember: rememberMe },
       });
-      saveTokens(r.accessToken, r.refreshToken, rememberMe);
+      clearTokens(); // drop tokens from the pre-cookie storage scheme
       setToken(r.accessToken);
+      setAuthReady(true);
     } catch (err) {
       setError(String(err));
     }
@@ -203,10 +220,11 @@ export default function App() {
     try {
       const r = await api<{ accessToken: string; refreshToken: string }>('/auth/register', {
         method: 'POST',
-        body: { email, password, displayName: displayName.trim() },
+        body: { email, password, displayName: displayName.trim(), remember: rememberMe },
       });
-      saveTokens(r.accessToken, r.refreshToken, rememberMe);
+      clearTokens(); // drop tokens from the pre-cookie storage scheme
       setToken(r.accessToken);
+      setAuthReady(true);
       openConnections(); // onboarding: connect a provider, then sync
     } catch (err) {
       setError(String(err));
@@ -411,6 +429,14 @@ export default function App() {
   const latestWellness = lastWellness.find((w) => w.steps !== null);
   const latestRestingHr = lastWellness.find((w) => w.restingHr !== null);
 
+  if (!authReady) {
+    return (
+      <main className="login-page">
+        <p>{t('common.loading')}</p>
+      </main>
+    );
+  }
+
   if (!token) {
     return (
       <main className="login-page">
@@ -475,20 +501,22 @@ export default function App() {
   }
 
   const signOut = () => {
-    // Revoke the refresh-token family server-side; the 15-minute access token
-    // dies with the local copy. keepalive lets the request finish even if the
-    // user navigates away immediately.
+    // Revoke the refresh-token family server-side and clear the HttpOnly
+    // cookies. keepalive lets the request finish even if we navigate away.
     const refreshToken = storedRefreshToken();
-    if (refreshToken) {
-      void fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken }),
-        keepalive: true,
-      }).catch(() => undefined);
-    }
+    void fetch('/api/auth/logout', {
+      method: 'POST',
+      ...(refreshToken
+        ? {
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refreshToken }),
+          }
+        : {}),
+      keepalive: true,
+    }).catch(() => undefined);
     clearTokens();
     setToken(null);
+    setAuthReady(true);
   };
 
   const header = (

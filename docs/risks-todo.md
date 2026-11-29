@@ -202,7 +202,14 @@ the family; refresh after `DELETE /me` → 401; logout invalidates the token.
 rotation with conditional update (concurrent-safe), replay revokes the family,
 `POST /auth/logout`, FK cascade covers deleted accounts. Web `signOut` calls
 logout with `keepalive`. **Note:** pre-existing refresh JWTs stop working —
-users re-login once. CSP/httpOnly-cookie migration is still S10.
+users re-login once.
+
+**Landed 2026-11-29:** the web app now uses HttpOnly `SameSite=Lax` session
+cookies (`stridash_at` / `stridash_rt`): the refresh cookie is persistent with
+“remember me”, otherwise a browser-session cookie shared across tabs. Cookie
+auth is accepted alongside bearer tokens, so mobile/MCP/automation are
+unchanged; a silent refresh restores the in-memory access token on boot. CSP
+remains under S10.
 
 ### [x] S4. Request bodies are unbounded — **Medium**
 

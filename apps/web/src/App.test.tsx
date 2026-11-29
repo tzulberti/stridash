@@ -4,17 +4,25 @@ import App from './App';
 import { setLang } from './lib/i18n/index';
 import { setLocale, setUnit } from './lib/format';
 
-const { apiMock, readToken, saveTokens, clearTokens, storedRefreshToken, setTokenListener } =
-  vi.hoisted(() => ({
-    apiMock: vi.fn(),
-    readToken: vi.fn(),
-    saveTokens: vi.fn(),
-    clearTokens: vi.fn(),
-    storedRefreshToken: vi.fn(),
-    setTokenListener: vi.fn(),
-  }));
+const {
+  apiMock,
+  readToken,
+  saveTokens,
+  clearTokens,
+  storedRefreshToken,
+  setTokenListener,
+  tryRefresh,
+} = vi.hoisted(() => ({
+  apiMock: vi.fn(),
+  readToken: vi.fn(),
+  saveTokens: vi.fn(),
+  clearTokens: vi.fn(),
+  storedRefreshToken: vi.fn(),
+  setTokenListener: vi.fn(),
+  tryRefresh: vi.fn(),
+}));
 
-vi.mock('./lib/api', () => ({ api: apiMock, setTokenListener }));
+vi.mock('./lib/api', () => ({ api: apiMock, setTokenListener, tryRefresh }));
 vi.mock('./lib/token-storage', () => ({
   readToken,
   saveTokens,
@@ -115,6 +123,8 @@ beforeEach(() => {
   storedRefreshToken.mockReset();
   storedRefreshToken.mockReturnValue(null);
   setTokenListener.mockReset();
+  tryRefresh.mockReset();
+  tryRefresh.mockResolvedValue(false);
   apiMock.mockReset();
   mockApi();
   window.history.replaceState(null, '', '/');
@@ -127,9 +137,22 @@ afterEach(() => {
 });
 
 describe('App auth flow', () => {
+  it('restores an HttpOnly cookie session on boot', async () => {
+    tryRefresh.mockImplementation(async () => {
+      const listener = setTokenListener.mock.calls[0]?.[0] as ((token: string) => void) | undefined;
+      listener?.('restored-token');
+      return true;
+    });
+    render(<App />);
+
+    expect(await screen.findByText('Latest weight')).toBeTruthy();
+    expect(tryRefresh).toHaveBeenCalledTimes(1);
+    expect(apiMock).toHaveBeenCalledWith('/connections', { token: 'restored-token' });
+  });
+
   it('shows the login form and enters the dashboard after signing in', async () => {
     render(<App />);
-    expect(screen.getByText('One dashboard for every stride.')).toBeTruthy();
+    expect(await screen.findByText('One dashboard for every stride.')).toBeTruthy();
 
     fireEvent.change(screen.getByPlaceholderText('email'), {
       target: { value: 'alice@example.com' },
@@ -137,11 +160,10 @@ describe('App auth flow', () => {
     fireEvent.change(screen.getByPlaceholderText('password'), { target: { value: 'secret' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await waitFor(() => expect(saveTokens).toHaveBeenCalledWith('at', 'rt', true));
     expect(await screen.findByText('Latest weight')).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/auth/login', {
       method: 'POST',
-      body: { email: 'alice@example.com', password: 'secret' },
+      body: { email: 'alice@example.com', password: 'secret', remember: true },
     });
   });
 
@@ -151,6 +173,7 @@ describe('App auth flow', () => {
       return {};
     });
     render(<App />);
+    await screen.findByText('One dashboard for every stride.');
 
     fireEvent.change(screen.getByPlaceholderText('email'), {
       target: { value: 'alice@example.com' },
@@ -159,12 +182,12 @@ describe('App auth flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(await screen.findByText(/bad credentials/)).toBeTruthy();
-    expect(saveTokens).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
   });
 
   it('registers a new account and lands on the connections onboarding page', async () => {
     render(<App />);
+    await screen.findByText('One dashboard for every stride.');
     fireEvent.click(screen.getByRole('button', { name: 'Need an account? Create one' }));
 
     fireEvent.change(screen.getByPlaceholderText('display name'), {
@@ -178,13 +201,13 @@ describe('App auth flow', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Register' }));
 
-    await waitFor(() => expect(saveTokens).toHaveBeenCalledWith('at', 'rt', true));
     expect(apiMock).toHaveBeenCalledWith('/auth/register', {
       method: 'POST',
       body: {
         email: 'new@example.com',
         password: 'long-enough-password',
         displayName: 'Alice',
+        remember: true,
       },
     });
     expect(await screen.findByRole('heading', { name: 'Connections' })).toBeTruthy();

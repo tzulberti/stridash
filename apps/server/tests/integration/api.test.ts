@@ -222,6 +222,54 @@ describe('auth', () => {
     expect(bad.status).toBe(401);
   });
 
+  it('sets HttpOnly session cookies and accepts them as auth', async () => {
+    const login = await app.request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'alice@test.stridash', password: 'integration-pass-1' }),
+    });
+    expect(login.status).toBe(200);
+    const setCookies = login.headers.getSetCookie();
+    expect(setCookies.some((c) => c.startsWith('stridash_at=') && c.includes('HttpOnly'))).toBe(
+      true,
+    );
+    expect(setCookies.some((c) => c.startsWith('stridash_rt=') && c.includes('HttpOnly'))).toBe(
+      true,
+    );
+
+    const cookie = setCookies.map((c) => c.split(';')[0]).join('; ');
+    const activities = await app.request('/api/activities', { headers: { cookie } });
+    expect(activities.status).toBe(200);
+
+    const refreshed = await app.request('/api/auth/refresh', {
+      method: 'POST',
+      headers: { cookie },
+    });
+    expect(refreshed.status).toBe(200);
+
+    // unchecked “remember me” must produce a browser-session refresh cookie,
+    // not a 30-day one
+    const sessionLogin = await app.request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: 'alice@test.stridash',
+        password: 'integration-pass-1',
+        remember: false,
+      }),
+    });
+    const sessionRefresh = sessionLogin.headers
+      .getSetCookie()
+      .find((c) => c.startsWith('stridash_rt='));
+    expect(sessionRefresh).toBeTruthy();
+    expect(sessionRefresh).not.toContain('Max-Age=');
+    const sessionAccess = sessionLogin.headers
+      .getSetCookie()
+      .find((c) => c.startsWith('stridash_at='));
+    expect(sessionAccess).toBeTruthy();
+    expect(sessionAccess).not.toContain('Max-Age=');
+  });
+
   it('stores only the refresh-token hash (T12)', async () => {
     const login = await json(
       await app.request('/api/auth/login', {

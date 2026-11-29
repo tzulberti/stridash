@@ -5,6 +5,12 @@ import { prisma } from '../db.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { hashPassword, verifyPassword } from '../crypto.js';
 import { issueTokens, revokeRefreshToken, rotateRefreshToken } from '../auth.js';
+import {
+  clearAuthCookies,
+  refreshTokenFromCookie,
+  rememberFromCookie,
+  setAuthCookies,
+} from '../auth-cookies.js';
 import { clientKey, FixedWindowLimiter } from '../rate-limit.js';
 import type { Env } from '../env.js';
 
@@ -26,6 +32,8 @@ const publicUserSelect = {
 const credentialsSchema = z.object({
   email: z.string().email().max(254),
   password: z.string().min(8, 'Minimum 8 characters').max(1024),
+  /** Web session cookie lifetime; ignored by bearer-only mobile clients. */
+  remember: z.boolean().optional(),
 });
 
 const registerSchema = credentialsSchema.extend({
@@ -33,7 +41,8 @@ const registerSchema = credentialsSchema.extend({
 });
 
 const refreshSchema = z.object({
-  refreshToken: z.string().min(1).max(200),
+  refreshToken: z.string().min(1).max(200).optional(),
+  remember: z.boolean().optional(),
 });
 
 /** DB error keys for the unique-constraint on users.email */
@@ -122,6 +131,7 @@ export function authRoutes(env: Env): Hono {
       });
 
       const tokens = await issueTokens(user.id, env.STRIDASH_JWT_SECRET);
+      setAuthCookies(c, env, tokens, body.data.remember ?? true);
       return c.json({ user: { ...user, createdAt: user.createdAt.toISOString() }, ...tokens }, 201);
     } catch (err) {
       if (isUniqueViolation(err)) return c.json({ error: 'Email already registered' }, 409);
@@ -169,6 +179,7 @@ export function authRoutes(env: Env): Hono {
     // the server (the old code spread the whole Prisma row here).
     const { authIdentities, ...account } = user;
     const tokens = await issueTokens(account.id, env.STRIDASH_JWT_SECRET);
+    setAuthCookies(c, env, tokens, body.data.remember ?? true);
     return c.json({
       user: { ...account, createdAt: account.createdAt.toISOString() },
       ...tokens,
@@ -177,23 +188,36 @@ export function authRoutes(env: Env): Hono {
 
   /** Rotate a refresh token (one-time use; replay revokes the family). */
   routes.post('/refresh', async (c) => {
-    const body = refreshSchema.safeParse(await c.req.json().catch(() => null));
+    const body = refreshSchema.safeParse((await c.req.json().catch(() => null)) ?? {});
     if (!body.success) {
       return c.json({ error: 'Invalid request', detail: body.error.flatten().fieldErrors }, 400);
     }
 
-    const tokens = await rotateRefreshToken(body.data.refreshToken, env.STRIDASH_JWT_SECRET);
-    if (!tokens) return c.json({ error: 'Invalid refresh token' }, 401);
+    const raw = body.data.refreshToken ?? refreshTokenFromCookie(c);
+    if (!raw) {
+      return c.json({ error: 'Invalid refresh token' }, 401);
+    }
+
+    const tokens = await rotateRefreshToken(raw, env.STRIDASH_JWT_SECRET);
+    if (!tokens) {
+      // Do not clear cookies here: a concurrent refresh in another tab may
+      // just have rotated them successfully. The client will re-read storage
+      // (or the shared cookie) and retry; a genuinely dead session stays 401.
+      return c.json({ error: 'Invalid refresh token' }, 401);
+    }
+    setAuthCookies(c, env, tokens, body.data.remember ?? rememberFromCookie(c));
     return c.json(tokens);
   });
 
   /** Logout: revoke the session family. Idempotent for unknown tokens. */
   routes.post('/logout', async (c) => {
-    const body = refreshSchema.safeParse(await c.req.json().catch(() => null));
+    const body = refreshSchema.safeParse((await c.req.json().catch(() => null)) ?? {});
     if (!body.success) {
       return c.json({ error: 'Invalid request', detail: body.error.flatten().fieldErrors }, 400);
     }
-    await revokeRefreshToken(body.data.refreshToken);
+    const raw = body.data.refreshToken ?? refreshTokenFromCookie(c);
+    if (raw) await revokeRefreshToken(raw);
+    clearAuthCookies(c, env);
     return c.json({ ok: true });
   });
 

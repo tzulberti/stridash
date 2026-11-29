@@ -17,6 +17,7 @@ import { verify, sign } from 'hono/jwt';
 import type { Context } from 'hono';
 import { prisma } from './db.js';
 import { isApiToken, verifyApiToken } from './services/api-tokens.js';
+import { accessTokenFromCookie } from './auth-cookies.js';
 
 const ACCESS_TTL_S = 15 * 60;
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -155,18 +156,19 @@ export async function revokeRefreshToken(rawToken: string): Promise<void> {
 export async function requireUserId(c: Context, jwtSecret: string): Promise<string> {
   const header = c.req.header('Authorization') ?? '';
   const match = /^Bearer\s+(.+)$/i.exec(header);
-  if (!match) throw new UnauthorizedError();
+  const bearer = match?.[1];
+  const raw = bearer ?? accessTokenFromCookie(c);
+  if (!raw) throw new UnauthorizedError();
 
-  const raw = match[1]!;
-  if (isApiToken(raw)) {
-    const userId = await verifyApiToken(raw);
+  if (bearer && isApiToken(bearer)) {
+    const userId = await verifyApiToken(bearer);
     if (!userId) throw new UnauthorizedError();
     return userId;
   }
 
   let payload: Record<string, unknown>;
   try {
-    payload = await verify(match[1]!, jwtSecret, 'HS256');
+    payload = await verify(raw, jwtSecret, 'HS256');
   } catch {
     throw new UnauthorizedError();
   }

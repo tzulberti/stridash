@@ -161,10 +161,27 @@ describe('tryRefresh', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it('returns false without a stored refresh token', async () => {
-    const fetchMock = vi.fn();
+  it('refreshes from the HttpOnly cookie when no local token exists', async () => {
+    const fetchMock = vi.fn(async () =>
+      json({ accessToken: 'cookie-access', refreshToken: 'cookie-refresh' }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(tryRefresh()).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/refresh', {
+      method: 'POST',
+      headers: {},
+    });
+    expect(listener).toHaveBeenCalledWith('cookie-access');
+    // cookie sessions stay server-side; nothing is written back to JS storage
+    expect(readToken()).toBeNull();
+    expect(storedRefreshToken()).toBeNull();
+  });
+
+  it('returns false when the cookie session is absent', async () => {
+    const fetchMock = vi.fn(async () => json({ error: 'no session' }, 401));
     vi.stubGlobal('fetch', fetchMock);
     await expect(tryRefresh()).resolves.toBe(false);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

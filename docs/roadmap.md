@@ -146,7 +146,9 @@ for protocol facts only — see [`omron.md`](omron.md) for the working notes).
 
 - [x] `apps/web` — Vite + React + TS dashboard (dev proxy `/api` → Hono on
       :3000; production served beside the API, same origin)
-- [x] Login page (JWT, stored per browser session)
+- [x] Login page (JWT access + rotating refresh; the web app keeps them in
+      HttpOnly `SameSite=Lax` cookies, with bearer/vault storage retained for
+      mobile/MCP and older clients)
 - [x] Stat cards: latest weight / body fat / visceral fat / muscle mass,
       activity + weigh-in counts
 - [x] Body-composition trend chart (pure SVG, no chart deps): weight, fat %,

@@ -22,33 +22,54 @@ export function setTokenListener(listener: TokenListener): void {
   onTokenChanged = listener;
 }
 
-/** Try to mint a fresh pair from the stored refresh token (false once dead). */
+/** Try to mint a fresh pair from the stored refresh token or HttpOnly cookie. */
 let refreshInflight: Promise<boolean> | null = null;
-export async function tryRefresh(): Promise<boolean> {
-  refreshInflight ??= (async () => {
-    const rt = storedRefreshToken();
-    if (!rt) return false;
-    try {
-      const res = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken: rt }),
-      });
-      if (res.status === 401) {
-        // the refresh token is genuinely dead (expired, revoked, replayed)
-        clearTokens();
-        return false;
-      }
-      if (!res.ok) {
-        // transient (429 rate limit, 5xx) — keep the tokens and try later
-        return false;
-      }
-      const j = (await res.json()) as { accessToken: string; refreshToken: string };
-      saveTokens(j.accessToken, j.refreshToken, remembering());
-      onTokenChanged(j.accessToken);
-      return true;
-    } catch {
+
+async function performRefresh(): Promise<boolean> {
+  const rt = storedRefreshToken();
+  try {
+    const res = await fetch('/api/auth/refresh', {
+      method: 'POST',
+      headers: rt ? { 'Content-Type': 'application/json' } : {},
+      ...(rt ? { body: JSON.stringify({ refreshToken: rt }) } : {}),
+    });
+    if (res.status === 401) {
+      // the refresh token is genuinely dead (expired, revoked, replayed)
+      clearTokens();
       return false;
+    }
+    if (!res.ok) {
+      // transient (429 rate limit, 5xx) — keep the tokens and try later
+      return false;
+    }
+    const j = (await res.json()) as { accessToken: string; refreshToken: string };
+    if (rt) saveTokens(j.accessToken, j.refreshToken, remembering());
+    onTokenChanged(j.accessToken);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function tryRefresh(): Promise<boolean> {
+  if (refreshInflight) return refreshInflight;
+  refreshInflight = (async () => {
+    try {
+      // Cookie sessions are shared by every tab. Serialize refresh across
+      // tabs so two simultaneous loads cannot race the rotating token.
+      const locks =
+        typeof navigator === 'undefined'
+          ? undefined
+          : (
+              navigator as Navigator & {
+                locks?: {
+                  request<T>(name: string, callback: () => Promise<T>): Promise<T>;
+                };
+              }
+            ).locks;
+      return locks
+        ? await locks.request('stridash-auth-refresh', performRefresh)
+        : await performRefresh();
     } finally {
       refreshInflight = null;
     }
