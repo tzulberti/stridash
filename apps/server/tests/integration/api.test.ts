@@ -728,6 +728,19 @@ describe('activities list', () => {
     expect(items[0].providers).toEqual(['ZWIFT']);
   });
 
+  it('returns provider activity tags on the feed and detail endpoints', async () => {
+    await prisma.activity.update({ where: { id: runId }, data: { tags: ['race'] } });
+    const list = (await json(
+      await app.request('/api/activities?types=RUN', authed(aliceToken)),
+    )) as { items: Json[] };
+    expect(list.items[0]!.tags).toEqual(['race']);
+
+    const detail = (await json(
+      await app.request(`/api/activities/${runId}`, authed(aliceToken)),
+    )) as { items: Json[] };
+    expect(detail.items[0]!.tags).toEqual(['race']);
+  });
+
   it('filters by activity type and distance range', async () => {
     const runs = (await json(
       await app.request('/api/activities?types=RUN', authed(aliceToken)),

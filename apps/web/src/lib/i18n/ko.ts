@@ -323,4 +323,9 @@ export const ko: Record<MsgKey, string> = {
   'search.none': '이 쿼리와 일치하는 활동이 없습니다.',
   'search.loadMore': '더 불러오기',
   'search.invalidDistance': '최소 거리는 최대 거리보다 클 수 없습니다.',
+
+  // ─── activity route / tags ────────────────────────────────────────────────
+  'detail.tags': '활동 태그',
+  'detail.route': '경로',
+  'detail.openMap': 'OpenStreetMap에서 지도 열기',
 };

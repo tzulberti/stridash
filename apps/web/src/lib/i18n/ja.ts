@@ -323,4 +323,9 @@ export const ja: Record<MsgKey, string> = {
   'search.none': 'このクエリに一致するアクティビティはありません。',
   'search.loadMore': 'さらに読み込む',
   'search.invalidDistance': '最小距離は最大距離を超えられません。',
+
+  // ─── activity route / tags ────────────────────────────────────────────────
+  'detail.tags': 'アクティビティタグ',
+  'detail.route': 'ルート',
+  'detail.openMap': 'OpenStreetMap で地図を開く',
 };

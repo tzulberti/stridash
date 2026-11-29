@@ -214,6 +214,10 @@ active state, focus/hover system, wider content column).
       and cursor paging; structured searches use `QUERY /api/activities/query`
       (RFC 10008) while the compatible GET feed keeps its query parameters
       (`docs/advanced-search.md`)
+- [x] Garmin activity classification + GPS route view — `eventType` is stored
+      as `activities.tags` (empty for `uncategorized`), and the activity page
+      renders the stored `latDeg`/`lngDeg` FIT track as a dependency-free SVG
+      with an OpenStreetMap link
 - [ ] Direct BLE pairing to the Omron scale on mobile (bypass cloud)
 - [x] Production Docker Compose: single API + web image, Postgres volume,
       Caddy TLS, migrations on startup

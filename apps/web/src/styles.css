@@ -340,6 +340,51 @@ footer {
 .detail section {
   max-width: 100%;
 }
+.activity-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+}
+.route-section {
+  margin: 18px 0;
+}
+.route-map {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+}
+.route-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+}
+.route-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route-start {
+  fill: #30a46c;
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.route-end {
+  fill: var(--danger);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.route-map-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--accent);
+}
 
 /* remember-me checkbox on the login card */
 .remember-me {

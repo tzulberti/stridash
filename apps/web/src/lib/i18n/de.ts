@@ -325,4 +325,9 @@ export const de: Record<MsgKey, string> = {
   'search.none': 'Keine Aktivitäten entsprechen dieser Abfrage.',
   'search.loadMore': 'Mehr laden',
   'search.invalidDistance': 'Die Mindestdistanz darf nicht größer als die Höchstdistanz sein.',
+
+  // ─── activity route / tags ────────────────────────────────────────────────
+  'detail.tags': 'Aktivitäts-Tags',
+  'detail.route': 'Route',
+  'detail.openMap': 'Karte in OpenStreetMap öffnen',
 };

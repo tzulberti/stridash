@@ -318,4 +318,9 @@ export const zh: Record<MsgKey, string> = {
   'search.none': '没有符合此查询的活动。',
   'search.loadMore': '加载更多',
   'search.invalidDistance': '最小距离不能大于最大距离。',
+
+  // ─── activity route / tags ────────────────────────────────────────────────
+  'detail.tags': '活动标签',
+  'detail.route': '路线',
+  'detail.openMap': '在 OpenStreetMap 上打开地图',
 };

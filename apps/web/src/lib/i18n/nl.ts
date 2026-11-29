@@ -325,4 +325,9 @@ export const nl: Record<MsgKey, string> = {
   'search.none': 'Geen activiteiten komen overeen met deze query.',
   'search.loadMore': 'Meer laden',
   'search.invalidDistance': 'De minimumafstand mag niet groter zijn dan de maximumafstand.',
+
+  // ─── activity route / tags ────────────────────────────────────────────────
+  'detail.tags': 'Activiteitstags',
+  'detail.route': 'Route',
+  'detail.openMap': 'Kaart openen op OpenStreetMap',
 };

@@ -104,6 +104,7 @@ don't map get parked in `raw` for later backfill.
 | `user_id` | `uuid` (v7) FK → users | |
 | `headline` | text | activity title |
 | `type` | enum | `RUN` \| `RIDE` \| `VIRTUAL_RIDE` \| `WALK` \| `SWIM` \| `WORKOUT` \| `OTHER` … |
+| `tags` | text[] | provider classifications (Garmin `eventType`, e.g. `race`); empty when uncategorized |
 | `start_time` | timestamptz | canonical dedup key (with `source`) |
 | `duration_s` | int | elapsed time |
 | `moving_time_s` | int nullable | |

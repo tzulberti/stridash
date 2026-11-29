@@ -162,6 +162,8 @@ export interface Activity {
   /** workout identity for virtual platforms (Zwift "Zwift - <workout>"); null otherwise */
   workoutName?: string | null;
   type: ActivityType;
+  /** provider activity classifications/tags (Garmin eventType such as "race") */
+  tags?: string[];
   startTime: string; // ISO datetime — dedup key component
   durationS: number;
   movingTimeS: number | null;

@@ -35,6 +35,7 @@ describe('detailToRow', () => {
       activityId: 25041484850,
       activityName: 'Singapore Running',
       activityTypeDTO: { typeId: 1, typeKey: 'running' },
+      eventTypeDTO: { typeId: 3, typeKey: 'race' },
       metadataDTO: {
         manufacturer: 'GARMIN',
         deviceMetaDataDTO: { deviceId: '3422639741', deviceTypePk: 37016 },
@@ -81,6 +82,7 @@ describe('detailToRow', () => {
     expect(row.calories).toBe(343);
     expect(row.deviceId).toBeUndefined(); // numeric-string deviceIds are not numeric
     expect(row.activityType?.typeKey).toBe('running');
+    expect(row.eventType?.typeKey).toBe('race');
     expect(row.waterEstimated).toBe(389);
     expect(row.aerobicTrainingEffect).toBeCloseTo(3.6, 5);
     expect(row.anaerobicTrainingEffect).toBeCloseTo(1.2, 5);

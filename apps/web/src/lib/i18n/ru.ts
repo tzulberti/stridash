@@ -322,4 +322,9 @@ export const ru: Record<MsgKey, string> = {
   'search.none': 'Нет активностей, соответствующих запросу.',
   'search.loadMore': 'Загрузить ещё',
   'search.invalidDistance': 'Минимальная дистанция не может превышать максимальную.',
+
+  // ─── activity route / tags ────────────────────────────────────────────────
+  'detail.tags': 'Теги активности',
+  'detail.route': 'Маршрут',
+  'detail.openMap': 'Открыть карту на OpenStreetMap',
 };

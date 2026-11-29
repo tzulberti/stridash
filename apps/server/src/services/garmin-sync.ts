@@ -455,6 +455,7 @@ async function reingestActivity(
       data: {
         headline: input.headline,
         type: input.type,
+        tags: input.tags,
         durationS: input.durationS,
         movingTimeS: input.movingTimeS,
         distanceM: input.distanceM ?? null,
@@ -586,9 +587,10 @@ export async function upsertActivity(
       // provider-sourced fills fill empty slots — never override a value
       // another provider (or the user) already set
       onMatch: async (tx, existing) => {
-        const fill: { gearId?: string; deviceId?: string } = {};
+        const fill: { gearId?: string; deviceId?: string; tags?: string[] } = {};
         if (gearId && !existing.gearId) fill.gearId = gearId;
         if (deviceId && !existing.deviceId) fill.deviceId = deviceId;
+        if (activity.tags.length > 0 && existing.tags.length === 0) fill.tags = activity.tags;
         if (Object.keys(fill).length > 0) {
           await tx.activity.update({ where: { id: existing.id }, data: fill });
         }
@@ -602,6 +604,7 @@ function toActivityCreate(userId: string, input: ActivityInput, deviceId: string
     userId,
     headline: input.headline,
     type: input.type,
+    tags: input.tags,
     startTime: input.startTime,
     durationS: input.durationS,
     movingTimeS: input.movingTimeS,

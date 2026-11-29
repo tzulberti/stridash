@@ -29,6 +29,7 @@ import { orderedChannels, PROVIDER_CHANNELS, SERIES_CHANNELS } from '../lib/char
 import { Card } from './Card';
 import { CompareChart } from './CompareChart';
 import { LineChart } from './LineChart';
+import { RouteMap } from './RouteMap';
 
 interface ActivitySeriesRow {
   provider: string;
@@ -55,6 +56,11 @@ interface ActivitySeriesRow {
 
 const has = (v: unknown): boolean => v !== null && v !== undefined;
 const asStr = (v: unknown, suffix = ''): string | null => (has(v) ? `${String(v)}${suffix}` : null);
+const tagLabel = (tag: string): string =>
+  tag
+    .toLowerCase()
+    .replaceAll('_', ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 
 export function ActivityDetail({
   id,
@@ -416,6 +422,12 @@ export function ActivityDetail({
   })();
 
   const hasDistance = (rows?.[0]?.series.distanceM?.length ?? 0) >= 2;
+  const gps = useMemo(
+    () =>
+      rows?.find((r) => (r.series.latDeg?.length ?? 0) >= 2 && (r.series.lngDeg?.length ?? 0) >= 2)
+        ?.series ?? null,
+    [rows],
+  );
 
   // per-unit split table (needs a distance stream ≥ 1 unit)
   const splits = useMemo(() => {
@@ -587,6 +599,15 @@ export function ActivityDetail({
       {act.workoutName && (
         <p className="conn-sub">{t('detail.workout', { name: act.workoutName })}</p>
       )}
+      {act.tags && act.tags.length > 0 ? (
+        <div className="activity-tags" aria-label={t('detail.tags')}>
+          {act.tags.map((tag) => (
+            <span key={tag} className="pill">
+              {tagLabel(tag)}
+            </span>
+          ))}
+        </div>
+      ) : null}
       {canResync ? (
         <div className="cmp-pick-row">
           <button
@@ -715,6 +736,12 @@ export function ActivityDetail({
           return <Card label={t('detail.device')} value={name} />;
         })()}
       </div>
+      {gps ? (
+        <section className="route-section">
+          <h3>{t('detail.route')}</h3>
+          <RouteMap latDeg={gps.latDeg} lngDeg={gps.lngDeg} />
+        </section>
+      ) : null}
       {error && <p className="error">{error}</p>}
 
       {splits && splitCols.length > 2 ? (

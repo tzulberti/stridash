@@ -386,6 +386,9 @@ model Activity {
   /// other providers
   workoutName  String?      @map("workout_name")
   type         ActivityType
+  /// Provider activity classifications/tags (Garmin eventType, e.g. "race");
+  /// empty when uncategorized or when the provider exposes none.
+  tags         String[]     @default([])
   /// Dedup key component — see docs/data-model.md
   startTime    DateTime     @map("start_time") @db.Timestamptz(6)
   durationS    Int          @map("duration_s")

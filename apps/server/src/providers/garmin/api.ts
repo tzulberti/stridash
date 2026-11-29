@@ -285,6 +285,7 @@ export function parseGarminTimestamp(s: string): Date | null {
 export function detailToRow(detail: Record<string, unknown>): GarminActivityRow {
   const s = (detail.summaryDTO ?? {}) as Record<string, unknown>;
   const type = detail.activityTypeDTO as { typeKey?: string } | undefined;
+  const eventType = detail.eventTypeDTO as { typeKey?: string } | undefined;
   const name = detail.activityName;
   const deviceId = (detail.metadataDTO as Record<string, unknown> | undefined)
     ?.deviceMetaDataDTO as { deviceId?: unknown } | undefined;
@@ -306,6 +307,9 @@ export function detailToRow(detail: Record<string, unknown>): GarminActivityRow 
     calories: num(s.calories),
     deviceId: typeof deviceId?.deviceId === 'number' ? deviceId.deviceId : undefined,
     activityType: { typeKey: typeof type?.typeKey === 'string' ? type.typeKey : undefined },
+    eventType: {
+      typeKey: typeof eventType?.typeKey === 'string' ? eventType.typeKey : undefined,
+    },
     // the detail payload names the aerobic TE just "trainingEffect" and
     // normalized power "normalizedPower" — same values, different keys
     waterEstimated: num(s.waterEstimated),
@@ -381,7 +385,9 @@ export interface GarminActivityRow {
   calories?: number;
   deviceId?: number;
   activityType?: { typeId?: number; typeKey?: string };
-  eventTypeId?: { typeKey?: string };
+  /** Garmin's single event classification ("race", "training", …). The list
+   * row uses `eventType`; the detail endpoint names it `eventTypeDTO`. */
+  eventType?: { typeId?: number; typeKey?: string };
   // — Connect-computed physiology (verified live 2026-11: the list rows carry
   // these outright; detailToRow synthesizes them from summaryDTO names) —
   waterEstimated?: number; // estimated sweat loss, mL

@@ -48,6 +48,7 @@ export interface MatchedActivity {
   id: string;
   gearId: string | null;
   deviceId: string | null;
+  tags: string[];
 }
 
 export interface IngestHandlers {
@@ -90,7 +91,7 @@ export async function ingestActivity(
         },
         select: {
           activityId: true,
-          activity: { select: { gearId: true, deviceId: true } },
+          activity: { select: { gearId: true, deviceId: true, tags: true } },
         },
       });
 
@@ -181,6 +182,7 @@ async function findTolerantMatch(
       distanceM: true,
       gearId: true,
       deviceId: true,
+      tags: true,
     },
     orderBy: { startTime: 'asc' },
     take: 20,
@@ -200,5 +202,5 @@ async function findTolerantMatch(
     }))
     .sort((a, b) => a.dt - b.dt || a.dd - b.dd)[0]!.candidate;
 
-  return { id: best.id, gearId: best.gearId, deviceId: best.deviceId };
+  return { id: best.id, gearId: best.gearId, deviceId: best.deviceId, tags: best.tags };
 }

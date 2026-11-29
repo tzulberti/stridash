@@ -51,6 +51,7 @@ function garminActivity(over: Partial<GarminActivityInput> = {}): GarminActivity
   return {
     headline: 'Morning ride',
     type: 'RIDE',
+    tags: [],
     startTime,
     durationS: 3600,
     movingTimeS: 3500,
@@ -249,7 +250,7 @@ describe('Garmin provider ingest', () => {
     await upsertGarminActivity(
       garminConnection,
       'garmin-42',
-      garminActivity(),
+      garminActivity({ tags: ['race'] }),
       null,
       'gear-9',
       'device-7',
@@ -260,10 +261,11 @@ describe('Garmin provider ingest', () => {
       id: 'existing',
       gearId: null,
       deviceId: null,
+      tags: [],
     });
     expect(tx.activity.update).toHaveBeenCalledWith({
       where: { id: 'existing' },
-      data: { gearId: 'gear-9', deviceId: 'device-7' },
+      data: { gearId: 'gear-9', deviceId: 'device-7', tags: ['race'] },
     });
 
     tx.activity.update.mockClear();
@@ -271,6 +273,7 @@ describe('Garmin provider ingest', () => {
       id: 'existing',
       gearId: 'user-gear',
       deviceId: 'other-device',
+      tags: ['training'],
     });
     expect(tx.activity.update).not.toHaveBeenCalled();
 
@@ -278,6 +281,7 @@ describe('Garmin provider ingest', () => {
       id: 'existing',
       gearId: 'user-gear',
       deviceId: null,
+      tags: ['race'],
     });
     expect(tx.activity.update).toHaveBeenCalledWith({
       where: { id: 'existing' },

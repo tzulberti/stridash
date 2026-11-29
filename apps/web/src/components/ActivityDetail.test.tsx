@@ -43,6 +43,7 @@ const activity = {
   notes: null,
   workoutName: null,
   providers: ['GARMIN'],
+  tags: ['race'],
   device: null,
   raw: {},
   detailRaw: null,
@@ -54,6 +55,8 @@ const series = [
     sampleCount: 3,
     series: {
       timeMs: [0, 1_000, 2_000],
+      latDeg: [1.29, 1.291, 1.292],
+      lngDeg: [103.8, 103.801, 103.802],
       distanceM: [0, 5, 10],
       speedMs: [5, 6, 7],
       hrBpm: [120, 130, 140],
@@ -109,6 +112,9 @@ describe('ActivityDetail', () => {
     expect(screen.getByText('Distance')).toBeTruthy();
     expect(screen.getByText('30.00 km')).toBeTruthy();
     expect(screen.getByText('1:00:00')).toBeTruthy();
+    expect(screen.getByText('Race')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Route' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open map on OpenStreetMap' })).toBeTruthy();
     expect(screen.getAllByRole('img').length).toBeGreaterThan(0);
     expect(await screen.findByText(/No similar activities yet/)).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/activities/a1', { token: 'tok' });

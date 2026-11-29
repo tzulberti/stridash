@@ -322,4 +322,9 @@ export const hi: Record<MsgKey, string> = {
   'search.none': 'इस क्वेरी से कोई गतिविधि मेल नहीं खाती।',
   'search.loadMore': 'और लोड करें',
   'search.invalidDistance': 'न्यूनतम दूरी अधिकतम दूरी से बड़ी नहीं हो सकती।',
+
+  // ─── activity route / tags ────────────────────────────────────────────────
+  'detail.tags': 'गतिविधि टैग',
+  'detail.route': 'मार्ग',
+  'detail.openMap': 'OpenStreetMap पर मानचित्र खोलें',
 };

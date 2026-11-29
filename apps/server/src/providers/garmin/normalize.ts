@@ -44,6 +44,13 @@ export function mapType(typeKey: string | undefined): ActivityType {
   }
 }
 
+/** Garmin's event classification is its closest concept to an activity tag.
+ * "uncategorized" is the absence of a tag, so it maps to an empty list. */
+export function tagsFromRow(row: GarminActivityRow): string[] {
+  const key = row.eventType?.typeKey?.trim();
+  return key && key !== 'uncategorized' ? [key] : [];
+}
+
 export interface Series {
   timeMs: number[];
   latDeg: number[];
@@ -118,6 +125,7 @@ export function seriesFromRecords(records: FitRecord[], session?: FitSession | n
 export interface ActivityInput {
   headline: string;
   type: ActivityType;
+  tags: string[];
   /** Date-corrected start (FIT `timeMs[0]` beats the list row's GMT string). */
   startTime: Date;
   durationS: number;
@@ -232,6 +240,7 @@ export function fitToActivity(
   const activity: ActivityInput = {
     headline: row.activityName ?? 'Garmin activity',
     type: indoor && type === 'RIDE' ? 'VIRTUAL_RIDE' : type,
+    tags: tagsFromRow(row),
     startTime,
     durationS: durationFromSeries || Math.round(row.duration ?? 0),
     movingTimeS: row.movingDuration ? Math.round(row.movingDuration) : null,
@@ -282,6 +291,7 @@ export function rowToActivity(row: GarminActivityRow): ActivityInput {
   return {
     headline: row.activityName ?? 'Garmin activity',
     type: mapType(row.activityType?.typeKey),
+    tags: tagsFromRow(row),
     startTime: new Date(`${row.startTimeGMT?.replace(' ', 'T')}Z`),
     durationS: Math.round(row.duration ?? 0),
     movingTimeS: row.movingDuration ? Math.round(row.movingDuration) : null,

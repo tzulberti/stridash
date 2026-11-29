@@ -323,4 +323,9 @@ export const es: Record<MsgKey, string> = {
   'search.none': 'Ninguna actividad coincide con esta consulta.',
   'search.loadMore': 'Cargar más',
   'search.invalidDistance': 'La distancia mínima no puede ser mayor que la máxima.',
+
+  // ─── activity route / tags ────────────────────────────────────────────────
+  'detail.tags': 'Etiquetas de actividad',
+  'detail.route': 'Ruta',
+  'detail.openMap': 'Abrir mapa en OpenStreetMap',
 };

@@ -146,6 +146,7 @@ const feedActivitySelect = {
   headline: true,
   workoutName: true,
   type: true,
+  tags: true,
   startTime: true,
   durationS: true,
   movingTimeS: true,

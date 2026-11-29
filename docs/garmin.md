@@ -138,6 +138,12 @@ series), sleep/daily wellness, and weight/body-composition + blood-pressure
 measurements. Endpoint shapes for the health tier are pinned by tests; a
 live-account smoke test is still pending.
 
+Garmin has no arbitrary per-activity tag field. Its closest equivalent is the
+single **event type** (`race`, `training`, `recreation`, `fitness`,
+`transportation`, `touring`, `geocaching`, `specialEvent`, `uncategorized`),
+stored in `activities.tags`; `uncategorized` maps to an empty list. Notes and
+free-text descriptions remain free text, not structured tags.
+
 ## API surface
 
 | Endpoint | Notes |
@@ -184,6 +190,10 @@ powerW, temperatureC` — plus running dynamics / body metrics (Garmin running
 files; iGPSPORT head-unit files do not carry them):
 `verticalOscillationM, stanceTimePct, verticalRatioPct, stepLengthM,
 respirationRate, staminaPct`.
+
+GPS routes (`latDeg`/`lngDeg`) are stored from the FIT and rendered as a
+dependency-free SVG track on `/activity/:id`, with an OpenStreetMap link; swims
+and other pool/manual activities legitimately have no GPS stream.
 
 Unit gotchas: `fit-file-parser` rescales `distance`/`altitude` per
 `lengthUnit`, but leaves `vertical_oscillation` and `step_length` in raw

@@ -1,6 +1,11 @@
 /** Garmin list-row → activity mapping (FIT-free parts). */
 import { describe, expect, it } from 'vitest';
-import { mapType, rowToActivity, mapGearRow } from '../src/providers/garmin/normalize.js';
+import {
+  mapType,
+  rowToActivity,
+  mapGearRow,
+  tagsFromRow,
+} from '../src/providers/garmin/normalize.js';
 import type { GarminActivityRow, GarminGearRow } from '../src/providers/garmin/api.js';
 
 const row = (over: Partial<GarminActivityRow> = {}): GarminActivityRow => ({
@@ -30,11 +35,20 @@ describe('mapType', () => {
   });
 });
 
+describe('tagsFromRow', () => {
+  it('maps a real event classification and drops uncategorized', () => {
+    expect(tagsFromRow(row({ eventType: { typeKey: 'race' } }))).toEqual(['race']);
+    expect(tagsFromRow(row({ eventType: { typeKey: 'uncategorized' } }))).toEqual([]);
+    expect(tagsFromRow(row())).toEqual([]);
+  });
+});
+
 describe('rowToActivity', () => {
   it('maps the list summary with an approximate start time', () => {
     const a = rowToActivity(row());
     expect(a.headline).toBe('Morning Ride');
     expect(a.type).toBe('RIDE');
+    expect(a.tags).toEqual([]);
     expect(a.startTime.toISOString()).toBe('2026-10-01T07:00:00.000Z');
     expect(a.distanceM).toBe(40_000);
     expect(a.durationS).toBe(5_400);
