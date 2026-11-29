@@ -9,6 +9,9 @@ import { renderHeadersFile } from './src/lib/security-headers';
 const apiProxy = process.env.STRIDASH_API_PROXY ?? 'http://localhost:3000';
 
 export default defineConfig({
+  // The web workspace's node_modules is hidden by an empty container volume in
+  // Docker dev; put the optimizer cache in the writable root workspace volume.
+  cacheDir: '../../node_modules/.vite',
   plugins: [
     react(),
     {
