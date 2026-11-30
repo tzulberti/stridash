@@ -161,7 +161,9 @@ export interface ActivityWeatherSample {
   time: string;
   temperatureC: number | null;
   apparentTemperatureC: number | null;
+  /** Normalised to millimetres per hour regardless of source resolution. */
   precipitationMm: number | null;
+  /** Normalised to millimetres per hour regardless of source resolution. */
   rainMm: number | null;
   weatherCode: number | null;
   windSpeedKmh: number | null;
@@ -172,7 +174,13 @@ export interface ActivityWeatherSample {
 }
 
 export interface ActivityWeather {
+  /** Cache schema version; older cached payloads are refetched. */
+  version: number;
   source: 'open-meteo';
+  /** archive = reanalysis (preferred for past days); forecast = model history. */
+  model: 'archive' | 'forecast';
+  /** Source resolution behind the 30-minute sample labels. */
+  resolution: 'hourly' | 'minutely_15';
   fetchedAt: string;
   latitude: number;
   longitude: number;

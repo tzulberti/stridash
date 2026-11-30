@@ -627,7 +627,7 @@ export function openapiDocument(version = '0.1.0') {
           tags: ['activities'],
           summary: 'Activity weather samples',
           description:
-            'Fetches Open-Meteo weather at the activity start GPS coordinate for the start and every 30 elapsed minutes, then caches the result on the activity. Returns no samples for activities without GPS.',
+            'Fetches Open-Meteo weather at the activity start GPS coordinate for the start and every 30 elapsed minutes, preferring archive reanalysis and falling back to 15-minute forecast history, then caches the result on the activity. Precipitation is normalised to mm/h. Returns no samples for activities without GPS.',
           security: bearer,
           parameters: [idParam],
           responses: {

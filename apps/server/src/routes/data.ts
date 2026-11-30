@@ -13,7 +13,7 @@ import { resyncZwiftActivity } from '../services/zwift-sync.js';
 import { serializeRow } from '../serialize.js';
 import { uuidParam } from '../params.js';
 import { createApiToken, listApiTokens, revokeApiToken } from '../services/api-tokens.js';
-import { fetchActivityWeather } from '../services/weather.js';
+import { ACTIVITY_WEATHER_VERSION, fetchActivityWeather } from '../services/weather.js';
 
 const ACTIVITY_TYPES = [
   'RUN',
@@ -637,7 +637,8 @@ export function dataRoutes(env: Env): Hono<{ Variables: { userId: string } }> {
       select: { id: true, startTime: true, durationS: true, weather: true },
     });
     if (!activity) return c.json({ error: 'Not found' }, 404);
-    if (activity.weather) return c.json(activity.weather);
+    const cached = activity.weather as { version?: number } | null;
+    if (cached?.version === ACTIVITY_WEATHER_VERSION) return c.json(cached);
 
     const points = await prisma.activityDataPoint.findMany({
       where: { activityId: id },

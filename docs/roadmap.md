@@ -222,8 +222,9 @@ active state, focus/hover system, wider content column).
       with an OpenStreetMap link
 - [x] Activity weather — on-demand Open-Meteo samples (no API key) at the
       start GPS coordinate for the start and every 30 elapsed minutes, cached
-      in `activities.weather`; 15-minute recent data with an hourly archive
-      fallback, displayed in local time (2026-11)
+      in `activities.weather`; archive reanalysis preferred with a 15-minute
+      forecast fallback, precipitation normalised to mm/h, displayed in local
+      time (2026-11)
 - [ ] Direct BLE pairing to the Omron scale on mobile (bypass cloud)
 - [x] Production Docker Compose: single API + web image, Postgres volume,
       Caddy TLS, migrations on startup

@@ -860,7 +860,7 @@ export function ActivityDetail({
                 </div>
                 <div className="weather-detail">
                   {s.precipitationMm != null
-                    ? `${s.precipitationMm.toFixed(1)} mm ${t('detail.rain')}`
+                    ? `${s.precipitationMm.toFixed(1)} mm/h ${t('detail.rain')}`
                     : '—'}
                 </div>
                 <div className="weather-detail">

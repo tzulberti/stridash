@@ -174,7 +174,7 @@ describe('ActivityDetail', () => {
 
     expect(await screen.findByRole('heading', { name: 'Weather' })).toBeTruthy();
     expect(screen.getByText('25°C')).toBeTruthy();
-    expect(screen.getAllByText('0.2 mm rain')).toHaveLength(1);
+    expect(screen.getAllByText('0.2 mm/h rain')).toHaveLength(1);
     expect(screen.getByText('7 km/h wind')).toBeTruthy();
     expect(screen.getByText('Open-Meteo · sampled every 30 min')).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/activities/a1/weather', { token: 'tok' });

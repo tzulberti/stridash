@@ -128,7 +128,7 @@ don't map get parked in `raw` for later backfill.
 | `gear_id` | `uuid` (v7) FK → gear nullable | |
 | `device_id` | `uuid` (v7) FK → devices nullable | the recorder (watch / head unit); null for Zwift/Omron and not-yet-backfilled rows |
 | `notes` | text | edited in Stridash only (never pushed back) |
-| `weather` | jsonb nullable | on-demand Open-Meteo cache keyed to the activity; 30-minute samples at the start GPS coordinate (no GPS → null) |
+| `weather` | jsonb nullable | versioned on-demand Open-Meteo cache keyed to the activity; 30-minute samples at the start GPS coordinate, precipitation normalised to mm/h (no GPS → null) |
 | `raw` | jsonb | original provider payload |
 | `created_at` / `updated_at` | timestamptz | |
 

@@ -949,13 +949,13 @@ describe('activity weather', () => {
   function weatherResponse(): Response {
     return new Response(
       JSON.stringify({
-        minutely_15: {
-          time: ['2026-11-27T22:15', '2026-11-27T22:45', '2026-11-27T23:15'],
+        hourly: {
+          time: ['2026-11-27T22:00', '2026-11-27T23:00', '2026-11-28T00:00'],
           temperature_2m: [24.6, 24.7, 24.8],
           apparent_temperature: [25.6, 25.7, 25.8],
-          precipitation: [0, 0.2, 0.4],
-          rain: [0, 0.2, 0.4],
-          weather_code: [1, 53, 61],
+          precipitation: [3.4, 0.9, 0.5],
+          rain: [3.4, 0.9, 0.5],
+          weather_code: [63, 53, 53],
           wind_speed_10m: [6, 7, 8],
           wind_direction_10m: [170, 180, 190],
           relative_humidity_2m: [85, 86, 87],
@@ -1022,6 +1022,7 @@ describe('activity weather', () => {
     expect(res.status).toBe(200);
     const body = await json(res);
     expect(body.source).toBe('open-meteo');
+    expect(body.model).toBe('archive');
     expect(body.intervalMinutes).toBe(30);
     expect((body.samples as Json[]).map((s) => s.time)).toEqual([
       '2026-11-27T22:15:16.000Z',

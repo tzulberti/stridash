@@ -197,11 +197,13 @@ and other pool/manual activities legitimately have no GPS stream.
 
 The activity page also shows weather at the start coordinate for the start and
 every **30 elapsed minutes**. Samples are fetched on demand from
-[Open-Meteo](https://open-meteo.com/) (no API key), using its 15-minute recent
-history when available and hourly archive data for older activities, then
-cached in `activities.weather` so reopening the page does not call the provider
-again. Times are stored in UTC and displayed in the viewer's local timezone;
-activities without a GPS stream skip the section.
+[Open-Meteo](https://open-meteo.com/) (no API key), then cached in
+`activities.weather` so reopening the page does not call the provider again.
+Past activities prefer the archive reanalysis, which captures local convective
+rain much better than the forecast model's history; while the archive is not
+ready, the service falls back to the 15-minute forecast history. Precipitation
+is normalised to mm/h either way. Times are stored in UTC and displayed in the
+viewer's local timezone; activities without a GPS stream skip the section.
 
 Unit gotchas: `fit-file-parser` rescales `distance`/`altitude` per
 `lengthUnit`, but leaves `vertical_oscillation` and `step_length` in raw

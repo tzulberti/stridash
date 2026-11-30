@@ -2,8 +2,10 @@
  * On-demand activity weather via Open-Meteo (https://open-meteo.com/).
  *
  * No API key is used. The activity's start coordinate is sampled at the start
- * and every 30 elapsed minutes; recent activities use the 15-minute forecast
- * history where available, older ones fall back to hourly archive data.
+ * and every 30 elapsed minutes. Archive reanalysis is preferred because it
+ * captures local rain better than the forecast model's history; fresh
+ * activities (archive not ready yet) fall back to 15-minute forecast data.
+ * Precipitation is exposed as a consistent mm/h rate.
  */
 
 import type { ActivityWeather, ActivityWeatherSample } from '@stridash/types';
@@ -11,6 +13,7 @@ import type { ActivityWeather, ActivityWeatherSample } from '@stridash/types';
 const FORECAST_API = 'https://api.open-meteo.com/v1/forecast';
 const ARCHIVE_API = 'https://archive-api.open-meteo.com/v1/archive';
 const INTERVAL_MIN = 30;
+export const ACTIVITY_WEATHER_VERSION = 2;
 const FIELDS = [
   'temperature_2m',
   'apparent_temperature',
@@ -70,20 +73,27 @@ function nearestIndex(times: string[] | undefined, targetMs: number): number {
   return bestDelta === Infinity ? -1 : best;
 }
 
-function sample(series: MeteoSeries, targetMs: number): ActivityWeatherSample {
+function sample(
+  series: MeteoSeries,
+  targetMs: number,
+  precipitationScale: number,
+): ActivityWeatherSample {
   const i = nearestIndex(series.time, targetMs);
   const value = (key: keyof MeteoSeries): number | null => {
     if (i < 0) return null;
     const arr = series[key] as Array<number | null> | undefined;
     return arr?.[i] ?? null;
   };
+  const precip = value('precipitation');
+  const rain = value('rain');
   const isDay = value('is_day');
   return {
     time: new Date(targetMs).toISOString(),
     temperatureC: value('temperature_2m'),
     apparentTemperatureC: value('apparent_temperature'),
-    precipitationMm: value('precipitation'),
-    rainMm: value('rain'),
+    // 15-minute source values are mm/15min; expose a consistent mm/h rate.
+    precipitationMm: precip === null ? null : precip * precipitationScale,
+    rainMm: rain === null ? null : rain * precipitationScale,
     weatherCode: value('weather_code'),
     windSpeedKmh: value('wind_speed_10m'),
     windDirectionDeg: value('wind_direction_10m'),
@@ -91,6 +101,14 @@ function sample(series: MeteoSeries, targetMs: number): ActivityWeatherSample {
     cloudCoverPct: value('cloud_cover'),
     isDay: isDay === null ? null : isDay === 1,
   };
+}
+
+function hasWeatherData(series: MeteoSeries | undefined): series is MeteoSeries {
+  if (!series?.time?.length) return false;
+  return (
+    (series.precipitation?.some((v) => v !== null) ?? false) ||
+    (series.weather_code?.some((v) => v !== null) ?? false)
+  );
 }
 
 async function getJson(url: string): Promise<MeteoResponse> {
@@ -128,11 +146,13 @@ export async function fetchActivityWeather(
     hourly: FIELDS,
   });
 
-  let data: MeteoResponse;
+  // Reanalysis is much better at capturing local convective rain than the
+  // forecast model's history, but it only appears after a short delay. Try it
+  // first and fall back to the 15-minute forecast history for fresh activities.
+  let series: MeteoSeries | undefined;
+  let model: ActivityWeather['model'] = 'archive';
+  let resolution: ActivityWeather['resolution'] = 'hourly';
   try {
-    data = await getJson(`${FORECAST_API}?${params.toString()}`);
-  } catch {
-    // Older activities are outside the forecast history window.
     const archiveParams = new URLSearchParams({
       latitude: String(latitude),
       longitude: String(longitude),
@@ -142,21 +162,35 @@ export async function fetchActivityWeather(
       cell_selection: 'nearest',
       hourly: FIELDS,
     });
-    data = await getJson(`${ARCHIVE_API}?${archiveParams.toString()}`);
+    const archive = await getJson(`${ARCHIVE_API}?${archiveParams.toString()}`);
+    if (hasWeatherData(archive.hourly)) series = archive.hourly;
+  } catch {
+    // Not archived yet (or transient failure) — use the forecast model below.
   }
 
-  const series =
-    data.minutely_15?.time?.length && data.minutely_15.time.some((t) => t)
-      ? data.minutely_15
-      : data.hourly;
-  if (!series?.time?.length) throw new Error('weather API returned no samples');
+  if (!series) {
+    const forecast = await getJson(`${FORECAST_API}?${params.toString()}`);
+    model = 'forecast';
+    if (hasWeatherData(forecast.minutely_15)) {
+      series = forecast.minutely_15;
+      resolution = 'minutely_15';
+    } else if (hasWeatherData(forecast.hourly)) {
+      series = forecast.hourly;
+    }
+  }
+  if (!series) throw new Error('weather API returned no samples');
 
   return {
+    version: ACTIVITY_WEATHER_VERSION,
     source: 'open-meteo',
+    model,
+    resolution,
     fetchedAt: new Date().toISOString(),
     latitude,
     longitude,
     intervalMinutes: INTERVAL_MIN,
-    samples: targetTimes(start, durationS).map((t) => sample(series, t)),
+    samples: targetTimes(start, durationS).map((t) =>
+      sample(series, t, resolution === 'minutely_15' ? 4 : 1),
+    ),
   };
 }
