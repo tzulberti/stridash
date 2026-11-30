@@ -9,7 +9,7 @@
 
 import { Hono } from 'hono';
 import { sign, verify } from 'hono/jwt';
-import { requireUserId, UnauthorizedError } from '../auth.js';
+import { requireAuth, UnauthorizedError } from '../auth.js';
 import { encryptToken } from '../crypto.js';
 import { prisma } from '../db.js';
 import {
@@ -149,7 +149,19 @@ export function stravaRoutes(env: Env): Hono<{ Variables: { userId: string } }> 
   routes.get('/authorize', async (c) => {
     let userId: string;
     try {
-      userId = await requireUserId(c, env.STRIDASH_JWT_SECRET);
+      const auth = await requireAuth(c, env.STRIDASH_JWT_SECRET);
+      // This GET starts an OAuth flow that creates a connection; it is a
+      // mutation in disguise, so read-only API tokens must not reach it.
+      if (auth.kind === 'api_token' && !auth.scopes.includes('write')) {
+        return c.json(
+          {
+            error: 'Insufficient API token scope',
+            detail: 'This token is read-only; create a write-scoped token for mutations.',
+          },
+          403,
+        );
+      }
+      userId = auth.userId;
     } catch (err) {
       if (err instanceof UnauthorizedError) return c.json({ error: 'Unauthorized' }, 401);
       throw err;

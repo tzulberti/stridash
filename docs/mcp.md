@@ -12,10 +12,11 @@ authorization/ownership rules apply as for any other client.
    curl -s http://localhost:3000/api/tokens \
      -H "Authorization: Bearer $STRIDASH_JWT" \
      -H 'content-type: application/json' \
-     -d '{"name":"MCP"}'
+     -d '{"name":"MCP","scopes":["read"]}'
    ```
 
-   Copy the returned `sdat_…` value; it is shown once.
+   `scopes` defaults to `["read"]`; MCP only needs that. Copy the returned
+   `sdat_…` value; it is shown once.
 
 2. Run the server:
 

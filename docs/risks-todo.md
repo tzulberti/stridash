@@ -433,6 +433,22 @@ emits them as `dist/_headers` for Netlify/Cloudflare Pages, with unit tests;
 `docs/deployment.md` includes the equivalent nginx config. `style-src` keeps
 `'unsafe-inline'` only for React's inline chart-colour attributes.
 
+### [x] S11. Long-lived API tokens inherited full account authority — **Medium**
+
+**Where:** `apps/server/src/auth.ts` (API bearer accepted on every authenticated
+route), `apps/server/src/routes/data.ts` (`DELETE /api/me`, `/api/tokens`).
+
+**Problem:** MCP only needs read access, but its `sdat_…` token could also
+delete the account, create more tokens, and change provider connections. A
+leaked long-lived credential was therefore substantially more dangerous than
+the read-only MCP surface suggested.
+
+**Landed 2026-11-30:** API tokens carry `read`/`write` scopes and default to
+`read-only`; existing tokens were migrated to read-only. Write-scoped tokens
+can mutate data, but account deletion and all token-management endpoints
+require a browser/mobile session whose interactive login is at most five
+minutes old. Access-token refreshes do not reset that clock.
+
 ---
 
 ## P1 — data correctness

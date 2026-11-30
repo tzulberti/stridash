@@ -35,7 +35,15 @@ const { prisma, omron, igps, zwift, garmin, identity, queue } = vi.hoisted(() =>
   return { prisma, omron, igps, zwift, garmin, identity, queue };
 });
 
-vi.mock('../src/auth.js', () => ({ requireUserId: vi.fn(async () => 'user-1') }));
+vi.mock('../src/auth.js', () => ({
+  requireAuth: vi.fn(async () => ({
+    userId: 'user-1',
+    kind: 'session',
+    scopes: ['read', 'write'],
+    authTime: new Date(),
+  })),
+  authAllowsMethod: vi.fn(() => true),
+}));
 vi.mock('../src/db.js', () => ({ prisma }));
 
 vi.mock('../src/crypto.js', () => ({

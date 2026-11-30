@@ -5,6 +5,7 @@
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { sign } from 'hono/jwt';
 
 // the sync service is the network boundary — mocked so the route/DB/persistence
 // contract is testable without provider credentials
@@ -2316,6 +2317,7 @@ describe('account export + delete', () => {
     const raw = String(body.token);
     expect(raw.startsWith('sdat_')).toBe(true);
     expect(body.prefix).toBe(raw.slice(0, 9));
+    expect(body.scopes).toEqual(['read']);
     expect(JSON.stringify(body)).not.toContain('tokenHash');
 
     const me = await app.request('/api/me', {
@@ -2327,7 +2329,8 @@ describe('account export + delete', () => {
     const list = await app.request('/api/tokens', authed(token));
     expect(list.status).toBe(200);
     const items = (await json(list)).items as Json[];
-    expect(items.some((t) => t.id === body.id && t.name === 'MCP test')).toBe(true);
+    const listed = items.find((t) => t.id === body.id && t.name === 'MCP test');
+    expect(listed?.scopes).toEqual(['read']);
     expect(JSON.stringify(items)).not.toContain('tokenHash');
 
     const revoked = await app.request(`/api/tokens/${String(body.id)}`, {
@@ -2358,6 +2361,144 @@ describe('account export + delete', () => {
       body: JSON.stringify({ name: 'limit-2' }),
     });
     expect(second.status).toBe(409);
+  });
+
+  it('defaults API tokens to read-only and rejects every mutation', async () => {
+    const created = await app.request('/api/tokens', {
+      method: 'POST',
+      ...authed(token, { method: 'POST' }),
+      body: JSON.stringify({ name: 'read-only test' }),
+    });
+    expect(created.status).toBe(201);
+    const body = await json(created);
+    const raw = String(body.token);
+    expect(body.scopes).toEqual(['read']);
+
+    const feed = await app.request('/api/activities', authed(raw));
+    expect(feed.status).toBe(200);
+
+    const measurement = await app.request('/api/measurements', {
+      method: 'POST',
+      ...authed(raw, {
+        method: 'POST',
+        body: JSON.stringify({
+          kind: 'WEIGH_IN',
+          measuredAt: '2041-01-02T07:00:00.000Z',
+          weightKg: 80.1,
+        }),
+      }),
+    });
+    expect(measurement.status).toBe(403);
+    expect((await json(measurement)).error).toBe('Insufficient API token scope');
+
+    const connect = await app.request('/api/connections', {
+      method: 'POST',
+      ...authed(raw, {
+        method: 'POST',
+        body: JSON.stringify({
+          provider: 'OMRON',
+          identifier: 'nobody@example.com',
+          password: 'secret',
+          country: 'SG',
+        }),
+      }),
+    });
+    expect(connect.status).toBe(403);
+
+    await app.request(`/api/tokens/${String(body.id)}`, {
+      method: 'DELETE',
+      ...authed(token, { method: 'DELETE' }),
+    });
+  });
+
+  it('lets explicit write tokens mutate data but never manage account or tokens', async () => {
+    const created = await app.request('/api/tokens', {
+      method: 'POST',
+      ...authed(token, { method: 'POST' }),
+      body: JSON.stringify({ name: 'write test', scopes: ['write'] }),
+    });
+    expect(created.status).toBe(201);
+    const body = await json(created);
+    const raw = String(body.token);
+    expect(body.scopes).toEqual(['read', 'write']);
+
+    const measurement = await app.request('/api/measurements', {
+      method: 'POST',
+      ...authed(raw, {
+        method: 'POST',
+        body: JSON.stringify({
+          kind: 'WEIGH_IN',
+          measuredAt: '2041-01-03T07:00:00.000Z',
+          weightKg: 80.2,
+        }),
+      }),
+    });
+    expect(measurement.status).toBe(201);
+
+    const manage = await app.request('/api/tokens', authed(raw));
+    expect(manage.status).toBe(403);
+    expect((await json(manage)).error).toContain('browser session');
+
+    const deleteMe = await app.request('/api/me', authed(raw, { method: 'DELETE' }));
+    expect(deleteMe.status).toBe(403);
+    expect(await prisma.user.findUnique({ where: { email } })).not.toBeNull();
+
+    await app.request(`/api/tokens/${String(body.id)}`, {
+      method: 'DELETE',
+      ...authed(token, { method: 'DELETE' }),
+    });
+  });
+
+  it('requires a recent interactive login for token management and deletion', async () => {
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const now = Math.floor(Date.now() / 1000);
+    const stale = await sign(
+      {
+        sub: user.id,
+        typ: 'access',
+        iat: now - 600,
+        auth_time: now - 600,
+        exp: now + 600,
+      },
+      env.STRIDASH_JWT_SECRET,
+    );
+
+    expect((await app.request('/api/tokens', authed(stale))).status).toBe(403);
+    expect(
+      (
+        await app.request('/api/tokens', {
+          method: 'POST',
+          ...authed(stale, { method: 'POST', body: JSON.stringify({ name: 'should not exist' }) }),
+        })
+      ).status,
+    ).toBe(403);
+    expect((await app.request('/api/me', authed(stale, { method: 'DELETE' }))).status).toBe(403);
+    expect(await prisma.user.findUnique({ where: { email } })).not.toBeNull();
+  });
+
+  it('does not restart the recent-auth clock when refreshing a session', async () => {
+    const login = await app.request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, password: 'exporter-pass-1' }),
+    });
+    const loginBody = await json(login);
+    const refreshToken = String(loginBody.refreshToken);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+
+    await prisma.refreshToken.updateMany({
+      where: { userId: user.id, revokedAt: null },
+      data: { authTime: new Date(Date.now() - 10 * 60_000) },
+    });
+
+    const refreshed = await app.request('/api/auth/refresh', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    });
+    expect(refreshed.status).toBe(200);
+    const freshAccess = String((await json(refreshed)).accessToken);
+    expect((await app.request('/api/tokens', authed(freshAccess))).status).toBe(403);
   });
 
   it('streams CSV exports with RFC escaping and validates the type', async () => {

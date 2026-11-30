@@ -862,7 +862,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List long-lived API tokens (metadata only) */
+        /**
+         * List long-lived API tokens (metadata only)
+         * @description Requires a recent interactive login (within five minutes). API tokens cannot manage tokens.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -887,10 +890,22 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Request failed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         put?: never;
-        /** Create a long-lived API token (raw value shown once) */
+        /**
+         * Create a long-lived API token (raw value shown once)
+         * @description Requires a recent interactive login (within five minutes). Tokens are read-only unless scopes includes write.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -902,6 +917,12 @@ export interface paths {
                 content: {
                     "application/json": {
                         name: string;
+                        /**
+                         * @default [
+                         *       "read"
+                         *     ]
+                         */
+                        scopes?: ("read" | "write")[];
                         expiresInDays?: number;
                     };
                 };
@@ -919,6 +940,7 @@ export interface paths {
                             id?: string;
                             name?: string;
                             prefix?: string;
+                            scopes?: ("read" | "write")[];
                             /** Format: date-time */
                             expiresAt?: string | null;
                             /** Format: date-time */
@@ -930,6 +952,15 @@ export interface paths {
                 };
                 /** @description Request failed */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Request failed */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -955,7 +986,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Revoke a long-lived API token */
+        /**
+         * Revoke a long-lived API token
+         * @description Requires a recent interactive login (within five minutes). API tokens cannot manage tokens.
+         */
         delete: {
             parameters: {
                 query?: never;
@@ -976,6 +1010,15 @@ export interface paths {
                         "application/json": {
                             [key: string]: unknown;
                         };
+                    };
+                };
+                /** @description Request failed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
                 /** @description Request failed */
@@ -1838,7 +1881,10 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        /** Delete the account and all user data */
+        /**
+         * Delete the account and all user data
+         * @description Requires a recent interactive login (within five minutes); API tokens are rejected.
+         */
         delete: {
             parameters: {
                 query?: never;
@@ -1857,6 +1903,15 @@ export interface paths {
                         "application/json": {
                             [key: string]: unknown;
                         };
+                    };
+                };
+                /** @description Request failed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
                 /** @description Request failed */

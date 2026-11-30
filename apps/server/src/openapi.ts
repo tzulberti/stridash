@@ -495,12 +495,16 @@ export function openapiDocument(version = '0.1.0') {
         get: {
           tags: ['account'],
           summary: 'List long-lived API tokens (metadata only)',
+          description:
+            'Requires a recent interactive login (within five minutes). API tokens cannot manage tokens.',
           security: bearer,
-          responses: { '200': listResponse },
+          responses: { '200': listResponse, '403': errorResponse },
         },
         post: {
           tags: ['account'],
           summary: 'Create a long-lived API token (raw value shown once)',
+          description:
+            'Requires a recent interactive login (within five minutes). Tokens are read-only unless scopes includes write.',
           security: bearer,
           requestBody: {
             required: true,
@@ -511,6 +515,13 @@ export function openapiDocument(version = '0.1.0') {
                   required: ['name'],
                   properties: {
                     name: { type: 'string', minLength: 1, maxLength: 80 },
+                    scopes: {
+                      type: 'array',
+                      items: { enum: ['read', 'write'] },
+                      minItems: 1,
+                      maxItems: 2,
+                      default: ['read'],
+                    },
                     expiresInDays: { type: 'integer', minimum: 1, maximum: 3650 },
                   },
                 },
@@ -525,12 +536,14 @@ export function openapiDocument(version = '0.1.0') {
                 id: { type: 'string', format: 'uuid' },
                 name: { type: 'string' },
                 prefix: { type: 'string' },
+                scopes: { type: 'array', items: { enum: ['read', 'write'] } },
                 expiresAt: { type: ['string', 'null'], format: 'date-time' },
                 lastUsedAt: { type: ['string', 'null'], format: 'date-time' },
                 createdAt: { type: 'string', format: 'date-time' },
               },
             }),
             '400': errorResponse,
+            '403': errorResponse,
           },
         },
       },
@@ -538,9 +551,11 @@ export function openapiDocument(version = '0.1.0') {
         delete: {
           tags: ['account'],
           summary: 'Revoke a long-lived API token',
+          description:
+            'Requires a recent interactive login (within five minutes). API tokens cannot manage tokens.',
           security: bearer,
           parameters: [idParam],
-          responses: { '200': jsonResponse(object), '404': errorResponse },
+          responses: { '200': jsonResponse(object), '403': errorResponse, '404': errorResponse },
         },
       },
 
@@ -783,8 +798,14 @@ export function openapiDocument(version = '0.1.0') {
         delete: {
           tags: ['account'],
           summary: 'Delete the account and all user data',
+          description:
+            'Requires a recent interactive login (within five minutes); API tokens are rejected.',
           security: bearer,
-          responses: { '200': jsonResponse(object), '404': errorResponse },
+          responses: {
+            '200': jsonResponse(object),
+            '403': errorResponse,
+            '404': errorResponse,
+          },
         },
       },
       '/api/preferences/charts/{provider}': {

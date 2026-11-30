@@ -274,6 +274,9 @@ shoes retire?" from the synced data.)*
       gear wear, connection & sync status
 - [x] Auth: long-lived per-user API token (the browser JWT session doesn't
       fit MCP clients) — `POST/GET /api/tokens`, revoke via
-      `DELETE /api/tokens/:id`, hashed at rest; see `docs/api-tokens.md`
+      `DELETE /api/tokens/:id`, hashed at rest; MCP tokens default to the
+      `read` scope, mutation needs an explicit `write` scope, and account/token
+      management requires a login from the last five minutes; see
+      `docs/api-tokens.md`
 - [x] MCP tools call the same REST API, so they inherit the same ownership,
       dedup and service-layer behaviour as the web/mobile clients

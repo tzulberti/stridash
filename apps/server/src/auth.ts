@@ -16,11 +16,24 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { verify, sign } from 'hono/jwt';
 import type { Context } from 'hono';
 import { prisma } from './db.js';
-import { isApiToken, verifyApiToken } from './services/api-tokens.js';
+import { isApiToken, verifyApiToken, type ApiTokenScope } from './services/api-tokens.js';
 import { accessTokenFromCookie } from './auth-cookies.js';
 
 const ACCESS_TTL_S = 15 * 60;
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+/** Destructive account/token actions need a real login this recently. */
+export const RECENT_AUTH_MAX_AGE_MS = 5 * 60 * 1000;
+
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'QUERY']);
+
+export interface AuthContext {
+  userId: string;
+  kind: 'session' | 'api_token';
+  scopes: ApiTokenScope[];
+  /** Last interactive login for session tokens; null for API tokens. */
+  authTime: Date | null;
+  tokenId?: string;
+}
 
 /** Prefix makes a refresh token recognizable in logs/support without decoding. */
 const REFRESH_PREFIX = 'sdrt_';
@@ -30,10 +43,16 @@ export interface TokenPair {
   refreshToken: string;
 }
 
-function signAccessToken(userId: string, jwtSecret: string): Promise<string> {
+function signAccessToken(userId: string, jwtSecret: string, authTime: Date): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   return sign(
-    { sub: userId, typ: 'access', iat: now, exp: now + ACCESS_TTL_S },
+    {
+      sub: userId,
+      typ: 'access',
+      iat: now,
+      auth_time: Math.floor(authTime.getTime() / 1000),
+      exp: now + ACCESS_TTL_S,
+    },
     jwtSecret,
     'HS256',
   );
@@ -49,12 +68,17 @@ function newRefreshToken(): string {
 }
 
 /** Insert one refresh token row and return the raw (never-persisted) value. */
-async function createRefreshToken(userId: string, familyId: string): Promise<string> {
+async function createRefreshToken(
+  userId: string,
+  familyId: string,
+  authTime: Date,
+): Promise<string> {
   const raw = newRefreshToken();
   await prisma.refreshToken.create({
     data: {
       userId,
       familyId,
+      authTime,
       tokenHash: hashRefreshToken(raw),
       expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
     },
@@ -66,8 +90,9 @@ async function createRefreshToken(userId: string, familyId: string): Promise<str
  * A new session (register/login): fresh family, access + refresh pair.
  */
 export async function issueTokens(userId: string, jwtSecret: string): Promise<TokenPair> {
-  const accessToken = await signAccessToken(userId, jwtSecret);
-  const refreshToken = await createRefreshToken(userId, randomUUID());
+  const authTime = new Date();
+  const accessToken = await signAccessToken(userId, jwtSecret, authTime);
+  const refreshToken = await createRefreshToken(userId, randomUUID(), authTime);
   return { accessToken, refreshToken };
 }
 
@@ -118,6 +143,7 @@ export async function rotateRefreshToken(
           id: nextId,
           userId: row.userId,
           familyId: row.familyId,
+          authTime: row.authTime,
           tokenHash: hashRefreshToken(nextRaw),
           expiresAt: new Date(now.getTime() + REFRESH_TTL_MS),
         },
@@ -128,7 +154,10 @@ export async function rotateRefreshToken(
 
   if (!rotated) return null;
 
-  return { accessToken: await signAccessToken(row.userId, jwtSecret), refreshToken: nextRaw };
+  return {
+    accessToken: await signAccessToken(row.userId, jwtSecret, row.authTime),
+    refreshToken: nextRaw,
+  };
 }
 
 /** Revoke every live token in a session family. */
@@ -153,7 +182,7 @@ export async function revokeRefreshToken(rawToken: string): Promise<void> {
   await revokeFamily(row.familyId);
 }
 
-export async function requireUserId(c: Context, jwtSecret: string): Promise<string> {
+export async function requireAuth(c: Context, jwtSecret: string): Promise<AuthContext> {
   const header = c.req.header('Authorization') ?? '';
   const match = /^Bearer\s+(.+)$/i.exec(header);
   const bearer = match?.[1];
@@ -161,9 +190,15 @@ export async function requireUserId(c: Context, jwtSecret: string): Promise<stri
   if (!raw) throw new UnauthorizedError();
 
   if (bearer && isApiToken(bearer)) {
-    const userId = await verifyApiToken(bearer);
-    if (!userId) throw new UnauthorizedError();
-    return userId;
+    const token = await verifyApiToken(bearer);
+    if (!token) throw new UnauthorizedError();
+    return {
+      userId: token.userId,
+      kind: 'api_token',
+      scopes: token.scopes,
+      authTime: null,
+      tokenId: token.id,
+    };
   }
 
   let payload: Record<string, unknown>;
@@ -177,12 +212,50 @@ export async function requireUserId(c: Context, jwtSecret: string): Promise<stri
   if (typeof userId !== 'string' || payload.typ !== 'access') {
     throw new UnauthorizedError();
   }
-  return userId;
+  const authSeconds = typeof payload.auth_time === 'number' ? payload.auth_time : null;
+  return {
+    userId,
+    kind: 'session',
+    scopes: ['read', 'write'],
+    authTime: authSeconds === null ? null : new Date(authSeconds * 1000),
+  };
+}
+
+/** Backwards-compatible user id helper for routes that only need identity. */
+export async function requireUserId(c: Context, jwtSecret: string): Promise<string> {
+  return (await requireAuth(c, jwtSecret)).userId;
+}
+
+/** API tokens are read-only unless they carry the explicit `write` scope. */
+export function authAllowsMethod(auth: AuthContext, method: string): boolean {
+  if (auth.kind === 'session' || auth.scopes.includes('write')) return true;
+  return READ_METHODS.has(method.toUpperCase());
+}
+
+/**
+ * Account deletion and token management are deliberately out of reach for
+ * long-lived credentials: require a session minted by a login in the last
+ * five minutes. Refreshing an access token does not reset this clock.
+ */
+export function requireRecentInteractiveAuth(auth: AuthContext): void {
+  if (auth.kind !== 'session') {
+    throw new ForbiddenError('This action requires a browser session, not an API token');
+  }
+  if (!auth.authTime || Date.now() - auth.authTime.getTime() > RECENT_AUTH_MAX_AGE_MS) {
+    throw new ForbiddenError('Recent login required — sign in again to continue');
+  }
 }
 
 export class UnauthorizedError extends Error {
   constructor() {
     super('Unauthorized');
     this.name = 'UnauthorizedError';
+  }
+}
+
+export class ForbiddenError extends Error {
+  constructor(message = 'Forbidden') {
+    super(message);
+    this.name = 'ForbiddenError';
   }
 }

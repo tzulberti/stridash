@@ -2,7 +2,12 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../db.js';
-import { requireUserId } from '../auth.js';
+import {
+  authAllowsMethod,
+  requireAuth,
+  requireRecentInteractiveAuth,
+  type AuthContext,
+} from '../auth.js';
 import type { Env } from '../env.js';
 import { safeErrorForLog } from '../redact.js';
 import { exportFilename, exportWebStream } from '../services/account-export.js';
@@ -95,6 +100,12 @@ type ActivityFilterValues = {
 
 const apiTokenCreateSchema = z.object({
   name: z.string().min(1).max(80),
+  /** read-only by default; `write` must be requested explicitly. */
+  scopes: z
+    .array(z.enum(['read', 'write']))
+    .min(1)
+    .max(2)
+    .optional(),
   /** Optional lifetime; omitted = non-expiring until revoked. */
   expiresInDays: z.number().int().min(1).max(3650).optional(),
 });
@@ -181,11 +192,22 @@ const feedActivitySelect = {
   updatedAt: true,
 } as const satisfies Prisma.ActivitySelect;
 
-export function dataRoutes(env: Env): Hono<{ Variables: { userId: string } }> {
-  const routes = new Hono<{ Variables: { userId: string } }>();
+export function dataRoutes(env: Env): Hono<{ Variables: { userId: string; auth: AuthContext } }> {
+  const routes = new Hono<{ Variables: { userId: string; auth: AuthContext } }>();
 
   routes.use('*', async (c, next) => {
-    c.set('userId', await requireUserId(c, env.STRIDASH_JWT_SECRET));
+    const auth = await requireAuth(c, env.STRIDASH_JWT_SECRET);
+    c.set('userId', auth.userId);
+    c.set('auth', auth);
+    if (!authAllowsMethod(auth, c.req.method)) {
+      return c.json(
+        {
+          error: 'Insufficient API token scope',
+          detail: 'This token is read-only; create a write-scoped token for mutations.',
+        },
+        403,
+      );
+    }
     await next();
   });
 
@@ -367,6 +389,7 @@ export function dataRoutes(env: Env): Hono<{ Variables: { userId: string } }> {
    * measurements, sleep, wellness, gear, components and refresh tokens
    * (every FK from users is ON DELETE CASCADE). Irreversible. */
   routes.delete('/me', async (c) => {
+    requireRecentInteractiveAuth(c.get('auth'));
     try {
       await prisma.user.delete({ where: { id: c.get('userId') } });
     } catch (err) {
@@ -387,11 +410,13 @@ export function dataRoutes(env: Env): Hono<{ Variables: { userId: string } }> {
   // ─── API tokens (MCP/automation, long-lived) ──────────────────────────────
 
   routes.get('/tokens', async (c) => {
+    requireRecentInteractiveAuth(c.get('auth'));
     const items = await listApiTokens(c.get('userId'));
     return c.json({ items, nextCursor: null });
   });
 
   routes.post('/tokens', async (c) => {
+    requireRecentInteractiveAuth(c.get('auth'));
     const body = apiTokenCreateSchema.safeParse(await c.req.json().catch(() => null));
     if (!body.success) {
       return c.json({ error: 'Invalid request', detail: body.error.flatten().fieldErrors }, 400);
@@ -413,11 +438,17 @@ export function dataRoutes(env: Env): Hono<{ Variables: { userId: string } }> {
     const expiresAt = body.data.expiresInDays
       ? new Date(Date.now() + body.data.expiresInDays * 86_400_000)
       : null;
-    const created = await createApiToken(c.get('userId'), body.data.name.trim(), expiresAt);
+    const created = await createApiToken(
+      c.get('userId'),
+      body.data.name.trim(),
+      expiresAt,
+      body.data.scopes ?? ['read'],
+    );
     return c.json({ token: created.token, ...created.item }, 201);
   });
 
   routes.delete('/tokens/:id', async (c) => {
+    requireRecentInteractiveAuth(c.get('auth'));
     const id = uuidParam(c);
     if (!id) return c.json({ error: 'Invalid token id' }, 400);
     const revoked = await revokeApiToken(c.get('userId'), id);

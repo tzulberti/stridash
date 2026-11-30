@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadEnv, type Env } from './env.js';
-import { UnauthorizedError } from './auth.js';
+import { ForbiddenError, UnauthorizedError, type AuthContext } from './auth.js';
 import { safeErrorForLog } from './redact.js';
 import { prisma } from './db.js';
 import { authRoutes } from './routes/auth.js';
@@ -52,7 +52,7 @@ function isApiPath(pathname: string): boolean {
 
 // App-level context typing
 type AppContext = {
-  Variables: { userId: string };
+  Variables: { userId: string; auth: AuthContext };
 };
 type TypedHono = Hono<AppContext>;
 
@@ -137,6 +137,7 @@ export function createApp(env: Env): TypedHono {
 
   app.onError((err, c) => {
     if (err instanceof UnauthorizedError) return c.json({ error: 'Unauthorized' }, 401);
+    if (err instanceof ForbiddenError) return c.json({ error: err.message }, 403);
     console.error('[error]', safeErrorForLog(err));
     return c.json({ error: 'Internal server error' }, 500);
   });

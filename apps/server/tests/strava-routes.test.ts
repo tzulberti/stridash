@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 
 const { prisma, auth, identity, exchange, client, queue } = vi.hoisted(() => ({
   prisma: { connection: { updateMany: vi.fn(), findMany: vi.fn() } },
-  auth: { requireUserId: vi.fn() },
+  auth: { requireAuth: vi.fn() },
   identity: { upsert: vi.fn() },
   exchange: vi.fn(),
   client: { authorizeUrl: vi.fn() },
@@ -25,7 +25,7 @@ vi.mock('../src/services/sync-queue.js', () => ({
 }));
 vi.mock('../src/auth.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/auth.js')>();
-  return { ...actual, requireUserId: auth.requireUserId };
+  return { ...actual, requireAuth: auth.requireAuth };
 });
 vi.mock('../src/providers/strava/client.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/providers/strava/client.js')>();
@@ -70,8 +70,13 @@ beforeEach(() => {
   queue.release.mockReset();
   queue.enqueue.mockReturnValue(true);
   queue.release.mockResolvedValue(undefined);
-  auth.requireUserId.mockReset();
-  auth.requireUserId.mockResolvedValue('user-1');
+  auth.requireAuth.mockReset();
+  auth.requireAuth.mockResolvedValue({
+    userId: 'user-1',
+    kind: 'session',
+    scopes: ['read', 'write'],
+    authTime: new Date(),
+  });
   identity.upsert.mockReset();
   identity.upsert.mockImplementation(async (args: { providerUserId: string }) => ({
     id: 'conn-1',
@@ -103,11 +108,26 @@ describe('GET /strava/authorize', () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ url: 'https://www.strava.com/oauth/authorize?state=s' });
-    expect(auth.requireUserId).toHaveBeenCalled();
+    expect(auth.requireAuth).toHaveBeenCalled();
     expect(client.authorizeUrl).toHaveBeenCalledWith(
       expect.objectContaining({ clientId: 'client-1', clientSecret: 'secret-1' }),
       expect.any(String),
     );
+  });
+
+  it('rejects a read-only API token because OAuth starts a connection change', async () => {
+    auth.requireAuth.mockResolvedValueOnce({
+      userId: 'user-1',
+      kind: 'api_token',
+      scopes: ['read'],
+      authTime: null,
+    });
+    const res = await app.request('/strava/authorize', {
+      headers: { Authorization: 'Bearer sdat_readonly' },
+    });
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toBe('Insufficient API token scope');
+    expect(client.authorizeUrl).not.toHaveBeenCalled();
   });
 
   it('returns 503 when the OAuth app is not configured', async () => {
@@ -123,7 +143,7 @@ describe('GET /strava/authorize', () => {
   });
 
   it('returns 401 without an app session', async () => {
-    auth.requireUserId.mockRejectedValueOnce(new UnauthorizedError());
+    auth.requireAuth.mockRejectedValueOnce(new UnauthorizedError());
     const res = await app.request('/strava/authorize');
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: 'Unauthorized' });

@@ -147,6 +147,9 @@ model RefreshToken {
   familyId     String    @db.Uuid @map("family_id")
   /// sha256(raw token) — the raw value never reaches the database
   tokenHash    String    @unique @map("token_hash")
+  /// When this session family last passed interactive login (not rotation);
+  /// drives the recent-auth gate for destructive account/token actions.
+  authTime     DateTime  @default(now()) @map("auth_time") @db.Timestamptz(6)
   expiresAt    DateTime  @map("expires_at") @db.Timestamptz(6)
   revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
   /// Set on rotation: the token that replaced this one
@@ -171,6 +174,9 @@ model ApiToken {
   tokenHash  String    @unique @map("token_hash")
   /// first 9 chars (`sdat_` + 4) for identification in the UI/logs
   prefix     String
+  /// read = safe methods only; write = full data/automation access. Account
+  /// deletion and token management always require a recent browser session.
+  scopes     String[] @default(["read"])
   expiresAt  DateTime? @map("expires_at") @db.Timestamptz(6)
   lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(6)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)

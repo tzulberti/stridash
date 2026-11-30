@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { z } from 'zod';
 import { prisma } from '../db.js';
-import { requireUserId } from '../auth.js';
+import { authAllowsMethod, requireAuth, type AuthContext } from '../auth.js';
 import { encryptToken } from '../crypto.js';
 import { OmronConnectError, OmronConnectV1 } from '../providers/omron/client.js';
 import { regionForCountry } from '../providers/omron/regions.js';
@@ -73,11 +73,24 @@ const garminMfaSchema = z.object({
   code: z.string().min(1).max(12),
 });
 
-export function connectionRoutes(env: Env): Hono<{ Variables: { userId: string } }> {
-  const routes = new Hono<{ Variables: { userId: string } }>();
+export function connectionRoutes(
+  env: Env,
+): Hono<{ Variables: { userId: string; auth: AuthContext } }> {
+  const routes = new Hono<{ Variables: { userId: string; auth: AuthContext } }>();
 
   routes.use('*', async (c, next) => {
-    c.set('userId', await requireUserId(c, env.STRIDASH_JWT_SECRET));
+    const auth = await requireAuth(c, env.STRIDASH_JWT_SECRET);
+    c.set('userId', auth.userId);
+    c.set('auth', auth);
+    if (!authAllowsMethod(auth, c.req.method)) {
+      return c.json(
+        {
+          error: 'Insufficient API token scope',
+          detail: 'This token is read-only; create a write-scoped token for mutations.',
+        },
+        403,
+      );
+    }
     await next();
   });
 
