@@ -337,5 +337,11 @@ export const fr: Record<MsgKey, string> = {
   'detail.allStats': 'Toutes les stats',
   'detail.charts': 'Graphiques',
   'detail.distribution': 'Distribution',
+  'detail.boxMin': 'min',
+  'detail.boxP25': 'P25',
+  'detail.boxMedian': 'médiane',
+  'detail.boxP75': 'P75',
+  'detail.boxMax': 'max',
+  'detail.samples': 'échantillons',
   'detail.openMap': 'Ouvrir la carte sur OpenStreetMap',
 };

@@ -1,4 +1,6 @@
+import { useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { boxPlotStats, fmtVal, niceTicks } from '../lib/chart';
+import { t } from '../lib/i18n/index';
 
 /**
  * Compact horizontal box-and-whisker plot used for the activity's HR/speed
@@ -15,6 +17,7 @@ export function BoxPlot({
   color: string;
   unit: string;
 }) {
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
   const stats = boxPlotStats(values);
   if (!stats) return null;
 
@@ -34,15 +37,45 @@ export function BoxPlot({
   const boxH = 30;
   const ticks = niceTicks(stats.min, stats.max, 4);
 
+  const tipX = (event: ReactMouseEvent<SVGSVGElement>): number => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return rect.width > 0 ? ((event.clientX - rect.left) / rect.width) * W : W / 2;
+  };
+  const showTip = (event: ReactMouseEvent<SVGSVGElement>): void => {
+    setTip({ x: tipX(event), y: y });
+  };
+  const showCenterTip = (): void => setTip({ x: center, y });
+
+  const rows: Array<[string, string]> = [
+    [t('detail.boxMin'), fmtVal(stats.min)],
+    [t('detail.boxP25'), fmtVal(stats.q1)],
+    [t('detail.boxMedian'), fmtVal(stats.median)],
+    [t('detail.boxP75'), fmtVal(stats.q3)],
+    [t('detail.boxMax'), fmtVal(stats.max)],
+    [t('detail.samples'), stats.count.toLocaleString()],
+  ];
+  const tipW = 176;
+  const tipH = 22 + rows.length * 15;
+  const boxX = tip ? Math.min(Math.max(tip.x + 12, padL), W - padR - tipW) : 0;
+  const boxY = tip ? Math.min(Math.max(tip.y - tipH / 2, padT), H - padB - tipH) : 0;
+  const summary = rows.map(([name, value]) => `${name} ${value}`).join(', ');
+
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
       className="chart box-plot"
       role="img"
       aria-label={`${label} box plot`}
+      tabIndex={0}
+      onMouseEnter={showTip}
+      onMouseMove={showTip}
+      onMouseLeave={() => setTip(null)}
+      onFocus={showCenterTip}
+      onBlur={() => setTip(null)}
     >
+      <title>{`${label}: ${summary}`}</title>
       <text x={padL} y={18} className="chart-axis">
-        {label} ({stats.count})
+        {label}
       </text>
       <text x={W - padR} y={18} textAnchor="end" className="chart-axis">
         {unit}
@@ -94,6 +127,30 @@ export function BoxPlot({
         stroke={color}
         strokeWidth={4}
       />
+
+      {tip ? (
+        <g pointerEvents="none">
+          <rect x={boxX} y={boxY} width={tipW} height={tipH} rx={7} className="chart-tip" />
+          <text x={boxX + 10} y={boxY + 16} className="chart-tip-date">
+            {label} · {unit}
+          </text>
+          {rows.map(([name, value], i) => (
+            <g key={name}>
+              <text x={boxX + 10} y={boxY + 33 + i * 15} className="chart-tip-date">
+                {name}
+              </text>
+              <text
+                x={boxX + tipW - 10}
+                y={boxY + 33 + i * 15}
+                textAnchor="end"
+                className="chart-tip-val"
+              >
+                {value}
+              </text>
+            </g>
+          ))}
+        </g>
+      ) : null}
     </svg>
   );
 }

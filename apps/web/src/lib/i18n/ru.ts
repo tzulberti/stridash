@@ -335,5 +335,11 @@ export const ru: Record<MsgKey, string> = {
   'detail.allStats': 'Все показатели',
   'detail.charts': 'Графики',
   'detail.distribution': 'Распределение',
+  'detail.boxMin': 'мин',
+  'detail.boxP25': 'P25',
+  'detail.boxMedian': 'медиана',
+  'detail.boxP75': 'P75',
+  'detail.boxMax': 'макс',
+  'detail.samples': 'выборки',
   'detail.openMap': 'Открыть карту на OpenStreetMap',
 };

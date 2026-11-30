@@ -336,5 +336,11 @@ export const ko: Record<MsgKey, string> = {
   'detail.allStats': '전체 통계',
   'detail.charts': '차트',
   'detail.distribution': '분포',
+  'detail.boxMin': '최소',
+  'detail.boxP25': 'P25',
+  'detail.boxMedian': '중앙값',
+  'detail.boxP75': 'P75',
+  'detail.boxMax': '최대',
+  'detail.samples': '샘플',
   'detail.openMap': 'OpenStreetMap에서 지도 열기',
 };

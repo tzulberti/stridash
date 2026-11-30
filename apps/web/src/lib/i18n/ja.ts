@@ -336,5 +336,11 @@ export const ja: Record<MsgKey, string> = {
   'detail.allStats': 'すべての統計',
   'detail.charts': 'グラフ',
   'detail.distribution': '分布',
+  'detail.boxMin': '最小',
+  'detail.boxP25': 'P25',
+  'detail.boxMedian': '中央値',
+  'detail.boxP75': 'P75',
+  'detail.boxMax': '最大',
+  'detail.samples': 'サンプル',
   'detail.openMap': 'OpenStreetMap で地図を開く',
 };

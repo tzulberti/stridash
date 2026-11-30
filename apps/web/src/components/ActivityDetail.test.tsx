@@ -191,12 +191,24 @@ describe('ActivityDetail', () => {
     expect(bars[0]?.getAttribute('aria-label')).toBe('zone 1: 10 min');
     const fills = Array.from(document.querySelectorAll<HTMLElement>('.zone-bar-fill'));
     expect(fills).toHaveLength(5);
-    expect(new Set(fills.map((fill) => fill.style.backgroundColor)).size).toBe(1);
-    expect(fills[0]?.style.backgroundColor).toBe('rgb(229, 72, 77)');
+    expect(fills.map((fill) => fill.style.backgroundColor)).toEqual([
+      'rgb(154, 164, 178)',
+      'rgb(62, 142, 247)',
+      'rgb(48, 164, 108)',
+      'rgb(210, 153, 34)',
+      'rgb(229, 72, 77)',
+    ]);
 
     expect(await screen.findByRole('heading', { name: 'Distribution' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Heart rate box plot' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Speed box plot' })).toBeTruthy();
+
+    fireEvent.mouseEnter(screen.getByRole('img', { name: 'Heart rate box plot' }));
+    expect(screen.getByText('P25')).toBeTruthy();
+    expect(screen.getByText('median')).toBeTruthy();
+    expect(screen.getByText('samples')).toBeTruthy();
+    fireEvent.mouseLeave(screen.getByRole('img', { name: 'Heart rate box plot' }));
+    expect(screen.queryByText('P25')).toBeNull();
   });
 
   it('shows not-found and fetch errors', async () => {

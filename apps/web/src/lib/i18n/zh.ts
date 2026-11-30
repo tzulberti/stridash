@@ -331,5 +331,11 @@ export const zh: Record<MsgKey, string> = {
   'detail.allStats': '全部数据',
   'detail.charts': '图表',
   'detail.distribution': '分布',
+  'detail.boxMin': '最小',
+  'detail.boxP25': 'P25',
+  'detail.boxMedian': '中位数',
+  'detail.boxP75': 'P75',
+  'detail.boxMax': '最大',
+  'detail.samples': '样本',
   'detail.openMap': '在 OpenStreetMap 上打开地图',
 };

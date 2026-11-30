@@ -338,5 +338,11 @@ export const nl: Record<MsgKey, string> = {
   'detail.allStats': 'Alle statistieken',
   'detail.charts': 'Grafieken',
   'detail.distribution': 'Verdeling',
+  'detail.boxMin': 'min',
+  'detail.boxP25': 'P25',
+  'detail.boxMedian': 'mediaan',
+  'detail.boxP75': 'P75',
+  'detail.boxMax': 'max',
+  'detail.samples': 'monsters',
   'detail.openMap': 'Kaart openen op OpenStreetMap',
 };

@@ -1,7 +1,5 @@
+import { ZONE_COLORS } from '../../lib/chart';
 import { t } from '../../lib/i18n/index';
-import { SERIES_CHANNELS } from '../../lib/chart-config';
-
-const HR_COLOR = SERIES_CHANNELS.find(([key]) => key === 'hrBpm')?.[2] ?? '#e5484d';
 
 export function ActivityZones({ minutes }: { minutes: number[] }) {
   const max = Math.max(1, ...minutes);
@@ -41,7 +39,10 @@ export function ActivityZones({ minutes }: { minutes: number[] }) {
               <span className="zone-bar-track">
                 <span
                   className="zone-bar-fill"
-                  style={{ width: `${(min / max) * 100}%`, background: HR_COLOR }}
+                  style={{
+                    width: `${(min / max) * 100}%`,
+                    background: ZONE_COLORS[Math.min(i, ZONE_COLORS.length - 1)],
+                  }}
                 />
               </span>
               <span className="zone-bar-value">

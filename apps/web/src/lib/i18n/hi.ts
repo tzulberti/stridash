@@ -335,5 +335,11 @@ export const hi: Record<MsgKey, string> = {
   'detail.allStats': 'सभी आँकड़े',
   'detail.charts': 'चार्ट',
   'detail.distribution': 'वितरण',
+  'detail.boxMin': 'न्यून',
+  'detail.boxP25': 'P25',
+  'detail.boxMedian': 'माध्यिका',
+  'detail.boxP75': 'P75',
+  'detail.boxMax': 'अधिकतम',
+  'detail.samples': 'नमूने',
   'detail.openMap': 'OpenStreetMap पर मानचित्र खोलें',
 };
