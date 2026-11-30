@@ -3,10 +3,12 @@ import type { Activity, ChartChannelConfig, ChartProvider } from '@stridash/type
 import { buildKmSplits } from '../lib/chart';
 import { t } from '../lib/i18n/index';
 import { RouteMap } from './RouteMap';
+import { ActivityBoxPlots } from './activity-detail/ActivityBoxPlots';
 import { ActivityCharts } from './activity-detail/ActivityCharts';
 import { ActivityComparison } from './activity-detail/ActivityComparison';
 import { ActivitySplits } from './activity-detail/ActivitySplits';
 import { ActivitySummary } from './activity-detail/ActivitySummary';
+import { ActivityZones } from './activity-detail/ActivityZones';
 import { ActivityWeatherSection } from './activity-detail/ActivityWeather';
 import { useActivityComparison } from './activity-detail/useActivityComparison';
 import { useActivityDetail } from './activity-detail/useActivityDetail';
@@ -109,29 +111,8 @@ export function ActivityDetail({
         compareId={comparison.compareId}
         error={error}
       />
-      {act.hrZonesMin?.length ? (
-        <section>
-          <h3>{t('detail.zones')}</h3>
-          <table className="list">
-            <thead>
-              <tr>
-                <th>{t('zones.zone')}</th>
-                <th>{t('zones.minutes')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {act.hrZonesMin.map((min, i) => (
-                <tr key={i}>
-                  <td>{i + 1}</td>
-                  <td>
-                    {min} {t('detail.minShort')}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      ) : null}
+      <ActivityBoxPlots series={rows?.[0]?.series} />
+      {act.hrZonesMin?.length ? <ActivityZones minutes={act.hrZonesMin} /> : null}
       {act.notes ? (
         <section>
           <h3>{t('detail.notes')}</h3>

@@ -334,5 +334,6 @@ export const ru: Record<MsgKey, string> = {
   'detail.maxSpeed': 'Макс. скорость',
   'detail.allStats': 'Все показатели',
   'detail.charts': 'Графики',
+  'detail.distribution': 'Распределение',
   'detail.openMap': 'Открыть карту на OpenStreetMap',
 };

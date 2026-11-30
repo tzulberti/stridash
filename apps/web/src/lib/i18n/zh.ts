@@ -330,5 +330,6 @@ export const zh: Record<MsgKey, string> = {
   'detail.maxSpeed': '最高速度',
   'detail.allStats': '全部数据',
   'detail.charts': '图表',
+  'detail.distribution': '分布',
   'detail.openMap': '在 OpenStreetMap 上打开地图',
 };

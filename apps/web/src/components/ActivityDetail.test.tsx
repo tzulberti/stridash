@@ -180,6 +180,25 @@ describe('ActivityDetail', () => {
     expect(apiMock).toHaveBeenCalledWith('/activities/a1/weather', { token: 'tok' });
   });
 
+  it('shows the HR zone bars beside the table and HR/speed box plots', async () => {
+    mockDetail();
+    render(<ActivityDetail {...baseProps} />);
+
+    expect(await screen.findByRole('heading', { name: 'Heart-rate zones' })).toBeTruthy();
+    expect(document.querySelector('.zones-panel table')).toBeTruthy();
+    const bars = Array.from(document.querySelectorAll<HTMLElement>('.zone-bar-row'));
+    expect(bars).toHaveLength(5);
+    expect(bars[0]?.getAttribute('aria-label')).toBe('zone 1: 10 min');
+    const fills = Array.from(document.querySelectorAll<HTMLElement>('.zone-bar-fill'));
+    expect(fills).toHaveLength(5);
+    expect(new Set(fills.map((fill) => fill.style.backgroundColor)).size).toBe(1);
+    expect(fills[0]?.style.backgroundColor).toBe('rgb(229, 72, 77)');
+
+    expect(await screen.findByRole('heading', { name: 'Distribution' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Heart rate box plot' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Speed box plot' })).toBeTruthy();
+  });
+
   it('shows not-found and fetch errors', async () => {
     apiMock.mockImplementation(async (path: string) => {
       if (path === '/activities/a1/similar') return { items: [] };

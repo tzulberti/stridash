@@ -146,6 +146,7 @@ export const en = {
   'detail.maxSpeed': 'Max speed',
   'detail.allStats': 'All stats',
   'detail.charts': 'Charts',
+  'detail.distribution': 'Distribution',
   'detail.openMap': 'Open map on OpenStreetMap',
   'detail.resync': 'Re-sync from provider',
   'detail.resyncBusy': 'Re-syncing…',

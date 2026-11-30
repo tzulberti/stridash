@@ -336,5 +336,6 @@ export const fr: Record<MsgKey, string> = {
   'detail.maxSpeed': 'Vitesse max',
   'detail.allStats': 'Toutes les stats',
   'detail.charts': 'Graphiques',
+  'detail.distribution': 'Distribution',
   'detail.openMap': 'Ouvrir la carte sur OpenStreetMap',
 };

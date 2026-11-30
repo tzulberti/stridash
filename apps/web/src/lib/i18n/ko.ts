@@ -335,5 +335,6 @@ export const ko: Record<MsgKey, string> = {
   'detail.maxSpeed': '최고 속도',
   'detail.allStats': '전체 통계',
   'detail.charts': '차트',
+  'detail.distribution': '분포',
   'detail.openMap': 'OpenStreetMap에서 지도 열기',
 };

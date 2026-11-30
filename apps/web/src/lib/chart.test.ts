@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  boxPlotStats,
   buildKmSplits,
   fmtDay,
   fmtElapsed,
@@ -64,6 +65,35 @@ describe('PointsRadius', () => {
     expect(PointsRadius(10)).toBe(3.5);
     expect(PointsRadius(50)).toBe(2.5);
     expect(PointsRadius(100)).toBe(1.5);
+  });
+});
+
+describe('boxPlotStats', () => {
+  it('returns the five-number summary without mutating input', () => {
+    const values = [5, 1, 3, 2, 4];
+    expect(boxPlotStats(values)).toEqual({
+      min: 1,
+      q1: 2,
+      median: 3,
+      q3: 4,
+      max: 5,
+      count: 5,
+    });
+    expect(values).toEqual([5, 1, 3, 2, 4]);
+  });
+
+  it('interpolates quartiles and ignores non-finite values', () => {
+    expect(boxPlotStats([1, 2, 3, 4])).toMatchObject({ q1: 1.75, q3: 3.25 });
+    expect(boxPlotStats([1, Number.NaN, 3, Infinity])).toEqual({
+      min: 1,
+      q1: 1.5,
+      median: 2,
+      q3: 2.5,
+      max: 3,
+      count: 2,
+    });
+    expect(boxPlotStats([])).toBeNull();
+    expect(boxPlotStats(null)).toBeNull();
   });
 });
 

@@ -80,6 +80,35 @@ export function PointsRadius(n: number): number {
   return 3.5;
 }
 
+export interface BoxPlotStats {
+  min: number;
+  q1: number;
+  median: number;
+  q3: number;
+  max: number;
+  count: number;
+}
+
+/** Five-number summary for the activity-detail box plots. */
+export function boxPlotStats(values: readonly number[] | null | undefined): BoxPlotStats | null {
+  const xs = (values ?? []).filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  if (xs.length === 0) return null;
+  const quantile = (p: number): number => {
+    const pos = (xs.length - 1) * p;
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    return xs[lo]! + (xs[hi]! - xs[lo]!) * (pos - lo);
+  };
+  return {
+    min: xs[0]!,
+    q1: quantile(0.25),
+    median: quantile(0.5),
+    q3: quantile(0.75),
+    max: xs[xs.length - 1]!,
+    count: xs.length,
+  };
+}
+
 /** the two series colors of every compare chart: A (this activity) green,
  * B (the other) red — identity beats per-channel coloring when two lines
  * share one plot */

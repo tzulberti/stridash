@@ -334,5 +334,6 @@ export const hi: Record<MsgKey, string> = {
   'detail.maxSpeed': 'अधिकतम गति',
   'detail.allStats': 'सभी आँकड़े',
   'detail.charts': 'चार्ट',
+  'detail.distribution': 'वितरण',
   'detail.openMap': 'OpenStreetMap पर मानचित्र खोलें',
 };

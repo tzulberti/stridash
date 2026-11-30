@@ -335,5 +335,6 @@ export const ja: Record<MsgKey, string> = {
   'detail.maxSpeed': '最高速度',
   'detail.allStats': 'すべての統計',
   'detail.charts': 'グラフ',
+  'detail.distribution': '分布',
   'detail.openMap': 'OpenStreetMap で地図を開く',
 };
