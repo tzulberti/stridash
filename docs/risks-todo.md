@@ -101,8 +101,8 @@ maintainability. Check the box when the fix (and its test) has landed.
 > responsive web pass and a primary-navigation/design pass landed. M5 is
 > closed.
 >
-> **Status 2026-11-28 (M6):** CSV export landed — streaming, RFC-escaped
-> activities/measurements/sleep/wellness downloads from Settings. The
+> **Status 2026-11-28 (M6):** CSV export landed — streaming, RFC-escaped and
+> formula-safe activities/measurements/sleep/wellness downloads from Settings. The
 > per-provider terms risk profile is documented in
 > `docs/provider-tos-risk.md`. An OpenAPI 3.2 spec is served at
 > `/api/openapi.json`, generated into `docs/openapi.json`, and the generated
@@ -481,6 +481,20 @@ credentials stored under the attacker's Stridash account.
 expires after 10 minutes, and is consumed atomically on callback. The callback
 requires the same session cookie and rejects a state consumed by another
 session or replayed after success.
+
+### [x] S14. CSV exports allowed spreadsheet formula injection — **Medium**
+
+**Where:** `apps/server/src/services/csv-export.ts`.
+
+**Problem:** RFC 4180 quoting protects delimiters, not executable spreadsheet
+cells. A provider-supplied activity title or note beginning with `=`, `+`, `-`,
+`@`, tab or CR could be evaluated when the user opens the export.
+
+**Landed 2026-11-30:** text cells whose trimmed start is formula-like are
+prefixed with an apostrophe before RFC quoting. Actual numeric values
+(including negative numbers) are emitted unchanged, so durations, distances
+and other numeric columns keep their spreadsheet type. Unit + integration
+coverage includes formula-looking notes and quoted/comma text.
 
 ---
 

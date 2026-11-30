@@ -210,7 +210,8 @@ active state, focus/hover system, wider content column).
       (2026-11-22)
 - [x] CSV export (user owns their data) — streaming
       `/api/export/csv?type=activities|measurements|sleep|wellness`
-      plus Settings-page download buttons
+      plus Settings-page download buttons; formula-like text cells are
+      neutralised while numeric columns stay numeric
 - [x] Advanced activity search (`/search`) — query-builder page with date
       range, multi-type, gear and distance-range filters, shareable URL state
       and cursor paging; structured searches use `QUERY /api/activities/query`

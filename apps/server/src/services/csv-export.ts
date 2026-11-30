@@ -1,8 +1,11 @@
 /**
  * CSV exports (user owns their data). Streaming by uuid cursor keeps memory
  * bounded; each kind is one flat table so it opens directly in a spreadsheet.
- * RFC 4180 escaping: quote fields containing commas/quotes/newlines and double
- * embedded quotes.
+ *
+ * RFC 4180 escaping quotes commas/quotes/newlines, but that alone does not
+ * stop spreadsheet formula injection (`=`, `+`, `-`, `@`, leading tab/CR).
+ * Text cells with a formula-like prefix get a leading apostrophe; actual
+ * numeric values (including negatives) are serialized unchanged.
  */
 
 import { prisma } from '../db.js';
@@ -13,14 +16,19 @@ export type CsvKind = (typeof CSV_KINDS)[number];
 
 const PAGE_SIZE = 200;
 
-function escapeCsv(value: unknown): string {
+/** CSV/formula-safe cell. Keep this exported for the regression tests. */
+export function escapeCsvCell(value: unknown): string {
   if (value == null) return '';
-  const text = String(value);
+  if (typeof value === 'number' || typeof value === 'bigint') return String(value);
+
+  let text = String(value);
+  const formulaLike = /^[\t\r]/.test(text) || /^[=+\-@]/.test(text.trimStart());
+  if (formulaLike) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 function csvLine(values: readonly unknown[]): string {
-  return `${values.map(escapeCsv).join(',')}\r\n`;
+  return `${values.map(escapeCsvCell).join(',')}\r\n`;
 }
 
 async function* paginate<T extends { id: string }>(

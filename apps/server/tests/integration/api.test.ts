@@ -2748,6 +2748,18 @@ describe('account export + delete', () => {
     });
     expect(created.status).toBe(201);
 
+    const formula = await app.request('/api/measurements', {
+      method: 'POST',
+      ...authed(token, { method: 'POST' }),
+      body: JSON.stringify({
+        kind: 'WEIGH_IN',
+        measuredAt: '2040-02-02T07:00:00.000Z',
+        weightKg: 80.9,
+        notes: '=HYPERLINK("https://evil.example","click")',
+      }),
+    });
+    expect(formula.status).toBe(201);
+
     const csv = await app.request('/api/export/csv?type=measurements', authed(token));
     expect(csv.status).toBe(200);
     expect(csv.headers.get('content-type')).toContain('text/csv');
@@ -2756,6 +2768,7 @@ describe('account export + delete', () => {
     expect(text.split('\r\n')[0]).toContain('measuredAt,provider,kind');
     expect(text).toContain('81.2');
     expect(text).toContain('"a, ""quoted"" note"');
+    expect(text).toContain(`"'=HYPERLINK(""https://evil.example"",""click"")"`);
 
     const activities = await app.request('/api/export/csv?type=activities', authed(token));
     expect(activities.status).toBe(200);
