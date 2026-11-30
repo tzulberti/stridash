@@ -449,6 +449,24 @@ can mutate data, but account deletion and all token-management endpoints
 require a browser/mobile session whose interactive login is at most five
 minutes old. Access-token refreshes do not reset that clock.
 
+### [x] S12. Cookie mutations lacked an Origin/host check — **Medium**
+
+**Where:** `apps/server/src/routes/auth.ts` login/register parsed JSON without
+checking the request media type; cookie-backed mutations had no Origin check.
+
+**Problem:** `SameSite=Lax` is site-scoped, not origin-scoped, so a sibling
+subdomain could still send a credentialed mutation. Login CSRF also remained
+possible because an HTML form can post `text/plain`/form-encoded bodies that
+`c.req.json()` would parse.
+
+**Landed 2026-11-30:** every unsafe `/api/*` request now requires
+`application/json` when a content type is present; login/register require it
+outright. Browser-originated mutations must have an `Origin`/`Referer` matching
+the request origin or `STRIDASH_PUBLIC_URL` (and `Sec-Fetch-Site: cross-site`
+/ `same-site` is rejected when the origin is missing). Bearer-only
+mobile/MCP/curl clients without an Origin are unchanged. The Vite dev proxy
+keeps the browser Host so localhost:5173 passes the origin check.
+
 ---
 
 ## P1 — data correctness

@@ -12,6 +12,7 @@ import {
   setAuthCookies,
 } from '../auth-cookies.js';
 import { clientKey, FixedWindowLimiter } from '../rate-limit.js';
+import { isJsonContentType } from '../request-security.js';
 import type { Env } from '../env.js';
 
 /**
@@ -58,6 +59,13 @@ function isUniqueViolation(err: unknown): boolean {
 function tooManyRequests(c: Context, retryAfterS: number): Response {
   c.header('Retry-After', String(retryAfterS));
   return c.json({ error: 'Too many requests — try again later' }, 429);
+}
+
+/** Login/register carry a JSON body; a form post must never reach the parser. */
+function requireJson(c: Context): Response | null {
+  return isJsonContentType(c.req.header('content-type'))
+    ? null
+    : c.json({ error: 'Content-Type must be application/json' }, 415);
 }
 
 /**
@@ -108,6 +116,8 @@ export function authRoutes(env: Env): Hono {
   });
 
   routes.post('/register', async (c) => {
+    const contentTypeError = requireJson(c);
+    if (contentTypeError) return contentTypeError;
     const perIp = registerLimiter.consume(clientKey(c, env.STRIDASH_TRUST_PROXY));
     if (!perIp.allowed) return tooManyRequests(c, perIp.retryAfterS);
 
@@ -140,6 +150,8 @@ export function authRoutes(env: Env): Hono {
   });
 
   routes.post('/login', async (c) => {
+    const contentTypeError = requireJson(c);
+    if (contentTypeError) return contentTypeError;
     const body = credentialsSchema.safeParse(await c.req.json().catch(() => null));
     if (!body.success) {
       return c.json({ error: 'Invalid request', detail: body.error.flatten().fieldErrors }, 400);

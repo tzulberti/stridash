@@ -133,7 +133,11 @@ location /api/ {
 ```
 
 The CSP assumes the API is on the same origin (`connect-src 'self'`); add the
-API origin explicitly if the dashboard is hosted separately. `style-src` must
+API origin explicitly if the dashboard is hosted separately. The API also
+checks `Origin`/`Referer` on browser mutations against the request origin or
+`STRIDASH_PUBLIC_URL`: preserve the incoming `Host` in the reverse proxy, or
+set `STRIDASH_PUBLIC_URL` to the browser-facing origin if the proxy rewrites it.
+`style-src` must
 keep `'unsafe-inline'` because the dashboard writes inline style attributes for
 chart colours — scripts stay locked to `'self'` with no `'unsafe-eval'`.
 

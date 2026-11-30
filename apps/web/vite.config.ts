@@ -32,7 +32,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: apiProxy, changeOrigin: true },
+      // Keep the browser-facing Host (localhost:5173) so the API's Origin
+      // check sees the same origin the browser used. The API does not need
+      // virtual-host routing.
+      '/api': { target: apiProxy, changeOrigin: false },
     },
   },
 });

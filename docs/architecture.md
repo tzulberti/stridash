@@ -50,7 +50,9 @@ Auth for the *app* itself: email+password issuing short-lived JWT access
 tokens + rotating refresh tokens. The web app keeps them in HttpOnly
 `SameSite=Lax` cookies (persistent with “remember me”, otherwise a
 browser-session cookie), so every tab shares the session and JavaScript never
-sees the tokens; mobile/MCP keep bearer tokens / SecureStore. Provider tokens
+sees the tokens; mobile/MCP keep bearer tokens / SecureStore. Unsafe API calls
+must be JSON and browser-originated calls must match the app/public origin, so
+same-site sibling origins cannot replay cookie-auth mutations. Provider tokens
 are stored encrypted
 (AES-256-GCM). `STRIDASH_ENC_KEY` is required and decrypts legacy `v1` rows;
 new rows use the optional dedicated `STRIDASH_PROVIDER_ENC_KEY` with a

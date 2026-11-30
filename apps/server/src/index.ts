@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadEnv, type Env } from './env.js';
 import { ForbiddenError, UnauthorizedError, type AuthContext } from './auth.js';
+import { isJsonContentType, isSameOriginRequest, isUnsafeMethod } from './request-security.js';
 import { safeErrorForLog } from './redact.js';
 import { prisma } from './db.js';
 import { authRoutes } from './routes/auth.js';
@@ -79,6 +80,22 @@ export function createApp(env: Env): TypedHono {
       onError: (c) => c.json({ error: 'Payload too large' }, 413),
     }),
   );
+
+  // JSON-only mutations + same-origin browser requests. This runs before every
+  // API route (including login/register) so a cross-origin form post cannot
+  // create a session or mutate data even when SameSite is bypassed by a
+  // same-site origin. Missing Origin stays valid for bearer-only mobile/MCP.
+  app.use('/api/*', async (c, next) => {
+    if (!isUnsafeMethod(c.req.method)) return next();
+    const contentType = c.req.header('content-type');
+    if (contentType && !isJsonContentType(contentType)) {
+      return c.json({ error: 'Content-Type must be application/json' }, 415);
+    }
+    if (!isSameOriginRequest(c, env)) {
+      return c.json({ error: 'Cross-origin request rejected' }, 403);
+    }
+    await next();
+  });
 
   // ─── Public ────────────────────────────────────────────────────────────────
 

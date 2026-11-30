@@ -134,7 +134,11 @@ const envSchema = z
     STRIDASH_STRAVA_BACKFILL_DAYS: z.coerce.number().int().positive().default(365),
     /** First weight/blood-pressure backfill window for Garmin health. */
     STRIDASH_GARMIN_HEALTH_BACKFILL_DAYS: z.coerce.number().int().positive().default(365),
-    /** Public origin for OAuth/browser redirects (e.g. https://stridash.example). */
+    /**
+     * Public origin for OAuth/browser redirects and CSRF Origin checks
+     * (e.g. https://stridash.example). Set it when a reverse proxy rewrites
+     * the incoming Host; same-origin deployments derive it from the request.
+     */
     STRIDASH_PUBLIC_URL: z.string().url().optional(),
     /**
      * Trust `X-Forwarded-For` for the client IP. Only enable when the server

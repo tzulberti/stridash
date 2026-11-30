@@ -136,6 +136,58 @@ describe('auth', () => {
     expect(res.status).toBe(400);
   });
 
+  it('requires JSON content types on login/register', async () => {
+    const body = JSON.stringify({
+      email: 'alice@test.stridash',
+      password: 'integration-pass-1',
+    });
+    for (const contentType of ['text/plain', 'application/x-www-form-urlencoded']) {
+      const res = await app.request('/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': contentType },
+        body,
+      });
+      expect(res.status).toBe(415);
+      expect((await json(res)).error).toBe('Content-Type must be application/json');
+    }
+    const missing = await app.request('/api/auth/login', {
+      method: 'POST',
+      body,
+    });
+    expect(missing.status).toBe(415);
+  });
+
+  it('rejects cross-origin login and invalid fetch metadata', async () => {
+    const login = (headers: Record<string, string>) =>
+      app.request('/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify({ email: 'alice@test.stridash', password: 'integration-pass-1' }),
+      });
+
+    for (const headers of [
+      { origin: 'https://evil.example' },
+      { origin: 'null' },
+      { 'sec-fetch-site': 'cross-site' },
+      { 'sec-fetch-site': 'same-site' },
+    ]) {
+      const res = await login(headers);
+      expect(res.status).toBe(403);
+      expect((await json(res)).error).toBe('Cross-origin request rejected');
+    }
+
+    const sameOrigin = await login({ origin: 'http://localhost' });
+    expect(sameOrigin.status).toBe(200);
+
+    const proxied = createApp({ ...env, STRIDASH_PUBLIC_URL: 'https://stridash.example' });
+    const publicOrigin = await proxied.request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://stridash.example' },
+      body: JSON.stringify({ email: 'alice@test.stridash', password: 'integration-pass-1' }),
+    });
+    expect(publicOrigin.status).toBe(200);
+  });
+
   it('rejects duplicate registration with 409', async () => {
     const res = await app.request('/api/auth/register', {
       method: 'POST',
@@ -242,6 +294,43 @@ describe('auth', () => {
     const cookie = setCookies.map((c) => c.split(';')[0]).join('; ');
     const activities = await app.request('/api/activities', { headers: { cookie } });
     expect(activities.status).toBe(200);
+
+    // cookie-auth mutations are origin-checked even though the token is valid
+    const mutation = {
+      kind: 'WEIGH_IN',
+      measuredAt: '2040-03-01T07:00:00.000Z',
+      weightKg: 78.4,
+    };
+    const crossOrigin = await app.request('/api/measurements', {
+      method: 'POST',
+      headers: {
+        cookie,
+        'content-type': 'application/json',
+        origin: 'https://same-site-attacker.example',
+      },
+      body: JSON.stringify(mutation),
+    });
+    expect(crossOrigin.status).toBe(403);
+    const sameOrigin = await app.request('/api/measurements', {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json', origin: 'http://localhost' },
+      body: JSON.stringify(mutation),
+    });
+    expect(sameOrigin.status).toBe(201);
+
+    const nonJson = await app.request('/api/measurements', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${aliceToken}`, 'content-type': 'text/plain' },
+      body: JSON.stringify({ ...mutation, measuredAt: '2040-03-02T07:00:00.000Z' }),
+    });
+    expect(nonJson.status).toBe(415);
+    expect((await json(nonJson)).error).toBe('Content-Type must be application/json');
+
+    const crossOriginRefresh = await app.request('/api/auth/refresh', {
+      method: 'POST',
+      headers: { cookie, origin: 'https://same-site-attacker.example' },
+    });
+    expect(crossOriginRefresh.status).toBe(403);
 
     const refreshed = await app.request('/api/auth/refresh', {
       method: 'POST',
