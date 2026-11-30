@@ -63,6 +63,37 @@ export function hashRefreshToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
+export interface RefreshSession {
+  userId: string;
+  familyId: string;
+  authTime: Date;
+  expiresAt: Date;
+}
+
+/** Resolve the browser session's refresh cookie to its stable family id. */
+export async function sessionFromRefreshToken(
+  rawToken: string | null,
+): Promise<RefreshSession | null> {
+  if (!rawToken?.startsWith(REFRESH_PREFIX)) return null;
+  const row = await prisma.refreshToken.findUnique({
+    where: { tokenHash: hashRefreshToken(rawToken) },
+    select: {
+      userId: true,
+      familyId: true,
+      authTime: true,
+      expiresAt: true,
+      revokedAt: true,
+    },
+  });
+  if (!row || row.revokedAt || row.expiresAt <= new Date()) return null;
+  return {
+    userId: row.userId,
+    familyId: row.familyId,
+    authTime: row.authTime,
+    expiresAt: row.expiresAt,
+  };
+}
+
 function newRefreshToken(): string {
   return REFRESH_PREFIX + randomBytes(32).toString('base64url');
 }

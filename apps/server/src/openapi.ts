@@ -357,6 +357,8 @@ export function openapiDocument(version = '0.1.0') {
         get: {
           tags: ['strava'],
           summary: 'Strava consent URL',
+          description:
+            'Requires a signed-in browser session. Returns a consent URL carrying a one-time nonce bound to that session.',
           security: bearer,
           responses: {
             '200': jsonResponse({
@@ -364,6 +366,7 @@ export function openapiDocument(version = '0.1.0') {
               properties: { url: { type: 'string', format: 'uri' } },
             }),
             '401': errorResponse,
+            '403': errorResponse,
             '503': errorResponse,
           },
         },
@@ -372,6 +375,8 @@ export function openapiDocument(version = '0.1.0') {
         get: {
           tags: ['strava'],
           summary: 'Strava OAuth callback (browser redirect)',
+          description:
+            'Requires the same browser session that started the flow and consumes the state nonce exactly once.',
           parameters: [
             { name: 'code', in: 'query', schema: { type: 'string' } },
             { name: 'state', in: 'query', schema: { type: 'string' } },

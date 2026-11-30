@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Hono } from 'hono';
 
-const { prisma, auth, identity, exchange, client, queue } = vi.hoisted(() => ({
+const { prisma, auth, identity, exchange, client, queue, oauthState } = vi.hoisted(() => ({
   prisma: { connection: { updateMany: vi.fn(), findMany: vi.fn() } },
-  auth: { requireAuth: vi.fn() },
+  auth: { requireAuth: vi.fn(), session: vi.fn() },
   identity: { upsert: vi.fn() },
   exchange: vi.fn(),
   client: { authorizeUrl: vi.fn() },
   queue: { enqueue: vi.fn(), release: vi.fn() },
+  oauthState: { create: vi.fn(), consume: vi.fn() },
 }));
 
 vi.mock('../src/db.js', () => ({ prisma }));
@@ -25,8 +26,16 @@ vi.mock('../src/services/sync-queue.js', () => ({
 }));
 vi.mock('../src/auth.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/auth.js')>();
-  return { ...actual, requireAuth: auth.requireAuth };
+  return {
+    ...actual,
+    requireAuth: auth.requireAuth,
+    sessionFromRefreshToken: auth.session,
+  };
 });
+vi.mock('../src/services/oauth-states.js', () => ({
+  createOAuthState: oauthState.create,
+  consumeOAuthState: oauthState.consume,
+}));
 vi.mock('../src/providers/strava/client.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/providers/strava/client.js')>();
   return {
@@ -36,7 +45,7 @@ vi.mock('../src/providers/strava/client.js', async (importOriginal) => {
   };
 });
 
-import { signStravaState, stravaRoutes, verifyStravaState } from '../src/routes/strava.js';
+import { stravaRoutes } from '../src/routes/strava.js';
 import { StravaError } from '../src/providers/strava/client.js';
 import { UnauthorizedError } from '../src/auth.js';
 import type { Env } from '../src/env.js';
@@ -77,6 +86,17 @@ beforeEach(() => {
     scopes: ['read', 'write'],
     authTime: new Date(),
   });
+  auth.session.mockReset();
+  auth.session.mockResolvedValue({
+    userId: 'user-1',
+    familyId: 'session-1',
+    authTime: new Date(),
+    expiresAt: new Date(Date.now() + 60_000),
+  });
+  oauthState.create.mockReset();
+  oauthState.create.mockResolvedValue('sdos_state');
+  oauthState.consume.mockReset();
+  oauthState.consume.mockResolvedValue('user-1');
   identity.upsert.mockReset();
   identity.upsert.mockImplementation(async (args: { providerUserId: string }) => ({
     id: 'conn-1',
@@ -91,28 +111,41 @@ beforeEach(() => {
   prisma.connection.updateMany.mockResolvedValue({ count: 0 });
 });
 
-describe('Strava OAuth state', () => {
-  it('round-trips a signed state and rejects tampering', async () => {
-    const state = await signStravaState('user-1', secret);
-    expect(await verifyStravaState(state, secret)).toBe('user-1');
-    expect(await verifyStravaState(`${state}x`, secret)).toBeNull();
-    expect(await verifyStravaState('not-a-jwt', secret)).toBeNull();
-  });
-});
+const sessionHeaders = {
+  Authorization: 'Bearer app-token',
+  Cookie: 'stridash_rt=sdrt_test',
+};
 
 describe('GET /strava/authorize', () => {
-  it('returns the Strava consent URL for an authenticated user', async () => {
-    const res = await app.request('/strava/authorize', {
-      headers: { Authorization: 'Bearer app-token' },
-    });
+  it('returns the Strava consent URL bound to the browser session', async () => {
+    const res = await app.request('/strava/authorize', { headers: sessionHeaders });
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ url: 'https://www.strava.com/oauth/authorize?state=s' });
     expect(auth.requireAuth).toHaveBeenCalled();
+    expect(auth.session).toHaveBeenCalledWith('sdrt_test');
+    expect(oauthState.create).toHaveBeenCalledWith('user-1', 'session-1');
     expect(client.authorizeUrl).toHaveBeenCalledWith(
       expect.objectContaining({ clientId: 'client-1', clientSecret: 'secret-1' }),
-      expect.any(String),
+      'sdos_state',
     );
+  });
+
+  it('requires a browser session bound to the same user', async () => {
+    auth.session.mockResolvedValueOnce(null);
+    const noSession = await app.request('/strava/authorize', { headers: sessionHeaders });
+    expect(noSession.status).toBe(403);
+    expect((await noSession.json()).error).toContain('browser session');
+
+    auth.session.mockResolvedValueOnce({
+      userId: 'user-2',
+      familyId: 'session-2',
+      authTime: new Date(),
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    const wrongUser = await app.request('/strava/authorize', { headers: sessionHeaders });
+    expect(wrongUser.status).toBe(403);
+    expect(oauthState.create).not.toHaveBeenCalled();
   });
 
   it('rejects a read-only API token because OAuth starts a connection change', async () => {
@@ -136,9 +169,7 @@ describe('GET /strava/authorize', () => {
       '/strava',
       stravaRoutes({ ...env, STRIDASH_STRAVA_CLIENT_ID: undefined } as unknown as Env),
     );
-    const res = await bare.request('/strava/authorize', {
-      headers: { Authorization: 'Bearer app-token' },
-    });
+    const res = await bare.request('/strava/authorize', { headers: sessionHeaders });
     expect(res.status).toBe(503);
   });
 
@@ -152,13 +183,15 @@ describe('GET /strava/authorize', () => {
 
 describe('GET /strava/callback', () => {
   it('exchanges the code, stores the connection and redirects', async () => {
-    const state = await signStravaState('user-1', secret);
-    const res = await app.request(`/strava/callback?code=code-1&state=${state}`);
+    const res = await app.request('/strava/callback?code=code-1&state=sdos_state', {
+      headers: { Cookie: 'stridash_rt=sdrt_test' },
+    });
 
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe(
       'https://stridash.example/connections?strava=connected',
     );
+    expect(oauthState.consume).toHaveBeenCalledWith('sdos_state', 'session-1');
     expect(exchange).toHaveBeenCalledWith(expect.any(Object), 'code-1');
     const call = identity.upsert.mock.calls[0]![0] as {
       userId: string;
@@ -181,28 +214,68 @@ describe('GET /strava/callback', () => {
     });
   });
 
-  it('redirects OAuth denials and invalid state without exchanging', async () => {
-    const denied = await app.request('/strava/callback?error=access_denied');
+  it('redirects OAuth denials, invalid state and missing sessions without exchanging', async () => {
+    const cookie = { Cookie: 'stridash_rt=sdrt_test' };
+    const denied = await app.request('/strava/callback?error=access_denied', { headers: cookie });
     expect(denied.headers.get('location')).toBe(
       'https://stridash.example/connections?strava=denied',
     );
 
-    const badState = await app.request('/strava/callback?code=c&state=bad');
+    oauthState.consume.mockResolvedValueOnce(null);
+    const badState = await app.request('/strava/callback?code=c&state=bad', { headers: cookie });
     expect(badState.headers.get('location')).toBe(
+      'https://stridash.example/connections?strava=error',
+    );
+
+    auth.session.mockResolvedValueOnce(null);
+    const noSession = await app.request('/strava/callback?code=c&state=sdos_state');
+    expect(noSession.headers.get('location')).toBe(
+      'https://stridash.example/connections?strava=error',
+    );
+
+    auth.session.mockResolvedValueOnce({
+      userId: 'user-2',
+      familyId: 'other-session',
+      authTime: new Date(),
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    oauthState.consume.mockResolvedValueOnce(null);
+    const otherSession = await app.request('/strava/callback?code=c&state=sdos_state', {
+      headers: { Cookie: 'stridash_rt=sdrt_other' },
+    });
+    expect(otherSession.headers.get('location')).toBe(
       'https://stridash.example/connections?strava=error',
     );
     expect(exchange).not.toHaveBeenCalled();
   });
 
+  it('consumes the state exactly once', async () => {
+    const req = () =>
+      app.request('/strava/callback?code=code-1&state=sdos_state', {
+        headers: { Cookie: 'stridash_rt=sdrt_test' },
+      });
+
+    expect((await req()).headers.get('location')).toContain('strava=connected');
+    expect(oauthState.consume).toHaveBeenCalledTimes(1);
+
+    oauthState.consume.mockResolvedValueOnce(null);
+    expect((await req()).headers.get('location')).toContain('strava=error');
+    expect(exchange).toHaveBeenCalledTimes(1);
+  });
+
   it('redirects exchange failures and missing athletes', async () => {
-    const state = await signStravaState('user-1', secret);
+    const cookie = { Cookie: 'stridash_rt=sdrt_test' };
     const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
     exchange.mockRejectedValueOnce(new StravaError('RATE_LIMIT', 'slow down'));
-    const rate = await app.request(`/strava/callback?code=c&state=${state}`);
+    const rate = await app.request('/strava/callback?code=c&state=sdos_state', {
+      headers: cookie,
+    });
     expect(rate.headers.get('location')).toBe('https://stridash.example/connections?strava=rate');
 
     exchange.mockResolvedValueOnce({ ...tokens, athlete: null });
-    const missing = await app.request(`/strava/callback?code=c&state=${state}`);
+    const missing = await app.request('/strava/callback?code=c&state=sdos_state', {
+      headers: cookie,
+    });
     expect(missing.headers.get('location')).toBe(
       'https://stridash.example/connections?strava=error',
     );

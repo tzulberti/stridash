@@ -523,6 +523,7 @@
           "strava"
         ],
         "summary": "Strava consent URL",
+        "description": "Requires a signed-in browser session. Returns a consent URL carrying a one-time nonce bound to that session.",
         "security": [
           {
             "bearerAuth": []
@@ -555,6 +556,16 @@
               }
             }
           },
+          "403": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Request failed",
             "content": {
@@ -574,6 +585,7 @@
           "strava"
         ],
         "summary": "Strava OAuth callback (browser redirect)",
+        "description": "Requires the same browser session that started the flow and consumes the state nonce exactly once.",
         "parameters": [
           {
             "name": "code",

@@ -372,7 +372,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Strava consent URL */
+        /**
+         * Strava consent URL
+         * @description Requires a signed-in browser session. Returns a consent URL carrying a one-time nonce bound to that session.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -396,6 +399,15 @@ export interface paths {
                 };
                 /** @description Request failed */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Request failed */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -429,7 +441,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Strava OAuth callback (browser redirect) */
+        /**
+         * Strava OAuth callback (browser redirect)
+         * @description Requires the same browser session that started the flow and consumes the state nonce exactly once.
+         */
         get: {
             parameters: {
                 query?: {

@@ -1,15 +1,22 @@
 /**
  * Strava OAuth routes.
  *
- * `GET /api/strava/authorize` (authenticated) returns the consent URL.
- * `GET /api/strava/callback` is public because Strava redirects the browser;
- * the signed `state` carries the user id and is checked before any token is
- * stored. The callback always redirects back to the dashboard.
+ * `GET /api/strava/authorize` (authenticated browser session) returns the
+ * consent URL with a one-time opaque state bound to the refresh-token family.
+ * `GET /api/strava/callback` is public because Strava redirects the browser,
+ * but it verifies that the same browser session presents an unconsumed state
+ * before exchanging or storing anything. The callback always redirects back
+ * to the dashboard.
  */
 
 import { Hono } from 'hono';
-import { sign, verify } from 'hono/jwt';
-import { requireAuth, UnauthorizedError } from '../auth.js';
+import {
+  requireAuth,
+  sessionFromRefreshToken,
+  UnauthorizedError,
+  type AuthContext,
+} from '../auth.js';
+import { refreshTokenFromCookie } from '../auth-cookies.js';
 import { encryptToken } from '../crypto.js';
 import { prisma } from '../db.js';
 import {
@@ -19,38 +26,11 @@ import {
   type StravaOAuthConfig,
 } from '../providers/strava/client.js';
 import { upsertStableConnection } from '../services/connection-identity.js';
+import { consumeOAuthState, createOAuthState } from '../services/oauth-states.js';
 import { enqueueConnectionSync, releaseSyncLock, SYNC_STALE_MS } from '../services/sync-queue.js';
 import { FixedWindowLimiter } from '../rate-limit.js';
 import { safeErrorForLog } from '../redact.js';
 import type { Env } from '../env.js';
-
-const STATE_TTL_S = 10 * 60;
-
-type StravaState = {
-  sub: string;
-  typ: 'strava_oauth';
-  iat: number;
-  exp: number;
-};
-
-export async function signStravaState(userId: string, secret: string): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  return sign(
-    { sub: userId, typ: 'strava_oauth', iat: now, exp: now + STATE_TTL_S },
-    secret,
-    'HS256',
-  );
-}
-
-export async function verifyStravaState(state: string, secret: string): Promise<string | null> {
-  try {
-    const payload = (await verify(state, secret, 'HS256')) as unknown as StravaState;
-    if (payload.typ !== 'strava_oauth' || typeof payload.sub !== 'string') return null;
-    return payload.sub;
-  } catch {
-    return null;
-  }
-}
 
 function publicBase(env: Env, requestUrl: string): string {
   return (env.STRIDASH_PUBLIC_URL ?? new URL(requestUrl).origin).replace(/\/$/, '');
@@ -147,24 +127,33 @@ export function stravaRoutes(env: Env): Hono<{ Variables: { userId: string } }> 
   });
 
   routes.get('/authorize', async (c) => {
-    let userId: string;
+    let auth: AuthContext;
     try {
-      const auth = await requireAuth(c, env.STRIDASH_JWT_SECRET);
-      // This GET starts an OAuth flow that creates a connection; it is a
-      // mutation in disguise, so read-only API tokens must not reach it.
-      if (auth.kind === 'api_token' && !auth.scopes.includes('write')) {
-        return c.json(
-          {
-            error: 'Insufficient API token scope',
-            detail: 'This token is read-only; create a write-scoped token for mutations.',
-          },
-          403,
-        );
-      }
-      userId = auth.userId;
+      auth = await requireAuth(c, env.STRIDASH_JWT_SECRET);
     } catch (err) {
       if (err instanceof UnauthorizedError) return c.json({ error: 'Unauthorized' }, 401);
       throw err;
+    }
+    // This GET starts an OAuth flow that creates a connection; it is a
+    // mutation in disguise, so read-only API tokens must not reach it.
+    if (auth.kind === 'api_token' && !auth.scopes.includes('write')) {
+      return c.json(
+        {
+          error: 'Insufficient API token scope',
+          detail: 'This token is read-only; create a write-scoped token for mutations.',
+        },
+        403,
+      );
+    }
+    const session = await sessionFromRefreshToken(refreshTokenFromCookie(c));
+    if (auth.kind !== 'session' || !session || session.userId !== auth.userId) {
+      return c.json(
+        {
+          error: 'Strava OAuth must be started from a signed-in browser session',
+          detail: 'Open Connections in the dashboard and start the Strava flow there.',
+        },
+        403,
+      );
     }
     const config = oauthConfig(env, c.req.url);
     if (!config) {
@@ -177,21 +166,27 @@ export function stravaRoutes(env: Env): Hono<{ Variables: { userId: string } }> 
         503,
       );
     }
-    const state = await signStravaState(userId, env.STRIDASH_JWT_SECRET);
+    const state = await createOAuthState(auth.userId, session.familyId);
     return c.json({ url: stravaAuthorizeUrl(config, state) });
   });
 
   routes.get('/callback', async (c) => {
     const requestUrl = c.req.url;
+    const session = await sessionFromRefreshToken(refreshTokenFromCookie(c));
+    const state = c.req.query('state');
+
+    // Burn the nonce first: a callback URL is valid at most once, even if the
+    // token exchange or provider consent later fails.
+    const userId = state && session ? await consumeOAuthState(state, session.familyId) : null;
+
     const error = c.req.query('error');
     if (error) return c.redirect(backToConnections(env, requestUrl, 'denied'), 302);
 
     const code = c.req.query('code');
-    const state = c.req.query('state');
     if (!code || !state) return c.redirect(backToConnections(env, requestUrl, 'error'), 302);
-
-    const userId = await verifyStravaState(state, env.STRIDASH_JWT_SECRET);
-    if (!userId) return c.redirect(backToConnections(env, requestUrl, 'error'), 302);
+    if (!userId || !session || session.userId !== userId) {
+      return c.redirect(backToConnections(env, requestUrl, 'error'), 302);
+    }
 
     const config = oauthConfig(env, requestUrl);
     if (!config) return c.redirect(backToConnections(env, requestUrl, 'unconfigured'), 302);

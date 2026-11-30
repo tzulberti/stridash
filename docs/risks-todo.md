@@ -467,6 +467,21 @@ the request origin or `STRIDASH_PUBLIC_URL` (and `Sec-Fetch-Site: cross-site`
 mobile/MCP/curl clients without an Origin are unchanged. The Vite dev proxy
 keeps the browser Host so localhost:5173 passes the origin check.
 
+### [x] S13. Strava OAuth state was a reusable signed user id — **Medium**
+
+**Where:** `apps/server/src/routes/strava.ts` (state signing/verification).
+
+**Problem:** The callback trusted a signed `sub` and did not bind the state to
+the initiating browser session. An attacker could generate a consent URL in
+their account, send it to someone else, and have that person's Strava
+credentials stored under the attacker's Stridash account.
+
+**Landed 2026-11-30:** the state is now a random 256-bit nonce stored hashed in
+`oauth_states`, bound to the refresh-token family that initiated the flow,
+expires after 10 minutes, and is consumed atomically on callback. The callback
+requires the same session cookie and rejects a state consumed by another
+session or replayed after success.
+
 ---
 
 ## P1 — data correctness

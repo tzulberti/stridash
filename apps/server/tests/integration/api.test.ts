@@ -727,6 +727,136 @@ describe('auth', () => {
   });
 });
 
+// ─── Strava OAuth: state is session-bound and one-time ──────────────────────
+
+describe('Strava OAuth state binding', () => {
+  const emailA = `strava-a-${Date.now()}@test.stridash`;
+  const emailB = `strava-b-${Date.now()}@test.stridash`;
+  let cookieA = '';
+  let cookieB = '';
+  let userIdA = '';
+
+  const stravaApp = createApp({
+    ...env,
+    STRIDASH_STRAVA_CLIENT_ID: 'strava-client',
+    STRIDASH_STRAVA_CLIENT_SECRET: 'strava-secret',
+    STRIDASH_PUBLIC_URL: 'http://localhost',
+  });
+
+  const cookieHeader = (res: Response): string =>
+    res.headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ');
+
+  beforeAll(async () => {
+    for (const [email, name] of [
+      [emailA, 'Strava A'],
+      [emailB, 'Strava B'],
+    ] as const) {
+      const res = await stravaApp.request('/api/auth/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, password: 'strava-pass-1', displayName: name }),
+      });
+      expect(res.status).toBe(201);
+      const body = await json(res);
+      const user = body.user as { id: string };
+      if (email === emailA) {
+        cookieA = cookieHeader(res);
+        userIdA = user.id;
+      } else {
+        cookieB = cookieHeader(res);
+      }
+    }
+  }, 30_000);
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('rejects another session, then consumes the state once', async () => {
+    const authorize = await stravaApp.request('/api/strava/authorize', {
+      headers: { cookie: cookieA },
+    });
+    expect(authorize.status).toBe(200);
+    const url = String((await json(authorize)).url);
+    const state = new URL(url).searchParams.get('state');
+    expect(state).toMatch(/^sdos_/);
+
+    // Attacker starts the flow, victim opens the consent callback: the state is
+    // bound to the attacker's refresh-token family, so the victim's session
+    // cannot complete it.
+    const stolen = await stravaApp.request(
+      `/api/strava/callback?code=code-1&state=${encodeURIComponent(state!)}`,
+      { headers: { cookie: cookieB } },
+    );
+    expect(stolen.headers.get('location')).toContain('strava=error');
+    expect(await prisma.connection.count({ where: { userId: userIdA, provider: 'STRAVA' } })).toBe(
+      0,
+    );
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          access_token: 'strava-access',
+          refresh_token: 'strava-refresh',
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          athlete: { id: 4242, username: 'rider' },
+          scope: 'read,activity:read_all',
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const callback = await stravaApp.request(
+      `/api/strava/callback?code=code-1&state=${encodeURIComponent(state!)}`,
+      { headers: { cookie: cookieA } },
+    );
+    expect(callback.headers.get('location')).toContain('strava=connected');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await prisma.connection.count({ where: { userId: userIdA, provider: 'STRAVA' } })).toBe(
+      1,
+    );
+
+    const replay = await stravaApp.request(
+      `/api/strava/callback?code=code-1&state=${encodeURIComponent(state!)}`,
+      { headers: { cookie: cookieA } },
+    );
+    expect(replay.headers.get('location')).toContain('strava=error');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const stored = await prisma.oAuthState.findFirst({
+      where: { userId: userIdA },
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(stored?.consumedAt).toBeTruthy();
+  });
+
+  it('rejects an expired nonce without calling Strava', async () => {
+    const authorize = await stravaApp.request('/api/strava/authorize', {
+      headers: { cookie: cookieA },
+    });
+    const url = String((await json(authorize)).url);
+    const state = new URL(url).searchParams.get('state')!;
+
+    await prisma.oAuthState.updateMany({
+      where: { userId: userIdA, consumedAt: null },
+      data: { expiresAt: new Date(Date.now() - 1_000) },
+    });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    const callback = await stravaApp.request(
+      `/api/strava/callback?code=code-2&state=${encodeURIComponent(state)}`,
+      { headers: { cookie: cookieA } },
+    );
+    expect(callback.headers.get('location')).toContain('strava=error');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 // ─── Activities: filtering, provenance, ownership ────────────────────────────
 
 let garminConnId = '';
@@ -1672,10 +1802,25 @@ describe('chart preferences', () => {
 describe('connections', () => {
   it('mounts the Strava OAuth routes', async () => {
     expect((await app.request('/api/strava/authorize')).status).toBe(401);
-    const authorize = await app.request('/api/strava/authorize', authed(aliceToken));
+
+    // A bearer alone is not enough: OAuth must be bound to a browser session.
+    expect((await app.request('/api/strava/authorize', authed(aliceToken))).status).toBe(403);
+
+    const login = await app.request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'alice@test.stridash', password: 'integration-pass-1' }),
+    });
+    const cookie = login.headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ');
+    const authorize = await app.request('/api/strava/authorize', { headers: { cookie } });
     expect(authorize.status).toBe(503); // integration env has no Strava app creds
 
-    const callback = await app.request('/api/strava/callback?code=c&state=bad');
+    const callback = await app.request('/api/strava/callback?code=c&state=bad', {
+      headers: { cookie },
+    });
     expect(callback.status).toBe(302);
     expect(callback.headers.get('location')).toContain('/connections?strava=error');
   });

@@ -45,6 +45,7 @@ model User {
   authIdentities AuthIdentity[]
   refreshTokens  RefreshToken[]
   apiTokens      ApiToken[]
+  oauthStates    OAuthState[]
   pushTokens     PushToken[]
   sleepSessions  SleepSession[]
   dailyWellness  DailyWellness[]
@@ -185,6 +186,25 @@ model ApiToken {
 
   @@index([userId])
   @@map("api_tokens")
+}
+
+/// One-time OAuth flow state. Only a hash is stored; the raw nonce travels in
+/// the provider's `state` parameter and is consumed atomically on callback.
+model OAuthState {
+  id         String    @id @db.Uuid @default(uuid(7))
+  userId     String    @db.Uuid @map("user_id")
+  /// Refresh-token family that initiated the flow (stable across rotation).
+  sessionId  String    @db.Uuid @map("session_id")
+  stateHash  String    @unique @map("state_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt DateTime? @map("consumed_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("oauth_states")
 }
 
 /// Expo push tokens for “new activity synced” notifications. A device token
