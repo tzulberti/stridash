@@ -326,6 +326,7 @@ export const hi: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'गतिविधि टैग',
   'detail.route': 'मार्ग',
+  'detail.kmMarkers': 'किमी मार्कर दिखाएँ',
   'detail.weather': 'मौसम',
   'detail.rain': 'बारिश',
   'detail.wind': 'हवा',

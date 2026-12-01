@@ -326,6 +326,7 @@ export const ru: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Теги активности',
   'detail.route': 'Маршрут',
+  'detail.kmMarkers': 'Показывать отметки км',
   'detail.weather': 'Погода',
   'detail.rain': 'дождь',
   'detail.wind': 'ветер',

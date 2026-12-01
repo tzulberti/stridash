@@ -37,6 +37,7 @@ export function ActivityDetail({
   const [xAxis, setXAxis] = useState<'time' | 'distance'>(() =>
     new URLSearchParams(window.location.search).get('x') === 'distance' ? 'distance' : 'time',
   );
+  const [showKmMarkers, setShowKmMarkers] = useState(true);
 
   // keep the choice in the URL so axis-shared activity links match the view
   useEffect(() => {
@@ -95,8 +96,23 @@ export function ActivityDetail({
       />
       {gps ? (
         <section className="route-section">
-          <h3>{t('detail.route')}</h3>
-          <RouteMap latDeg={gps.latDeg} lngDeg={gps.lngDeg} />
+          <div className="route-head">
+            <h3>{t('detail.route')}</h3>
+            <label className="route-toggle">
+              <input
+                type="checkbox"
+                checked={showKmMarkers}
+                onChange={(e) => setShowKmMarkers(e.target.checked)}
+              />
+              {t('detail.kmMarkers')}
+            </label>
+          </div>
+          <RouteMap
+            latDeg={gps.latDeg}
+            lngDeg={gps.lngDeg}
+            distanceM={gps.distanceM}
+            showKmMarkers={showKmMarkers}
+          />
         </section>
       ) : null}
       <ActivityWeatherSection weather={weather} />

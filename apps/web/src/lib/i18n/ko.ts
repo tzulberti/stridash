@@ -327,6 +327,7 @@ export const ko: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '활동 태그',
   'detail.route': '경로',
+  'detail.kmMarkers': 'km 마커 표시',
   'detail.weather': '날씨',
   'detail.rain': '비',
   'detail.wind': '바람',

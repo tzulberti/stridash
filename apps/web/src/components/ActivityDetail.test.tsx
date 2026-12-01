@@ -67,10 +67,10 @@ const series = [
   },
 ];
 
-function mockDetail(overrides: Record<string, unknown> = {}) {
+function mockDetail(overrides: Record<string, unknown> = {}, seriesOverride = series) {
   apiMock.mockImplementation(async (path: string, opts?: { method?: string }) => {
     if (path === '/activities/a1' && !opts?.method) {
-      return { items: [{ ...activity, ...overrides, series }] };
+      return { items: [{ ...activity, ...overrides, series: seriesOverride }] };
     }
     if (path === '/activities/a1/similar') return { items: [] };
     if (path === '/activities/a1/weather') {
@@ -166,6 +166,31 @@ describe('ActivityDetail', () => {
     expect(screen.getAllByRole('img').length).toBeGreaterThan(0);
     expect(await screen.findByText(/No similar activities yet/)).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/activities/a1', { token: 'tok' });
+  });
+
+  it('toggles kilometre markers on the route map', async () => {
+    const routeSeries = [
+      {
+        ...series[0]!,
+        series: {
+          ...series[0]!.series,
+          timeMs: [0, 1_000, 2_000, 3_000, 4_000],
+          latDeg: [1.29, 1.2901, 1.2902, 1.2903, 1.2904],
+          lngDeg: [103.8, 103.8001, 103.8002, 103.8003, 103.8004],
+          distanceM: [0, 500, 1_000, 1_500, 2_000],
+        },
+      },
+    ];
+    mockDetail({}, routeSeries);
+    render(<ActivityDetail {...baseProps} />);
+    await screen.findByText(/Morning Ride/);
+
+    const checkbox = screen.getByRole('checkbox', { name: 'Show km markers' }) as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+    expect(document.querySelectorAll('.route-km-marker')).toHaveLength(2);
+    fireEvent.click(checkbox);
+    expect(checkbox.checked).toBe(false);
+    expect(document.querySelectorAll('.route-km-marker')).toHaveLength(0);
   });
 
   it('renders the cached 30-minute weather samples', async () => {

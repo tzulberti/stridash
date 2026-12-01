@@ -138,6 +138,7 @@ export const en = {
   'detail.device': 'Device',
   'detail.tags': 'Activity tags',
   'detail.route': 'Route',
+  'detail.kmMarkers': 'Show km markers',
   'detail.weather': 'Weather',
   'detail.rain': 'rain',
   'detail.wind': 'wind',

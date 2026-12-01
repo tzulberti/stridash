@@ -322,6 +322,7 @@ export const zh: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '活动标签',
   'detail.route': '路线',
+  'detail.kmMarkers': '显示公里标记',
   'detail.weather': '天气',
   'detail.rain': '降雨',
   'detail.wind': '风',

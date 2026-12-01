@@ -329,6 +329,7 @@ export const nl: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Activiteitstags',
   'detail.route': 'Route',
+  'detail.kmMarkers': 'Km-markeringen tonen',
   'detail.weather': 'Weer',
   'detail.rain': 'regen',
   'detail.wind': 'wind',

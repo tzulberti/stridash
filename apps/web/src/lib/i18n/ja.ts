@@ -327,6 +327,7 @@ export const ja: Record<MsgKey, string> = {
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'アクティビティタグ',
   'detail.route': 'ルート',
+  'detail.kmMarkers': 'kmマーカーを表示',
   'detail.weather': '天気',
   'detail.rain': '雨',
   'detail.wind': '風',

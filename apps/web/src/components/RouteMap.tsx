@@ -9,28 +9,68 @@ const MAX_ROUTE_POINTS = 1200;
 const MAX_ZOOM = 19;
 
 type LatLng = [number, number];
+type RouteSample = { lat: number; lng: number; distanceM: number | null };
 
 /** Pair the parallel FIT arrays defensively; missing values are skipped. */
-function routePoints(latDeg?: number[], lngDeg?: number[]): LatLng[] {
+function routeSamples(latDeg?: number[], lngDeg?: number[], distanceM?: number[]): RouteSample[] {
   const n = Math.min(latDeg?.length ?? 0, lngDeg?.length ?? 0);
-  const out: LatLng[] = [];
+  const out: RouteSample[] = [];
   for (let i = 0; i < n; i++) {
     const lat = latDeg?.[i];
     const lng = lngDeg?.[i];
+    const distance = distanceM?.[i];
     if (
       typeof lat === 'number' &&
       typeof lng === 'number' &&
       Number.isFinite(lat) &&
       Number.isFinite(lng)
     ) {
-      out.push([lat, lng]);
+      out.push({
+        lat,
+        lng,
+        distanceM:
+          typeof distance === 'number' && Number.isFinite(distance) && distance >= 0
+            ? distance
+            : null,
+      });
     }
   }
-  if (out.length <= MAX_ROUTE_POINTS) return out;
+  return out;
+}
+
+function simplifyRoute(samples: RouteSample[]): RouteSample[] {
+  if (samples.length <= MAX_ROUTE_POINTS) return samples;
   // Keep the SVG/tile path bounded for multi-hour recordings while preserving
   // the first/last points and overall shape.
-  const step = (out.length - 1) / (MAX_ROUTE_POINTS - 1);
-  return Array.from({ length: MAX_ROUTE_POINTS }, (_, i) => out[Math.round(i * step)]!);
+  const step = (samples.length - 1) / (MAX_ROUTE_POINTS - 1);
+  return Array.from({ length: MAX_ROUTE_POINTS }, (_, i) => samples[Math.round(i * step)]!);
+}
+
+/** Interpolate one marker per whole kilometre along the distance stream. */
+function kmMarkers(samples: RouteSample[]): Array<{ km: number; lat: number; lng: number }> {
+  const withDistance = samples.filter(
+    (sample): sample is RouteSample & { distanceM: number } => sample.distanceM !== null,
+  );
+  const last = withDistance[withDistance.length - 1]?.distanceM;
+  if (last == null) return [];
+
+  const markers: Array<{ km: number; lat: number; lng: number }> = [];
+  let cursor = 0;
+  for (let km = 1; km * 1000 <= last; km++) {
+    const target = km * 1000;
+    while (cursor < withDistance.length && withDistance[cursor]!.distanceM < target) cursor++;
+    const next = withDistance[cursor];
+    if (!next) break;
+    const prev = withDistance[cursor - 1] ?? next;
+    const span = next.distanceM - prev.distanceM;
+    const ratio = span > 0 ? (target - prev.distanceM) / span : 0;
+    markers.push({
+      km,
+      lat: prev.lat + (next.lat - prev.lat) * ratio,
+      lng: prev.lng + (next.lng - prev.lng) * ratio,
+    });
+  }
+  return markers;
 }
 
 /** Web-Mercator pixel coordinates at a given zoom (OSM slippy-map scheme). */
@@ -43,8 +83,8 @@ function project([lat, lng]: LatLng, zoom: number): [number, number] {
   ];
 }
 
-function bounds(points: LatLng[], zoom: number) {
-  const xy = points.map((p) => project(p, zoom));
+function bounds(points: RouteSample[], zoom: number) {
+  const xy = points.map((point) => project([point.lat, point.lng], zoom));
   return {
     minX: Math.min(...xy.map(([x]) => x)),
     maxX: Math.max(...xy.map(([x]) => x)),
@@ -54,7 +94,7 @@ function bounds(points: LatLng[], zoom: number) {
 }
 
 /** Largest zoom at which the route fits inside the preview with padding. */
-function fittingZoom(points: LatLng[]): number {
+function fittingZoom(points: RouteSample[]): number {
   for (let zoom = MAX_ZOOM; zoom >= 1; zoom--) {
     const b = bounds(points, zoom);
     if (b.maxX - b.minX <= WIDTH - 2 * PAD && b.maxY - b.minY <= HEIGHT - 2 * PAD) return zoom;
@@ -63,15 +103,33 @@ function fittingZoom(points: LatLng[]): number {
 }
 
 /** OSM raster basemap with the FIT route overlaid as SVG. */
-export function RouteMap({ latDeg, lngDeg }: { latDeg?: number[]; lngDeg?: number[] }) {
-  const points = useMemo(() => routePoints(latDeg, lngDeg), [latDeg, lngDeg]);
+export function RouteMap({
+  latDeg,
+  lngDeg,
+  distanceM,
+  showKmMarkers = true,
+}: {
+  latDeg?: number[];
+  lngDeg?: number[];
+  distanceM?: number[];
+  showKmMarkers?: boolean;
+}) {
+  const samples = useMemo(
+    () => routeSamples(latDeg, lngDeg, distanceM),
+    [latDeg, lngDeg, distanceM],
+  );
+  const points = useMemo(() => simplifyRoute(samples), [samples]);
+  const markers = useMemo(
+    () => (showKmMarkers ? kmMarkers(samples) : []),
+    [samples, showKmMarkers],
+  );
   const map = useMemo(() => {
     if (points.length < 2) return null;
     const zoom = fittingZoom(points);
     const b = bounds(points, zoom);
     const originX = (b.minX + b.maxX) / 2 - WIDTH / 2;
     const originY = (b.minY + b.maxY) / 2 - HEIGHT / 2;
-    const xy = points.map(([lat, lng]) => {
+    const xy = points.map(({ lat, lng }) => {
       const [x, y] = project([lat, lng], zoom);
       return [x - originX, y - originY] as [number, number];
     });
@@ -81,14 +139,19 @@ export function RouteMap({ latDeg, lngDeg }: { latDeg?: number[]; lngDeg?: numbe
         tiles.push({ x, y, left: x * TILE - originX, top: y * TILE - originY });
       }
     }
+    const projectedMarkers = markers.map((marker) => {
+      const [x, y] = project([marker.lat, marker.lng], zoom);
+      return { km: marker.km, x: x - originX, y: y - originY };
+    });
     return {
       zoom,
       xy,
       tiles,
-      start: points[0]!,
-      end: points[points.length - 1]!,
+      markers: projectedMarkers,
+      start: [points[0]!.lat, points[0]!.lng] as LatLng,
+      end: [points[points.length - 1]!.lat, points[points.length - 1]!.lng] as LatLng,
     };
-  }, [points]);
+  }, [points, markers]);
 
   if (!map) return null;
   const path = map.xy
@@ -125,6 +188,17 @@ export function RouteMap({ latDeg, lngDeg }: { latDeg?: number[]; lngDeg?: numbe
           preserveAspectRatio="xMidYMid meet"
         >
           <path className="route-line" d={path} />
+          {map.markers.map((marker) => (
+            <g
+              key={marker.km}
+              className="route-km-marker"
+              transform={`translate(${marker.x.toFixed(1)} ${marker.y.toFixed(1)})`}
+            >
+              <title>{`${marker.km} km`}</title>
+              <circle r="8" />
+              <text>{marker.km}</text>
+            </g>
+          ))}
           <circle className="route-start" cx={startX} cy={startY} r="7" />
           <circle className="route-end" cx={endX} cy={endY} r="7" />
         </svg>

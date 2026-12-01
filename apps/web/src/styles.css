@@ -553,6 +553,39 @@ footer {
 .route-section {
   margin: 18px 0;
 }
+.route-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.route-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.route-toggle input {
+  accent-color: var(--accent);
+}
+.route-km-marker circle {
+  fill: var(--panel);
+  fill-opacity: 0.94;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.route-km-marker text {
+  fill: var(--text);
+  font-size: 9px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
 .route-map {
   position: relative;
   background: var(--panel);
