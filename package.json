@@ -55,6 +55,7 @@
   "overrides": {
     "effect": "3.22.5",
     "archiver": "8.0.0",
+    "cross-spawn": "^7.1.2",
     "@expo/fingerprint": {
       "minimatch": "11.0.9"
     },
