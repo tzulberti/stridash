@@ -69,13 +69,15 @@ describe('PointsRadius', () => {
 });
 
 describe('boxPlotStats', () => {
-  it('returns the five-number summary without mutating input', () => {
+  it('returns the distribution summary without mutating input', () => {
     const values = [5, 1, 3, 2, 4];
     expect(boxPlotStats(values)).toEqual({
       min: 1,
       q1: 2,
       median: 3,
       q3: 4,
+      p90: 4.6,
+      p99: 4.96,
       max: 5,
       count: 5,
     });
@@ -89,6 +91,8 @@ describe('boxPlotStats', () => {
       q1: 1.5,
       median: 2,
       q3: 2.5,
+      p90: 2.8,
+      p99: 2.98,
       max: 3,
       count: 2,
     });

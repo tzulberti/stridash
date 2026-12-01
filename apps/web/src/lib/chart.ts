@@ -85,6 +85,8 @@ export interface BoxPlotStats {
   q1: number;
   median: number;
   q3: number;
+  p90: number;
+  p99: number;
   max: number;
   count: number;
 }
@@ -104,6 +106,8 @@ export function boxPlotStats(values: readonly number[] | null | undefined): BoxP
     q1: quantile(0.25),
     median: quantile(0.5),
     q3: quantile(0.75),
+    p90: quantile(0.9),
+    p99: quantile(0.99),
     max: xs[xs.length - 1]!,
     count: xs.length,
   };

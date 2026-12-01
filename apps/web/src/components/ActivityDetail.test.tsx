@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { Activity } from '@stridash/types';
 import { ActivityDetail, weatherIcon } from './ActivityDetail';
 import { setLang } from '../lib/i18n/index';
@@ -202,13 +202,14 @@ describe('ActivityDetail', () => {
     expect(await screen.findByRole('heading', { name: 'Distribution' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Heart rate box plot' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Speed box plot' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Pace box plot' })).toBeTruthy();
 
-    fireEvent.mouseEnter(screen.getByRole('img', { name: 'Heart rate box plot' }));
-    expect(screen.getByText('P25')).toBeTruthy();
-    expect(screen.getByText('median')).toBeTruthy();
-    expect(screen.getByText('samples')).toBeTruthy();
-    fireEvent.mouseLeave(screen.getByRole('img', { name: 'Heart rate box plot' }));
-    expect(screen.queryByText('P25')).toBeNull();
+    const hrStats = screen.getByRole('table', { name: 'Heart rate statistics' });
+    for (const label of ['min', 'P25', 'P50', 'P75', 'P90', 'P99', 'max']) {
+      expect(within(hrStats).getByText(label)).toBeTruthy();
+    }
+    expect(within(hrStats).getByText('120')).toBeTruthy();
+    expect(within(hrStats).getByText('130')).toBeTruthy();
   });
 
   it('shows not-found and fetch errors', async () => {

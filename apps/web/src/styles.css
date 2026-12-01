@@ -342,8 +342,38 @@ footer {
 }
 .box-plots {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 10px;
+}
+.box-plot-card {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.box-plot {
+  width: 100%;
+  height: auto;
+}
+.box-stats {
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.box-stats th {
+  padding: 2px 8px 2px 0;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+}
+.box-stats td {
+  padding: 2px 0;
+  font-weight: 600;
+  text-align: right;
 }
 .zones-panel {
   display: grid;
