@@ -379,6 +379,7 @@ export const en = {
   'search.addFilter': 'Add filter',
   'search.removeFilter': 'Remove filter',
   'search.anyGear': 'Any gear',
+  'search.noGear': 'No gear',
   'search.min': 'min',
   'search.max': 'max',
   'search.run': 'Search',

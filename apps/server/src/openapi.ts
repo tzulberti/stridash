@@ -69,6 +69,12 @@ const activityListParams = [
     schema: { type: 'string', format: 'uuid' },
   },
   {
+    name: 'noGear',
+    in: 'query',
+    description: 'Only activities with no linked gear; cannot be combined with gearId',
+    schema: { type: 'boolean' },
+  },
+  {
     name: 'distanceMinM',
     in: 'query',
     description: 'Minimum distance in meters',
@@ -246,6 +252,10 @@ export function openapiDocument(version = '0.1.0') {
               },
             },
             gearId: { type: 'string', format: 'uuid' },
+            noGear: {
+              type: 'boolean',
+              description: 'Only activities with no linked gear; excludes gearId',
+            },
             distanceMinM: { type: 'number', minimum: 0 },
             distanceMaxM: { type: 'number', minimum: 0 },
             limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },

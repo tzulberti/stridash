@@ -9,7 +9,7 @@ Every condition is combined with **AND**; an empty condition is simply ignored.
 |---|---|---|
 | Date range | start date, end date (either side optional) | `from`, `to` (ISO datetimes) |
 | Activity types | multi-select chips (RUN, RIDE, VIRTUAL_RIDE, WALK, HIKE, SWIM, WORKOUT, OTHER) | `types: ["RUN", "RIDE"]` |
-| Gear | one gear item, or any gear | `gearId: "<uuid>"` |
+| Gear | one gear item, no gear, or any gear | `gearId: "<uuid>"` or `noGear: true` |
 | Distance | minimum / maximum in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
 
 The result table is paginated 100 rows at a time; **Load more** passes the
@@ -23,9 +23,10 @@ previous `nextCursor` back to the same query.
   runs an unfiltered search.
 - The distance range is validated client-side (minimum cannot exceed maximum)
   and again server-side.
-- The current form is written to the URL as `from`, `to`, `types`, `gearId`,
-  `dminM`, `dmaxM`, plus `show` when some filter rows are hidden. Search links
-  are therefore shareable and survive a reload.
+- The current form is written to the URL as `from`, `to`, `types`, `gearId` or
+  `noGear=1`, `dminM`, `dmaxM`, plus `show` when some filter rows are hidden.
+  Search links are therefore shareable and survive a reload.
+- `gearId` and `noGear` are mutually exclusive; combining them returns `400`.
 - Distance values are stored in meters in the URL/API; the inputs display the
   user's selected unit.
 
@@ -43,7 +44,7 @@ Content-Type: application/json
   "from": "2026-11-01T00:00:00.000Z",
   "to": "2026-11-30T23:59:59.999Z",
   "types": ["RUN", "RIDE"],
-  "gearId": "0f7a...",
+  "noGear": true,
   "distanceMinM": 5000,
   "distanceMaxM": 25000,
   "limit": 100
@@ -62,7 +63,7 @@ Reverse proxies and WAFs must also pass the method through rather than
 rejecting it as unknown.
 
 `GET /api/activities` remains available with the original query-string
-parameters (`limit`, `cursor`, `from`, `to`, `types`, `gearId`,
+parameters (`limit`, `cursor`, `from`, `to`, `types`, `gearId`, `noGear`,
 `distanceMinM`, `distanceMaxM`) for the dashboard, MCP server and clients that
 cannot send `QUERY`. Both routes share the same filtering and cursor logic.
 
@@ -74,7 +75,8 @@ A new filter needs three small additions:
    `apps/web/src/components/AdvancedSearchSection.tsx`;
 2. add the row control and include the value in `bodyOf` / `syncUrl`;
 3. extend `activityQuerySchema` and the shared `activityFeedPage` helper in
-   `apps/server/src/routes/data.ts`.
+   `apps/server/src/routes/activity-query.ts` and
+   `apps/server/src/routes/activities.ts`.
 
 Keep filters AND-combined and URL-serialisable; that preserves the existing
 share-link and cursor-pagination behaviour.

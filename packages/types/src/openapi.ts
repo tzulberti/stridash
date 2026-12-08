@@ -1239,6 +1239,8 @@ export interface paths {
                     types?: string;
                     /** @description Only activities linked to this gear id */
                     gearId?: string;
+                    /** @description Only activities with no linked gear; cannot be combined with gearId */
+                    noGear?: boolean;
                     /** @description Minimum distance in meters */
                     distanceMinM?: number;
                     /** @description Maximum distance in meters */
@@ -2492,6 +2494,8 @@ export interface components {
             types?: ("RUN" | "RIDE" | "VIRTUAL_RIDE" | "WALK" | "HIKE" | "SWIM" | "WORKOUT" | "OTHER")[];
             /** Format: uuid */
             gearId?: string;
+            /** @description Only activities with no linked gear; excludes gearId */
+            noGear?: boolean;
             distanceMinM?: number;
             distanceMaxM?: number;
             /** @default 50 */

@@ -2452,6 +2452,31 @@ describe('gear', () => {
     expect(foreign.items).toHaveLength(0);
   });
 
+  it('filters activities with no gear via GET and QUERY', async () => {
+    const feed = (await json(
+      await app.request('/api/activities?noGear=true', authed(aliceToken)),
+    )) as { items: Json[] };
+    expect(feed.items.length).toBeGreaterThan(0);
+    expect(feed.items.every((item) => item.gearId === null)).toBe(true);
+    expect(feed.items.some((item) => item.headline === 'Morning run')).toBe(false);
+
+    const query = await app.request('/api/activities/query', {
+      ...authed(aliceToken, {
+        method: 'QUERY',
+        body: JSON.stringify({ noGear: true, limit: 100 }),
+      }),
+    });
+    expect(query.status).toBe(200);
+    const queried = (await json(query)) as { items: Json[] };
+    expect(queried.items.every((item) => item.gearId === null)).toBe(true);
+
+    const combined = await app.request(
+      `/api/activities?gearId=${shoesId}&noGear=true`,
+      authed(aliceToken),
+    );
+    expect(combined.status).toBe(400);
+  });
+
   it('creates a component with an install date; usage stays windowed', async () => {
     const res = await app.request(`/api/gear/${bikeId}/components`, {
       method: 'POST',

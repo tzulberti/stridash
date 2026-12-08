@@ -322,6 +322,7 @@ export const fr: Record<MsgKey, string> = {
   'search.addFilter': 'Ajouter un filtre',
   'search.removeFilter': 'Supprimer le filtre',
   'search.anyGear': 'Tout équipement',
+  'search.noGear': 'Sans équipement',
   'search.min': 'min',
   'search.max': 'max',
   'search.run': 'Rechercher',

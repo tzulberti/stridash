@@ -44,6 +44,7 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
           : {}),
         ...(filters.types ? { type: { in: filters.types } } : {}),
         ...(filters.gearId ? { gearId: filters.gearId } : {}),
+        ...(filters.noGear ? { gearId: null } : {}),
         ...(filters.distanceMinM !== undefined || filters.distanceMaxM !== undefined
           ? {
               distanceM: {

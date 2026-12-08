@@ -315,6 +315,7 @@ export const zh: Record<MsgKey, string> = {
   'search.addFilter': '添加筛选条件',
   'search.removeFilter': '移除筛选条件',
   'search.anyGear': '所有装备',
+  'search.noGear': '无装备',
   'search.min': '最小',
   'search.max': '最大',
   'search.run': '搜索',

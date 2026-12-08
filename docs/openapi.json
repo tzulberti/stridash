@@ -130,6 +130,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "noGear": {
+            "type": "boolean",
+            "description": "Only activities with no linked gear; excludes gearId"
+          },
           "distanceMinM": {
             "type": "number",
             "minimum": 0
@@ -1594,6 +1598,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "noGear",
+            "in": "query",
+            "description": "Only activities with no linked gear; cannot be combined with gearId",
+            "schema": {
+              "type": "boolean"
             }
           },
           {

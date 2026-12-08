@@ -22,12 +22,14 @@ interface GearOption {
 
 const FILTERS = ['date', 'types', 'gear', 'distance'] as const;
 type FilterId = (typeof FILTERS)[number];
+const NO_GEAR_VALUE = '__none__';
 
 interface SearchFilters {
   from: string;
   to: string;
   types: ActivityType[];
   gearId: string;
+  noGear: boolean;
   minDistance: string;
   maxDistance: string;
 }
@@ -42,6 +44,7 @@ const EMPTY: SearchFilters = {
   to: '',
   types: [],
   gearId: '',
+  noGear: false,
   minDistance: '',
   maxDistance: '',
 };
@@ -83,12 +86,14 @@ function readState(): SearchState {
   };
   const show = q.get('show');
   const active = show === null ? [...FILTERS] : show.split(',').filter(isFilter);
+  const gearId = q.get('gearId') ?? '';
   return {
     filters: {
       from: q.get('from') ?? '',
       to: q.get('to') ?? '',
       types,
-      gearId: q.get('gearId') ?? '',
+      gearId,
+      noGear: q.get('noGear') === '1' && !gearId,
       minDistance: toDisplay(q.get('dminM')),
       maxDistance: toDisplay(q.get('dmaxM')),
     },
@@ -101,7 +106,8 @@ function bodyOf(filters: SearchFilters, cursor?: string | null): ActivityQueryRe
   if (filters.from) body.from = `${filters.from}T00:00:00.000Z`;
   if (filters.to) body.to = `${filters.to}T23:59:59.999Z`;
   if (filters.types.length) body.types = filters.types;
-  if (filters.gearId) body.gearId = filters.gearId;
+  if (filters.noGear) body.noGear = true;
+  else if (filters.gearId) body.gearId = filters.gearId;
   const min = metersParam(filters.minDistance);
   const max = metersParam(filters.maxDistance);
   if (min !== null) body.distanceMinM = Number(min);
@@ -115,7 +121,8 @@ function syncUrl(filters: SearchFilters, active: FilterId[]): void {
   if (filters.from) q.set('from', filters.from);
   if (filters.to) q.set('to', filters.to);
   if (filters.types.length) q.set('types', filters.types.join(','));
-  if (filters.gearId) q.set('gearId', filters.gearId);
+  if (filters.noGear) q.set('noGear', '1');
+  else if (filters.gearId) q.set('gearId', filters.gearId);
   const min = metersParam(filters.minDistance);
   const max = metersParam(filters.maxDistance);
   if (min !== null) q.set('dminM', min);
@@ -237,7 +244,7 @@ export function AdvancedSearchSection(props: {
     setActive((prev) => prev.filter((f) => f !== id));
     if (id === 'date') setFilters((prev) => ({ ...prev, from: '', to: '' }));
     if (id === 'types') setFilters((prev) => ({ ...prev, types: [] }));
-    if (id === 'gear') setFilters((prev) => ({ ...prev, gearId: '' }));
+    if (id === 'gear') setFilters((prev) => ({ ...prev, gearId: '', noGear: false }));
     if (id === 'distance') setFilters((prev) => ({ ...prev, minDistance: '', maxDistance: '' }));
   }
 
@@ -318,11 +325,19 @@ export function AdvancedSearchSection(props: {
         {active.includes('gear') && (
           <FilterRow id="gear" onRemove={remove}>
             <select
-              value={filters.gearId}
-              onChange={(e) => update('gearId', e.target.value)}
+              value={filters.noGear ? NO_GEAR_VALUE : filters.gearId}
+              onChange={(e) => {
+                const value = e.target.value;
+                setFilters((prev) => ({
+                  ...prev,
+                  noGear: value === NO_GEAR_VALUE,
+                  gearId: value === NO_GEAR_VALUE ? '' : value,
+                }));
+              }}
               aria-label={t('nav.gear')}
             >
               <option value="">{t('search.anyGear')}</option>
+              <option value={NO_GEAR_VALUE}>{t('search.noGear')}</option>
               {gear.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}

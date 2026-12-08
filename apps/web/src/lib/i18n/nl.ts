@@ -323,6 +323,7 @@ export const nl: Record<MsgKey, string> = {
   'search.addFilter': 'Filter toevoegen',
   'search.removeFilter': 'Filter verwijderen',
   'search.anyGear': 'Elke uitrusting',
+  'search.noGear': 'Geen uitrusting',
   'search.min': 'min.',
   'search.max': 'max.',
   'search.run': 'Zoeken',

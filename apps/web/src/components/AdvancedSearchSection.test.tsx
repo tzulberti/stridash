@@ -205,6 +205,37 @@ describe('AdvancedSearchSection', () => {
     );
   });
 
+  it('filters activities with no gear and keeps it in the URL', async () => {
+    render(<AdvancedSearchSection {...baseProps} />);
+    await screen.findByText('1 activities');
+
+    fireEvent.change(screen.getByLabelText('Gear'), { target: { value: '__none__' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100, noGear: true },
+      }),
+    );
+    expect(window.location.search).toContain('noGear=1');
+  });
+
+  it('hydrates the no-gear filter from a deep link', async () => {
+    window.history.replaceState(null, '', '/search?noGear=1&show=gear');
+    render(<AdvancedSearchSection {...baseProps} />);
+
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100, noGear: true },
+      }),
+    );
+    expect(screen.getByLabelText('Gear')).toHaveProperty('value', '__none__');
+  });
+
   it('blocks an inverted distance range', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');

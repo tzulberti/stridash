@@ -263,6 +263,8 @@ export interface ActivityQueryRequest {
   to?: string;
   types?: ActivityType[];
   gearId?: string;
+  /** Only activities with no linked gear (cannot be combined with gearId). */
+  noGear?: boolean;
   distanceMinM?: number;
   distanceMaxM?: number;
   limit?: number;

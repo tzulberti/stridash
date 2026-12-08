@@ -321,6 +321,7 @@ export const ja: Record<MsgKey, string> = {
   'search.addFilter': 'フィルターを追加',
   'search.removeFilter': 'フィルターを削除',
   'search.anyGear': 'すべてのギア',
+  'search.noGear': 'ギアなし',
   'search.min': '最小',
   'search.max': '最大',
   'search.run': '検索',

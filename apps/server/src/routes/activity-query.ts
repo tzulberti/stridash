@@ -30,6 +30,11 @@ const activityFilterFields = {
   to: z.string().datetime().optional(),
   /** Exact gear id; activities with no gear never match. */
   gearId: z.string().uuid().optional(),
+  /** Only activities with no linked gear. Mutually exclusive with gearId. */
+  noGear: z
+    .union([z.boolean(), z.enum(['true', 'false', '1', '0'])])
+    .transform((value) => value === true || value === 'true' || value === '1')
+    .optional(),
   /** Distance range in meters; either bound may be omitted. */
   distanceMinM: z.coerce.number().finite().nonnegative().optional(),
   distanceMaxM: z.coerce.number().finite().nonnegative().optional(),
@@ -41,12 +46,19 @@ const validDistanceRange = (q: { distanceMinM?: number; distanceMaxM?: number })
 const validDateRange = (q: { from?: string; to?: string }): boolean =>
   !q.from || !q.to || new Date(q.from) <= new Date(q.to);
 
+const validGearFilter = (q: { gearId?: string; noGear?: boolean }): boolean =>
+  !(q.gearId && q.noGear);
+
 const distanceRangeIssue = {
   message: 'distanceMinM must be <= distanceMaxM',
   path: ['distanceMinM'],
 };
 
 const dateRangeIssue = { message: 'from must be <= to', path: ['from'] };
+const gearFilterIssue = {
+  message: 'gearId and noGear cannot be combined',
+  path: ['noGear'],
+};
 
 export const listQuerySchema = z
   .object({
@@ -57,7 +69,8 @@ export const listQuerySchema = z
     cursor: z.string().uuid().optional(),
   })
   .refine(validDistanceRange, distanceRangeIssue)
-  .refine(validDateRange, dateRangeIssue);
+  .refine(validDateRange, dateRangeIssue)
+  .refine(validGearFilter, gearFilterIssue);
 
 /** Body of the QUERY /activities/query endpoint (structured, future-proof). */
 export const activityQuerySchema = z
@@ -68,13 +81,15 @@ export const activityQuerySchema = z
     cursor: z.string().uuid().optional(),
   })
   .refine(validDistanceRange, distanceRangeIssue)
-  .refine(validDateRange, dateRangeIssue);
+  .refine(validDateRange, dateRangeIssue)
+  .refine(validGearFilter, gearFilterIssue);
 
 export type ActivityFilterValues = {
   from?: string;
   to?: string;
   types?: (typeof ACTIVITY_TYPES)[number][];
   gearId?: string;
+  noGear?: boolean;
   distanceMinM?: number;
   distanceMaxM?: number;
 };

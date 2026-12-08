@@ -320,6 +320,7 @@ export const ko: Record<MsgKey, string> = {
   'search.addFilter': '필터 추가',
   'search.removeFilter': '필터 제거',
   'search.anyGear': '모든 장비',
+  'search.noGear': '장비 없음',
   'search.min': '최소',
   'search.max': '최대',
   'search.run': '검색',

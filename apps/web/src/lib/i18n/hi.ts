@@ -319,6 +319,7 @@ export const hi: Record<MsgKey, string> = {
   'search.addFilter': 'फ़िल्टर जोड़ें',
   'search.removeFilter': 'फ़िल्टर हटाएँ',
   'search.anyGear': 'कोई भी गियर',
+  'search.noGear': 'कोई गियर नहीं',
   'search.min': 'न्यूनतम',
   'search.max': 'अधिकतम',
   'search.run': 'खोजें',

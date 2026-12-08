@@ -321,6 +321,7 @@ export const es: Record<MsgKey, string> = {
   'search.addFilter': 'Añadir filtro',
   'search.removeFilter': 'Eliminar filtro',
   'search.anyGear': 'Cualquier equipo',
+  'search.noGear': 'Sin equipo',
   'search.min': 'mín.',
   'search.max': 'máx.',
   'search.run': 'Buscar',
