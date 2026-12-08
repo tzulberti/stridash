@@ -4,6 +4,15 @@ Stridash handles provider account credentials (Garmin/Zwift/Omron tokens and
 the iGPSPORT password, which that API requires reversibly). Treat the server
 and its database as sensitive infrastructure.
 
+### Fresh VPS bootstrap
+
+For a new Ubuntu VPS, [`scripts/setup_ubuntu_vps.sh`](../scripts/setup_ubuntu_vps.sh)
+automates the first deployment: dedicated `stridash` account, SSH key,
+Docker/Compose, UFW, repository clone, generated secrets, production stack and
+HTTPS health check. See
+[`scripts/UBUNTU_VPS_SETUP.md`](../scripts/UBUNTU_VPS_SETUP.md) for the runbook
+and the port-conflict warning when another app already owns ports 80/443.
+
 ## Docker Compose (recommended for self-hosting)
 
 `docker-compose.prod.yml` runs three services:

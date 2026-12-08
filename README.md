@@ -83,6 +83,7 @@ See [`docs/roadmap.md`](docs/roadmap.md) for the full plan. Milestone summary:
 - [Architecture](docs/architecture.md) — components, data flow and deployment shape
 - [Data model](docs/data-model.md) — PostgreSQL/Prisma schema and dedup rules
 - [Deployment](docs/deployment.md) — production Compose, TLS and key rotation
+- [Ubuntu VPS bootstrap](scripts/UBUNTU_VPS_SETUP.md) — automated first deployment
 - [Strava](docs/strava.md) — OAuth setup, scopes and sync behaviour
 - [Provider ToS risk](docs/provider-tos-risk.md) — per-provider terms/risk notes
 - [Advanced search](docs/advanced-search.md) — query builder and activity API filters
