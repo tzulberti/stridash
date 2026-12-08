@@ -330,6 +330,8 @@ export const fr: Record<MsgKey, string> = {
   'search.results': 'Résultats',
   'search.summary': 'Résumé par type',
   'search.activities': 'Activités',
+  'search.avgDistance': 'Distance moy.',
+  'search.avgTime': 'Temps moy.',
   'search.resultCount': '{n} activités',
   'search.resultCountMore': '{n}+ activités',
   'search.none': 'Aucune activité ne correspond à cette requête.',

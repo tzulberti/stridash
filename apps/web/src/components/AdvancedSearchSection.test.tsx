@@ -114,8 +114,11 @@ describe('AdvancedSearchSection', () => {
     expect(within(rows[1]!).getByText('2')).toBeTruthy();
     expect(within(rows[1]!).getByText('15.00 km')).toBeTruthy();
     expect(within(rows[1]!).getByText('1:30:00')).toBeTruthy();
+    expect(within(rows[1]!).getByText('7.50 km')).toBeTruthy();
+    expect(within(rows[1]!).getByText('45:00')).toBeTruthy();
     expect(within(rows[2]!).getByText(/ride/i)).toBeTruthy();
-    expect(within(rows[2]!).getByText('30.00 km')).toBeTruthy();
+    expect(within(rows[2]!).getAllByText('30.00 km')).toHaveLength(2);
+    expect(within(rows[2]!).getAllByText('1:00:00')).toHaveLength(2);
 
     const firstResult = screen.getByText('Sweet spot');
     expect(
@@ -262,6 +265,33 @@ describe('AdvancedSearchSection', () => {
       }),
     );
     expect(screen.getByLabelText('Gear')).toHaveProperty('value', '__none__');
+  });
+
+  it('applies the 7d, 1m and 1y date presets', async () => {
+    render(<AdvancedSearchSection {...baseProps} />);
+    await screen.findByText('1 activities');
+
+    for (const [label, days] of [
+      ['7d', 7],
+      ['1m', 30],
+      ['1y', 365],
+    ] as const) {
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      const today = new Date().toISOString().slice(0, 10);
+      const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+      fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+      await waitFor(() =>
+        expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+          method: 'QUERY',
+          token: 'tok',
+          body: {
+            limit: 100,
+            from: `${from}T00:00:00.000Z`,
+            to: `${today}T23:59:59.999Z`,
+          },
+        }),
+      );
+    }
   });
 
   it('blocks an inverted distance range', async () => {

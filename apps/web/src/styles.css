@@ -1504,7 +1504,8 @@ footer {
   flex-basis: 100%;
   margin: 0;
 }
-.type-chips {
+.type-chips,
+.date-presets {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;

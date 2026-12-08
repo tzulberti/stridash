@@ -328,6 +328,8 @@ export const ru: Record<MsgKey, string> = {
   'search.results': 'Результаты',
   'search.summary': 'Сводка по типам',
   'search.activities': 'Активности',
+  'search.avgDistance': 'Средняя дистанция',
+  'search.avgTime': 'Среднее время',
   'search.resultCount': 'Активностей: {n}',
   'search.resultCountMore': 'Активностей: {n}+',
   'search.none': 'Нет активностей, соответствующих запросу.',

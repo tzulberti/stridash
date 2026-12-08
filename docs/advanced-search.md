@@ -7,7 +7,7 @@ Every condition is combined with **AND**; an empty condition is simply ignored.
 
 | Filter | UI | JSON body field |
 |---|---|---|
-| Date range | start date, end date (either side optional) | `from`, `to` (ISO datetimes) |
+| Date range | start date, end date (either side optional), plus 7d / 1m / 1y / all presets | `from`, `to` (ISO datetimes) |
 | Activity types | multi-select chips (RUN, RIDE, VIRTUAL_RIDE, WALK, HIKE, SWIM, WORKOUT, OTHER) | `types: ["RUN", "RIDE"]` |
 | Gear | one gear item, no gear, or any gear | `gearId: "<uuid>"` or `noGear: true` |
 | Distance | minimum / maximum in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
@@ -17,13 +17,17 @@ previous `nextCursor` back to the same query.
 
 Before the rows, the page shows a per-activity-type summary of the **entire
 filtered result set** (not just the loaded page): activity count, total
-distance and total duration. The server computes it with a grouped aggregate
-alongside the first page.
+distance, total duration, average distance and average duration. The server
+computes the totals with a grouped aggregate alongside the first page; the
+averages are derived from those totals in the UI.
 
 ## Query-builder behaviour
 
 - The four filters are shown by default. Each row can be removed and added back
   from the **Add filter** picker; removing a row clears its value.
+- The date row has the same quick presets as the dashboard: last 7 days,
+  30 days (1m), 365 days (1y) and all. A preset fills the two date fields; press
+  **Search** to apply it.
 - **Search** applies the current form. **Clear filters** resets all values and
   runs an unfiltered search.
 - The distance range is validated client-side (minimum cannot exceed maximum)

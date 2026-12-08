@@ -323,6 +323,8 @@ export const zh: Record<MsgKey, string> = {
   'search.results': '结果',
   'search.summary': '按类型汇总',
   'search.activities': '活动',
+  'search.avgDistance': '平均距离',
+  'search.avgTime': '平均时间',
   'search.resultCount': '{n} 项活动',
   'search.resultCountMore': '{n}+ 项活动',
   'search.none': '没有符合此查询的活动。',

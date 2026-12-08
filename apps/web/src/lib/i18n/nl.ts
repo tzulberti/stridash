@@ -331,6 +331,8 @@ export const nl: Record<MsgKey, string> = {
   'search.results': 'Resultaten',
   'search.summary': 'Samenvatting per type',
   'search.activities': 'Activiteiten',
+  'search.avgDistance': 'Gem. afstand',
+  'search.avgTime': 'Gem. tijd',
   'search.resultCount': '{n} activiteiten',
   'search.resultCountMore': '{n}+ activiteiten',
   'search.none': 'Geen activiteiten komen overeen met deze query.',

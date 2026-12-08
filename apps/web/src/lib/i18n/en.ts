@@ -387,6 +387,8 @@ export const en = {
   'search.results': 'Results',
   'search.summary': 'Summary by type',
   'search.activities': 'Activities',
+  'search.avgDistance': 'Avg distance',
+  'search.avgTime': 'Avg time',
   'search.resultCount': '{n} activities',
   'search.resultCountMore': '{n}+ activities',
   'search.none': 'No activities match this query.',

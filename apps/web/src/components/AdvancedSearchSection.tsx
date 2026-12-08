@@ -29,6 +29,7 @@ interface GearOption {
 const FILTERS = ['date', 'types', 'gear', 'distance'] as const;
 type FilterId = (typeof FILTERS)[number];
 const NO_GEAR_VALUE = '__none__';
+const DATE_PRESETS = [7, 30, 365] as const;
 
 interface SearchFilters {
   from: string;
@@ -201,6 +202,17 @@ export function AdvancedSearchSection(props: {
       (a, b) => (rank.get(a.type) ?? FEED_TYPES.length) - (rank.get(b.type) ?? FEED_TYPES.length),
     );
   }, [summary]);
+  const activeDatePreset = useMemo((): number | null | undefined => {
+    if (!filters.from && !filters.to) return null;
+    const today = new Date().toISOString().slice(0, 10);
+    if (filters.to !== today) return undefined;
+    for (const days of DATE_PRESETS) {
+      if (filters.from === new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)) {
+        return days;
+      }
+    }
+    return undefined;
+  }, [filters.from, filters.to]);
 
   const execute = useCallback(
     async (
@@ -245,6 +257,19 @@ export function AdvancedSearchSection(props: {
 
   function update<K extends keyof SearchFilters>(key: K, value: SearchFilters[K]): void {
     setFilters((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function applyDatePreset(days: number | null): void {
+    if (days === null) {
+      setFilters((prev) => ({ ...prev, from: '', to: '' }));
+      return;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    setFilters((prev) => ({
+      ...prev,
+      from: new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10),
+      to: today,
+    }));
   }
 
   function toggleType(ty: ActivityType): void {
@@ -294,6 +319,25 @@ export function AdvancedSearchSection(props: {
 
         {active.includes('date') && (
           <FilterRow id="date" onRemove={remove}>
+            <div className="date-presets">
+              {DATE_PRESETS.map((days) => (
+                <button
+                  key={days}
+                  type="button"
+                  className={`btn ghost small ${activeDatePreset === days ? 'active' : ''}`}
+                  onClick={() => applyDatePreset(days)}
+                >
+                  {days === 365 ? '1y' : days === 30 ? '1m' : '7d'}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`btn ghost small ${activeDatePreset === null ? 'active' : ''}`}
+                onClick={() => applyDatePreset(null)}
+              >
+                {t('dash.all')}
+              </button>
+            </div>
             <DatePicker
               value={filters.from}
               onChange={(v) => update('from', v)}
@@ -448,6 +492,8 @@ export function AdvancedSearchSection(props: {
                       <th>{t('search.activities')}</th>
                       <th>{t('feed.distance')}</th>
                       <th>{t('feed.time')}</th>
+                      <th>{t('search.avgDistance')}</th>
+                      <th>{t('search.avgTime')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -459,6 +505,8 @@ export function AdvancedSearchSection(props: {
                         <td>{row.count}</td>
                         <td>{fmtKm(row.distanceM)}</td>
                         <td>{fmtMin(row.durationS)}</td>
+                        <td>{row.count > 0 ? fmtKm(row.distanceM / row.count) : '—'}</td>
+                        <td>{row.count > 0 ? fmtMin(row.durationS / row.count) : '—'}</td>
                       </tr>
                     ))}
                   </tbody>
