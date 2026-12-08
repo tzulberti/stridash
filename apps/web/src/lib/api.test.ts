@@ -107,6 +107,30 @@ describe('api', () => {
     expect(storedRefreshToken()).toBe('new-refresh');
   });
 
+  it('reuses the refreshed token for later calls still holding the old token', async () => {
+    saveTokens('old-access', 'old-refresh', true);
+    let refreshes = 0;
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      if (String(input) === '/api/auth/refresh') {
+        refreshes += 1;
+        return json({ accessToken: 'new-access', refreshToken: 'new-refresh' });
+      }
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      if (headers.Authorization === 'Bearer old-access') return json({ error: 'expired' }, 401);
+      return json({ ok: true });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(api('/first', { token: 'old-access' })).resolves.toEqual({ ok: true });
+    await expect(api('/second', { token: 'old-access' })).resolves.toEqual({ ok: true });
+
+    expect(refreshes).toBe(1);
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/second', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer new-access' },
+    });
+  });
+
   it('does not refresh on auth endpoints', async () => {
     const fetchMock = vi.fn(async () => json({ error: 'Invalid credentials' }, 401));
     vi.stubGlobal('fetch', fetchMock);

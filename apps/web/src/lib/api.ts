@@ -18,8 +18,21 @@ export type TokenListener = (token: string) => void;
 
 let onTokenChanged: TokenListener = () => {};
 
+// Long dashboard loads capture one access token and issue many requests with
+// it. If that token expires mid-load, a refresh mints a new one but the
+// captured token stays stale. Remember the refreshed token so later calls in
+// the same load reuse it instead of triggering one refresh per request.
+let staleAccessToken: string | null = null;
+let refreshedAccessToken: string | null = null;
+
 export function setTokenListener(listener: TokenListener): void {
   onTokenChanged = listener;
+  staleAccessToken = null;
+  refreshedAccessToken = null;
+}
+
+function effectiveToken(token: string | null): string | null {
+  return refreshedAccessToken && token === staleAccessToken ? refreshedAccessToken : token;
 }
 
 /** Try to mint a fresh pair from the stored refresh token or HttpOnly cookie. */
@@ -36,6 +49,8 @@ async function performRefresh(): Promise<boolean> {
     if (res.status === 401) {
       // the refresh token is genuinely dead (expired, revoked, replayed)
       clearTokens();
+      staleAccessToken = null;
+      refreshedAccessToken = null;
       return false;
     }
     if (!res.ok) {
@@ -44,6 +59,10 @@ async function performRefresh(): Promise<boolean> {
     }
     const j = (await res.json()) as { accessToken: string; refreshToken: string };
     if (rt) saveTokens(j.accessToken, j.refreshToken, remembering());
+    // A direct boot-time tryRefresh has no caller token to attach; remember
+    // the current one so subsequent cookie-backed calls can pick it up.
+    if (staleAccessToken === null) staleAccessToken = readToken();
+    refreshedAccessToken = j.accessToken;
     onTokenChanged(j.accessToken);
     return true;
   } catch {
@@ -95,18 +114,25 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
       },
       ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
     });
-  const res = await (opts.token ? call(opts.token) : call(readToken()));
+
+  const rawToken = opts.token !== undefined ? opts.token : readToken();
+  const sentToken = effectiveToken(rawToken);
+  const res = await call(sentToken);
   const json = (await res.json().catch(() => null)) as T & { error?: string; detail?: unknown };
   // A 401 mid-dashboard usually means the 15-minute access token ran out —
   // refresh once and replay before surfacing an error.
-  if (res.status === 401 && !path.startsWith('/auth/') && (await tryRefresh())) {
-    const retry = await call(readToken());
-    const json2 = (await retry.json().catch(() => null)) as T & {
-      error?: string;
-      detail?: unknown;
-    };
-    if (retry.ok) return json2;
-    throw new Error(`${json2?.error ?? retry.statusText}`);
+  if (res.status === 401 && !path.startsWith('/auth/')) {
+    staleAccessToken = sentToken;
+    if (await tryRefresh()) {
+      const retryToken = effectiveToken(opts.token !== undefined ? opts.token : readToken());
+      const retry = await call(retryToken);
+      const json2 = (await retry.json().catch(() => null)) as T & {
+        error?: string;
+        detail?: unknown;
+      };
+      if (retry.ok) return json2;
+      throw new Error(`${json2?.error ?? retry.statusText}`);
+    }
   }
   if (!res.ok) {
     const detail = typeof json?.detail === 'string' ? ` — ${json.detail}` : '';
