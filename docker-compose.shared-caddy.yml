@@ -1,0 +1,59 @@
+# Production stack that reuses an existing Caddy container instead of publishing
+# ports 80/443 itself. This is selected automatically by scripts/docker-prod.sh
+# when deploy/.env contains STRIDASH_CADDY_MODE=shared.
+#
+# The app joins the existing Caddy's Docker network under the alias `stridash`.
+# The setup script adds a managed site block to that Caddy's Caddyfile and
+# reloads it. Postgres and the app stay private.
+name: stridash-prod
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-stridash}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-stridash}
+    volumes:
+      - pgdata18:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-stridash} -d ${POSTGRES_DB:-stridash}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_VERSION: ${NODE_VERSION:?run through scripts/docker-prod.sh}
+    restart: unless-stopped
+    stop_grace_period: 40s
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./deploy/.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-stridash}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@db:5432/${POSTGRES_DB:-stridash}?schema=public
+      PORT: 3000
+      # The shared Caddy overwrites X-Forwarded-For before the request reaches
+      # the app, exactly like the standalone Caddy service.
+      STRIDASH_TRUST_PROXY: 'true'
+    expose:
+      - '3000'
+    networks:
+      default:
+      shared:
+        aliases:
+          - stridash
+
+networks:
+  shared:
+    external: true
+    name: ${SHARED_CADDY_NETWORK:?set SHARED_CADDY_NETWORK in deploy/.env}
+
+volumes:
+  pgdata18:

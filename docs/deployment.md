@@ -9,9 +9,10 @@ and its database as sensitive infrastructure.
 For a new Ubuntu VPS, [`scripts/setup_ubuntu_vps.sh`](../scripts/setup_ubuntu_vps.sh)
 automates the first deployment: dedicated `stridash` account, SSH key,
 Docker/Compose, UFW, repository clone, generated secrets, production stack and
-HTTPS health check. See
-[`scripts/UBUNTU_VPS_SETUP.md`](../scripts/UBUNTU_VPS_SETUP.md) for the runbook
-and the port-conflict warning when another app already owns ports 80/443.
+HTTPS health check. When another Dockerised Caddy already owns ports 80/443,
+the script joins that Caddy's network and appends a marked Stridash site block
+to its Caddyfile instead of starting a second proxy. See
+[`scripts/UBUNTU_VPS_SETUP.md`](../scripts/UBUNTU_VPS_SETUP.md) for the runbook.
 
 ## Docker Compose (recommended for self-hosting)
 
@@ -62,6 +63,56 @@ The app applies pending migrations before starting. Run **one app replica**:
 the sync queue is deliberately single-node (see below). If the dashboard is
 served separately, point `STRIDASH_WEB_DIST` at its build directory; when the
 directory is absent the server runs the API only.
+
+## Sharing an existing Caddy with another app
+
+If the VPS already runs a Dockerised Caddy on ports 80/443 (for example the
+crown-and-grimoire staging stack), Stridash can use that same Caddy rather than
+publishing a second proxy. The bootstrap script detects this automatically and
+writes these settings to `deploy/.env`:
+
+```dotenv
+STRIDASH_CADDY_MODE=shared
+SHARED_CADDY_NETWORK=crown-staging_web
+```
+
+`scripts/docker-prod.sh` then uses `docker-compose.shared-caddy.yml`: Postgres
+and the app start normally, but there is no `caddy` service. The app joins the
+existing Caddy's network under the alias `stridash`, and the script adds a
+marked Stridash site block to the existing host-mounted
+`/etc/caddy/Caddyfile`, validates it and issues a Caddy reload:
+
+```caddyfile
+# BEGIN STRIDASH MANAGED (setup_ubuntu_vps.sh)
+https://stridash.example.com {
+	encode zstd gzip
+	reverse_proxy stridash:3000
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+# END STRIDASH MANAGED
+```
+
+The previous Caddyfile is saved as `Caddyfile.stridash.bak`. Re-running the
+setup script replaces the marked block instead of adding duplicates. The
+existing Caddy must:
+
+- be a Docker container publishing ports 80/443;
+- be attached to a normal Docker bridge network; and
+- bind-mount `/etc/caddy/Caddyfile` from a regular host file.
+
+A host-installed Caddy, or a Caddy with no host-mounted Caddyfile, is not
+auto-integrated. If Stridash's own standalone Caddy is already running, the
+script keeps standalone mode. If `deploy/.env` selects shared mode but no
+Caddy is listening, setup stops with an explanation rather than starting a
+competing proxy.
+
+If the other app's repository replaces its Caddyfile (for example during a
+manual `git pull`/merge), rerun `setup_ubuntu_vps.sh` to restore the managed
+block. Caddy certificate state remains in the existing Caddy's `caddy_data` and
+`caddy_config` volumes.
 
 ## TLS is mandatory
 

@@ -19,6 +19,10 @@ Compose from Docker's official Ubuntu apt repository, configures UFW for SSH
 and HTTP/HTTPS, clones Stridash into /opt/stridash, generates deploy/.env with
 random secrets, builds the production stack, and verifies HTTPS.
 
+If another Dockerised Caddy already owns ports 80/443, Stridash joins that
+Caddy's Docker network and the script appends a marked site block to its
+Caddyfile. Otherwise Stridash runs its own Caddy container.
+
 Example:
   bash setup_ubuntu_vps.sh /root/stridash-vps.pub stridash.example.com
 
@@ -31,6 +35,64 @@ EOF
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 warn() { printf 'Warning: %s\n' "$*" >&2; }
+
+set_env_value() {
+    local file=$1 key=$2 value=$3
+    if grep -q "^${key}=" "$file"; then
+        sed -i "s|^${key}=.*|${key}=${value}|" "$file"
+    else
+        printf '\n%s=%s\n' "$key" "$value" >> "$file"
+    fi
+}
+
+# Add/update a clearly marked site block in an existing Caddyfile. The marker
+# allows safe reruns without accumulating duplicate site definitions.
+configure_shared_caddy() {
+    local domain=$1 caddyfile=$2 container=$3
+    local start_marker='# BEGIN STRIDASH MANAGED (setup_ubuntu_vps.sh)'
+    local end_marker='# END STRIDASH MANAGED'
+
+    [[ -f $caddyfile && ! -L $caddyfile ]] || die "Existing Caddy config is not a regular file: $caddyfile"
+
+    local backup="${caddyfile}.stridash.bak"
+    local tmp
+    tmp=$(mktemp)
+    cp -p "$caddyfile" "$backup"
+    awk -v start="$start_marker" -v end="$end_marker" '
+        $0 == start { skip = 1; next }
+        $0 == end { skip = 0; next }
+        !skip { print }
+    ' "$caddyfile" > "$tmp"
+
+    cat >> "$tmp" <<EOF
+
+$start_marker
+https://$domain {
+	encode zstd gzip
+	reverse_proxy stridash:3000
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+$end_marker
+EOF
+
+    cat "$tmp" > "$caddyfile"
+    rm -f "$tmp"
+
+    if ! docker exec "$container" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
+        cat "$backup" > "$caddyfile"
+        docker exec "$container" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
+        die "Caddy rejected the merged config; restored $backup."
+    fi
+    if ! docker exec "$container" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile; then
+        cat "$backup" > "$caddyfile"
+        docker exec "$container" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
+        die "Caddy reload failed; restored $backup."
+    fi
+    echo "Updated existing Caddy config: $caddyfile"
+}
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
     usage
@@ -198,6 +260,7 @@ POSTGRES_DB=stridash
 STRIDASH_JWT_SECRET=$jwt_secret
 STRIDASH_ENC_KEY=$encryption_key
 STRIDASH_VERSION=0.1.0
+STRIDASH_CADDY_MODE=standalone
 
 # Provider/OAuth settings can be added later, then restart with:
 #   ./scripts/docker-prod.sh up -d
@@ -206,13 +269,52 @@ fi
 chown "$deploy_user:$deploy_group" "$env_file"
 chmod 0600 "$env_file"
 
-# ─── Port and DNS preflight ─────────────────────────────────────────────────
+# ─── Caddy mode, port and DNS preflight ─────────────────────────────────────
+
+caddy_mode=standalone
+shared_caddy_container=''
+shared_caddy_network=''
+shared_caddyfile=''
+existing_mode=$(sed -n 's/^STRIDASH_CADDY_MODE=//p' "$env_file" | tail -n 1 | tr -d '"')
 
 if ss -ltn | tail -n +2 | awk '$4 ~ /:80$/ || $4 ~ /:443$/' | grep -E '.' >/dev/null; then
-    if ! docker ps --filter label=com.docker.compose.project=stridash-prod \
-        --format '{{.Names}}' | grep 'stridash-prod-caddy' >/dev/null; then
-        die 'Ports 80/443 are already in use by another service. Use a separate VPS or put Stridash behind the existing shared reverse proxy instead of starting its Caddy container.'
+    caddy_row=$(docker ps --format '{{.ID}}\t{{.Names}}\t{{.Image}}\t{{.Ports}}' |
+        awk -F'\t' '($4 ~ /:80->/ || $4 ~ /:443->/) && tolower($3) ~ /caddy/ { print; exit }')
+    shared_caddy_container=$(printf '%s' "$caddy_row" | cut -f1)
+    if [[ -z $shared_caddy_container ]]; then
+        die 'Ports 80/443 are already in use, but no Caddy container owns them. This script only supports sharing an existing Dockerised Caddy.'
     fi
+
+    caddy_project=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$shared_caddy_container" 2>/dev/null || true)
+    caddy_service=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$shared_caddy_container" 2>/dev/null || true)
+    if [[ $caddy_project == stridash-prod && $caddy_service == caddy ]]; then
+        # Already deployed in standalone mode.
+        caddy_mode=standalone
+        shared_caddy_container=''
+    else
+        caddy_mode=shared
+        shared_caddy_network=$(docker inspect -f \
+            '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{"\n"}}{{end}}' \
+            "$shared_caddy_container" |
+            awk 'NF && $0 != "bridge" && $0 != "host" && $0 != "none" { print; exit }')
+        [[ -n $shared_caddy_network ]] ||
+            die "Could not determine a Docker network for existing Caddy container $shared_caddy_container."
+        shared_caddyfile=$(docker inspect -f \
+            '{{range .Mounts}}{{if eq .Destination "/etc/caddy/Caddyfile"}}{{.Source}}{{end}}{{end}}' \
+            "$shared_caddy_container")
+        [[ -n $shared_caddyfile ]] ||
+            die "Could not find the host Caddyfile mounted into $shared_caddy_container. Mount /etc/caddy/Caddyfile from a host file and rerun."
+    fi
+elif [[ $existing_mode == shared ]]; then
+    die 'deploy/.env selects shared Caddy mode, but no Caddy is listening on ports 80/443. Start the shared Caddy or set STRIDASH_CADDY_MODE=standalone.'
+fi
+
+set_env_value "$env_file" STRIDASH_CADDY_MODE "$caddy_mode"
+if [[ $caddy_mode == shared ]]; then
+    set_env_value "$env_file" SHARED_CADDY_NETWORK "$shared_caddy_network"
+    echo "Using existing Caddy container $shared_caddy_container on network $shared_caddy_network"
+else
+    echo 'Using the standalone Caddy container from docker-compose.prod.yml'
 fi
 
 public_ip=$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)
@@ -234,6 +336,10 @@ echo 'Building and starting Stridash...'
 runuser -u "$deploy_user" -- bash -lc \
     "cd $(printf '%q' "$DEPLOY_ROOT") && ./scripts/docker-prod.sh up -d --build"
 
+if [[ $caddy_mode == shared ]]; then
+    configure_shared_caddy "$domain" "$shared_caddyfile" "$shared_caddy_container"
+fi
+
 health_ok=false
 for _ in $(seq 1 60); do
     if curl -fsS --max-time 5 "https://$domain/api/health" >/dev/null 2>&1; then
@@ -246,7 +352,13 @@ done
 if [[ $health_ok != true ]]; then
     echo 'Recent app/Caddy logs:' >&2
     runuser -u "$deploy_user" -- bash -lc \
-        "cd $(printf '%q' "$DEPLOY_ROOT") && ./scripts/docker-prod.sh logs --tail=100 app caddy" >&2 || true
+        "cd $(printf '%q' "$DEPLOY_ROOT") && ./scripts/docker-prod.sh logs --tail=100 app" >&2 || true
+    if [[ $caddy_mode == shared ]]; then
+        docker logs --tail=100 "$shared_caddy_container" >&2 || true
+    else
+        runuser -u "$deploy_user" -- bash -lc \
+            "cd $(printf '%q' "$DEPLOY_ROOT") && ./scripts/docker-prod.sh logs --tail=100 caddy" >&2 || true
+    fi
     die "The stack started, but https://$domain/api/health is not healthy. Check DNS, the provider firewall, and the logs above."
 fi
 
@@ -254,11 +366,21 @@ printf '\nStridash is deployed at https://%s\n' "$domain"
 printf 'Deployment user: %s\n' "$deploy_user"
 printf 'Deployment dir:  %s\n' "$DEPLOY_ROOT"
 printf 'Environment:     %s\n' "$env_file"
+printf 'Caddy mode:      %s\n' "$caddy_mode"
+if [[ $caddy_mode == shared ]]; then
+    printf 'Shared Caddy:    %s\n' "$shared_caddy_container"
+    printf 'Shared network:  %s\n' "$shared_caddy_network"
+fi
 printf '\nTest the new login before closing this root session:\n'
 printf '  ssh %s@%s\n' "$deploy_user" "${public_ip:-VPS_IP}"
 printf '\nUseful commands:\n'
 printf '  cd %s\n' "$DEPLOY_ROOT"
 printf '  ./scripts/docker-prod.sh ps\n'
-printf '  ./scripts/docker-prod.sh logs -f app caddy\n'
+printf '  ./scripts/docker-prod.sh logs -f app\n'
+if [[ $caddy_mode == shared ]]; then
+    printf '  docker logs -f %s\n' "$shared_caddy_container"
+else
+    printf '  ./scripts/docker-prod.sh logs -f caddy\n'
+fi
 printf '  git pull --ff-only && ./scripts/docker-prod.sh up -d --build\n'
 printf '\nDocker access is root-equivalent. Keep %s off untrusted accounts.\n' "$deploy_user"

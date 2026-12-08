@@ -7,7 +7,9 @@ the repository into `/opt/stridash`, generates production secrets, builds the
 Compose stack and verifies HTTPS.
 
 It deliberately uses a **different account and directory from the
-crown-and-grimoire deployment**: `stridash` and `/opt/stridash`.
+crown-and-grimoire deployment**: `stridash` and `/opt/stridash`. If that other
+deployment already runs a Dockerised Caddy on ports 80/443, Stridash joins the
+same Caddy instead of trying to start a second proxy.
 
 ## Prerequisites
 
@@ -66,19 +68,54 @@ The script:
    public URL.
 7. Builds the production stack, applies migrations through the container
    entrypoint, and polls `https://DOMAIN/api/health`.
+8. If another Dockerised Caddy already owns ports 80/443, joins that Caddy's
+   network and adds a marked Stridash site block to its host-mounted
+   `/etc/caddy/Caddyfile` instead of starting a second Caddy.
 
 If `deploy/.env` already exists, it is preserved only when it targets the same
 domain and no longer contains `change-me` placeholders.
 
-## Port conflicts
+## Shared Caddy mode
 
-The production stack runs its own Caddy container and publishes host ports
-`80` and `443`. The script checks these ports before starting and aborts rather
-than disrupting another service.
+This is the expected path when the same VPS already runs another app behind
+Caddy, such as the crown-and-grimoire staging stack.
 
-If the VPS already runs another stack on those ports — for example the
-crown-and-grimoire staging Caddy — use a separate VPS or put Stridash behind the
-existing shared reverse proxy. That shared-proxy layout is not automated here.
+The script detects a Docker container publishing 80/443 whose image name
+includes `caddy`. It then:
+
+- records `STRIDASH_CADDY_MODE=shared` and the Caddy Docker network in
+  `deploy/.env`;
+- starts Stridash through `docker-compose.shared-caddy.yml` with **no Caddy
+  service of its own**;
+- attaches the Stridash app to the existing Caddy network as `stridash:3000`;
+- appends one marked site block to the existing Caddyfile, backs up the previous
+  file as `Caddyfile.stridash.bak`, runs `caddy validate`, and reloads Caddy.
+
+The existing Caddy must publish 80/443, be on a normal Docker bridge network,
+and bind-mount `/etc/caddy/Caddyfile` from a host file. This matches the crown
+Compose stack. Host-installed Caddy and Caddy instances without a host-mounted
+Caddyfile are not auto-integrated.
+
+If Stridash's own standalone Caddy is already running, the script keeps the
+standalone stack. If `deploy/.env` selects shared mode but no Caddy is running,
+setup stops with an explanation rather than starting a conflicting proxy.
+
+If the other app rewrites its Caddyfile later, rerun this script to restore the
+managed block. The Stridash app and database volumes are preserved.
+
+To inspect the selected mode:
+
+```bash
+grep -E '^STRIDASH_CADDY_MODE=|^SHARED_CADDY_NETWORK=' /opt/stridash/deploy/.env
+```
+
+Logs in shared mode:
+
+```bash
+cd /opt/stridash
+./scripts/docker-prod.sh logs -f app
+docker logs -f <existing-caddy-container>
+```
 
 ## After the first deployment
 
@@ -118,8 +155,11 @@ https://stridash.example.com/api/strava/callback
 cd /opt/stridash
 
 ./scripts/docker-prod.sh ps
-./scripts/docker-prod.sh logs -f app caddy
+./scripts/docker-prod.sh logs -f app
 ./scripts/docker-prod.sh restart app
+
+# Only in standalone mode:
+./scripts/docker-prod.sh logs -f caddy
 
 git pull --ff-only
 ./scripts/docker-prod.sh up -d --build
@@ -144,8 +184,9 @@ Also back up `/opt/stridash/deploy/.env` securely and separately. Losing
 `STRIDASH_ENC_KEY` makes stored provider credentials unrecoverable; you would
 have to reconnect the providers.
 
-Take a backup before every upgrade. `docker compose down` keeps the Postgres
-and Caddy volumes; `down -v` deletes them.
+Take a backup before every upgrade. `docker compose down` keeps Stridash's
+volumes; `down -v` deletes them. In shared mode Caddy's certificate volumes
+belong to the other app and are not touched by Stridash Compose commands.
 
 ## Security notes
 
@@ -157,5 +198,8 @@ and Caddy volumes; `down -v` deletes them.
 - UFW is only the host firewall. Also configure the VPS provider's firewall or
   security group.
 - Keep `deploy/.env` at mode `0600` and never commit it.
-- Caddy's certificate state lives in the `caddy_data` and `caddy_config`
-  volumes; keep them across restarts and upgrades.
+- In standalone mode Caddy's certificate state lives in Stridash's
+  `caddy_data` and `caddy_config` volumes. In shared mode it belongs to the
+  existing Caddy stack; keep those volumes across restarts and upgrades.
+- In shared mode the script modifies another app's host-mounted Caddyfile. It
+  keeps a `Caddyfile.stridash.bak` backup and only touches its marked block.
