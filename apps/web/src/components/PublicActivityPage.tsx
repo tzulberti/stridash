@@ -8,9 +8,9 @@ import type {
 } from '@stridash/types';
 import { buildKmSplits } from '../lib/chart';
 import { t } from '../lib/i18n/index';
-import { RouteMap } from './RouteMap';
 import { ActivityBoxPlots } from './activity-detail/ActivityBoxPlots';
 import { ActivityCharts } from './activity-detail/ActivityCharts';
+import { ActivityRouteReplay } from './activity-detail/ActivityRouteReplay';
 import { ActivitySplits } from './activity-detail/ActivitySplits';
 import { ActivitySummary } from './activity-detail/ActivitySummary';
 import { ActivityWeatherSection } from './activity-detail/ActivityWeather';
@@ -30,7 +30,6 @@ export function PublicActivityPage({ shareId }: { shareId: string }) {
   const [data, setData] = useState<PublicActivityPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [xAxis, setXAxis] = useState<'time' | 'distance'>('time');
-  const [showKmMarkers, setShowKmMarkers] = useState(true);
 
   useEffect(() => {
     let alive = true;
@@ -58,12 +57,6 @@ export function PublicActivityPage({ shareId }: { shareId: string }) {
     const series = rows?.[0]?.series;
     return series ? buildKmSplits(series) : null;
   }, [rows]);
-  const gps = useMemo(
-    () =>
-      rows?.find((r) => (r.series.latDeg?.length ?? 0) >= 2 && (r.series.lngDeg?.length ?? 0) >= 2)
-        ?.series ?? null,
-    [rows],
-  );
   const emptyChannels: Partial<Record<ChartProvider, ChartChannelConfig[]>> = {};
 
   if (error) {
@@ -107,27 +100,7 @@ export function PublicActivityPage({ shareId }: { shareId: string }) {
         resyncMsg={null}
         onResync={() => undefined}
       />
-      {gps ? (
-        <section className="route-section">
-          <div className="route-head">
-            <h3>{t('detail.route')}</h3>
-            <label className="route-toggle">
-              <input
-                type="checkbox"
-                checked={showKmMarkers}
-                onChange={(e) => setShowKmMarkers(e.target.checked)}
-              />
-              {t('detail.kmMarkers')}
-            </label>
-          </div>
-          <RouteMap
-            latDeg={gps.latDeg}
-            lngDeg={gps.lngDeg}
-            distanceM={gps.distanceM}
-            showKmMarkers={showKmMarkers}
-          />
-        </section>
-      ) : null}
+      <ActivityRouteReplay series={rows?.[0]?.series ?? null} />
       <ActivityWeatherSection
         weather={(act.weather as ActivityWeather | null | undefined) ?? null}
       />

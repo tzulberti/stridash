@@ -221,6 +221,11 @@ active state, focus/hover system, wider content column).
       as `activities.tags` (empty for `uncategorized`), and the activity page
       renders the stored `latDeg`/`lngDeg` FIT track over OpenStreetMap tiles
       with an OpenStreetMap link
+- [x] Route race replay — a moving position marker traces the GPS track while
+      a side panel shows elapsed time, distance, Garmin stamina (energy left),
+      instantaneous pace and heart rate; scrubbing and 1×/10×/60× playback
+      controls are available on both the activity page and public shares
+      (2026-12)
 - [x] Activity weather — on-demand Open-Meteo samples (no API key) at the
       start GPS coordinate for the start and every 30 elapsed minutes, cached
       in `activities.weather`; archive reanalysis preferred with a 15-minute

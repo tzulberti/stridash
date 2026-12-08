@@ -643,6 +643,119 @@ footer {
   gap: 12px;
   flex-wrap: wrap;
 }
+.race-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
+  gap: 14px;
+  align-items: start;
+}
+.race-layout-static {
+  grid-template-columns: minmax(0, 1fr);
+}
+.race-map {
+  min-width: 0;
+}
+.race-panel {
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.race-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+.race-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.race-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.race-scrub {
+  width: 100%;
+  margin: 12px 0 8px;
+  accent-color: var(--accent);
+}
+.race-stats {
+  width: 100%;
+  border-collapse: collapse;
+}
+.race-stats th,
+.race-stats td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.race-stats th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+.race-stats td {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.race-stats tr:last-child th,
+.race-stats tr:last-child td {
+  border-bottom: 0;
+}
+.race-energy-track {
+  display: block;
+  height: 4px;
+  margin-top: 5px;
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: 999px;
+}
+.race-energy-track > span {
+  display: block;
+  height: 100%;
+  background: #30a46c;
+  border-radius: inherit;
+}
+.race-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+.route-replay-halo {
+  fill: var(--accent);
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: route-replay-halo 1.8s ease-out infinite;
+}
+.route-replay-dot {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 55%));
+}
+@keyframes route-replay-halo {
+  from {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+@media (max-width: 760px) {
+  .race-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .route-toggle {
   display: inline-flex;
   align-items: center;

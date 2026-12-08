@@ -146,8 +146,8 @@ describe('ActivityDetail', () => {
     render(<ActivityDetail {...baseProps} />);
 
     expect(await screen.findByText(/Morning Ride/)).toBeTruthy();
-    expect(screen.getByText('Distance')).toBeTruthy();
-    expect(screen.getByText('30.00 km')).toBeTruthy();
+    expect(screen.getAllByText('Distance').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('30.00 km').length).toBeGreaterThan(0);
     expect(screen.getByText('1:00:00')).toBeTruthy();
     expect(screen.getByText('Avg speed')).toBeTruthy();
     expect(screen.getByText('Race')).toBeTruthy();

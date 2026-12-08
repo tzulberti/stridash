@@ -108,11 +108,14 @@ export function RouteMap({
   lngDeg,
   distanceM,
   showKmMarkers = true,
+  marker = null,
 }: {
   latDeg?: number[];
   lngDeg?: number[];
   distanceM?: number[];
   showKmMarkers?: boolean;
+  /** Optional moving position marker (used by the race replay). */
+  marker?: { lat: number; lng: number } | null;
 }) {
   const samples = useMemo(
     () => routeSamples(latDeg, lngDeg, distanceM),
@@ -145,6 +148,8 @@ export function RouteMap({
     });
     return {
       zoom,
+      originX,
+      originY,
       xy,
       tiles,
       markers: projectedMarkers,
@@ -152,6 +157,12 @@ export function RouteMap({
       end: [points[points.length - 1]!.lat, points[points.length - 1]!.lng] as LatLng,
     };
   }, [points, markers]);
+
+  const activeMarker = useMemo(() => {
+    if (!map || !marker) return null;
+    const [x, y] = project([marker.lat, marker.lng], map.zoom);
+    return { x: x - map.originX, y: y - map.originY };
+  }, [map, marker]);
 
   if (!map) return null;
   const path = map.xy
@@ -201,6 +212,15 @@ export function RouteMap({
           ))}
           <circle className="route-start" cx={startX} cy={startY} r="7" />
           <circle className="route-end" cx={endX} cy={endY} r="7" />
+          {activeMarker ? (
+            <g
+              className="route-replay-marker"
+              transform={`translate(${activeMarker.x.toFixed(1)} ${activeMarker.y.toFixed(1)})`}
+            >
+              <circle className="route-replay-halo" r="8" />
+              <circle className="route-replay-dot" r="6" />
+            </g>
+          ) : null}
         </svg>
         <a
           className="route-map-attrib"

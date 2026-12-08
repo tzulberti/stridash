@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Activity, ChartChannelConfig, ChartProvider } from '@stridash/types';
 import { buildKmSplits } from '../lib/chart';
 import { t } from '../lib/i18n/index';
-import { RouteMap } from './RouteMap';
 import { ActivityBoxPlots } from './activity-detail/ActivityBoxPlots';
 import { ActivityCharts } from './activity-detail/ActivityCharts';
 import { ActivityComparison } from './activity-detail/ActivityComparison';
+import { ActivityRouteReplay } from './activity-detail/ActivityRouteReplay';
 import { ActivitySplits } from './activity-detail/ActivitySplits';
 import { ActivityShareControl } from './activity-detail/ActivityShareControl';
 import { ActivitySummary } from './activity-detail/ActivitySummary';
@@ -38,7 +38,6 @@ export function ActivityDetail({
   const [xAxis, setXAxis] = useState<'time' | 'distance'>(() =>
     new URLSearchParams(window.location.search).get('x') === 'distance' ? 'distance' : 'time',
   );
-  const [showKmMarkers, setShowKmMarkers] = useState(true);
 
   // keep the choice in the URL so axis-shared activity links match the view
   useEffect(() => {
@@ -56,13 +55,6 @@ export function ActivityDetail({
     preview,
     refresh,
   });
-
-  const gps = useMemo(
-    () =>
-      rows?.find((r) => (r.series.latDeg?.length ?? 0) >= 2 && (r.series.lngDeg?.length ?? 0) >= 2)
-        ?.series ?? null,
-    [rows],
-  );
 
   // per-unit split table (needs a distance stream ≥ 1 unit)
   const splits = useMemo(() => {
@@ -96,27 +88,7 @@ export function ActivityDetail({
         onResync={() => void resyncActivity()}
       />
       <ActivityShareControl id={id} token={token} />
-      {gps ? (
-        <section className="route-section">
-          <div className="route-head">
-            <h3>{t('detail.route')}</h3>
-            <label className="route-toggle">
-              <input
-                type="checkbox"
-                checked={showKmMarkers}
-                onChange={(e) => setShowKmMarkers(e.target.checked)}
-              />
-              {t('detail.kmMarkers')}
-            </label>
-          </div>
-          <RouteMap
-            latDeg={gps.latDeg}
-            lngDeg={gps.lngDeg}
-            distanceM={gps.distanceM}
-            showKmMarkers={showKmMarkers}
-          />
-        </section>
-      ) : null}
+      <ActivityRouteReplay series={rows?.[0]?.series ?? null} />
       <ActivityWeatherSection weather={weather} />
       <ActivitySplits splits={splits} />
       <ActivityComparison act={act} comparison={comparison} />
