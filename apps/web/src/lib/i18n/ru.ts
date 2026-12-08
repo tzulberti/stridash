@@ -326,6 +326,8 @@ export const ru: Record<MsgKey, string> = {
   'search.run': 'Искать',
   'search.clear': 'Очистить фильтры',
   'search.results': 'Результаты',
+  'search.summary': 'Сводка по типам',
+  'search.activities': 'Активности',
   'search.resultCount': 'Активностей: {n}',
   'search.resultCountMore': 'Активностей: {n}+',
   'search.none': 'Нет активностей, соответствующих запросу.',

@@ -385,6 +385,8 @@ export const en = {
   'search.run': 'Search',
   'search.clear': 'Clear filters',
   'search.results': 'Results',
+  'search.summary': 'Summary by type',
+  'search.activities': 'Activities',
   'search.resultCount': '{n} activities',
   'search.resultCountMore': '{n}+ activities',
   'search.none': 'No activities match this query.',

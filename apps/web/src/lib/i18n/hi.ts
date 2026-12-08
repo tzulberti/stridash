@@ -325,6 +325,8 @@ export const hi: Record<MsgKey, string> = {
   'search.run': 'खोजें',
   'search.clear': 'फ़िल्टर साफ़ करें',
   'search.results': 'परिणाम',
+  'search.summary': 'प्रकार के अनुसार सारांश',
+  'search.activities': 'गतिविधियाँ',
   'search.resultCount': '{n} गतिविधियाँ',
   'search.resultCountMore': '{n}+ गतिविधियाँ',
   'search.none': 'इस क्वेरी से कोई गतिविधि मेल नहीं खाती।',

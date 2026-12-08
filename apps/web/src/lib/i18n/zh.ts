@@ -321,6 +321,8 @@ export const zh: Record<MsgKey, string> = {
   'search.run': '搜索',
   'search.clear': '清除筛选条件',
   'search.results': '结果',
+  'search.summary': '按类型汇总',
+  'search.activities': '活动',
   'search.resultCount': '{n} 项活动',
   'search.resultCountMore': '{n}+ 项活动',
   'search.none': '没有符合此查询的活动。',

@@ -327,6 +327,8 @@ export const ja: Record<MsgKey, string> = {
   'search.run': '検索',
   'search.clear': 'フィルターをクリア',
   'search.results': '結果',
+  'search.summary': '種類別の概要',
+  'search.activities': 'アクティビティ',
   'search.resultCount': '{n} 件のアクティビティ',
   'search.resultCountMore': '{n}+ 件のアクティビティ',
   'search.none': 'このクエリに一致するアクティビティはありません。',

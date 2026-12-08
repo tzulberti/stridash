@@ -20,46 +20,65 @@ import type { AuthenticatedEnv } from './types.js';
 export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
   const routes = new Hono<AuthenticatedEnv>();
 
+  function activityWhere(userId: string, filters: ActivityFilterValues): Prisma.ActivityWhereInput {
+    return {
+      userId,
+      ...(filters.from || filters.to
+        ? {
+            startTime: {
+              ...(filters.from ? { gte: new Date(filters.from) } : {}),
+              ...(filters.to ? { lte: new Date(filters.to) } : {}),
+            },
+          }
+        : {}),
+      ...(filters.types ? { type: { in: filters.types } } : {}),
+      ...(filters.gearId ? { gearId: filters.gearId } : {}),
+      ...(filters.noGear ? { gearId: null } : {}),
+      ...(filters.distanceMinM !== undefined || filters.distanceMaxM !== undefined
+        ? {
+            distanceM: {
+              ...(filters.distanceMinM !== undefined ? { gte: filters.distanceMinM } : {}),
+              ...(filters.distanceMaxM !== undefined ? { lte: filters.distanceMaxM } : {}),
+            },
+          }
+        : {}),
+    };
+  }
+
   /**
    * Shared activity-feed read used by GET /activities and QUERY
    * /activities/query. Keeps filtering, cursor semantics and provider
    * provenance identical across both transports.
+   *
+   * `summary` covers the whole filtered result set, not just the current page;
+   * advanced search requests it once with the first page.
    */
   async function activityFeedPage(
     userId: string,
     filters: ActivityFilterValues,
     limit: number,
     cursor?: string,
+    includeSummary = false,
   ) {
-    const items = await prisma.activity.findMany({
-      where: {
-        userId,
-        ...(filters.from || filters.to
-          ? {
-              startTime: {
-                ...(filters.from ? { gte: new Date(filters.from) } : {}),
-                ...(filters.to ? { lte: new Date(filters.to) } : {}),
-              },
-            }
-          : {}),
-        ...(filters.types ? { type: { in: filters.types } } : {}),
-        ...(filters.gearId ? { gearId: filters.gearId } : {}),
-        ...(filters.noGear ? { gearId: null } : {}),
-        ...(filters.distanceMinM !== undefined || filters.distanceMaxM !== undefined
-          ? {
-              distanceM: {
-                ...(filters.distanceMinM !== undefined ? { gte: filters.distanceMinM } : {}),
-                ...(filters.distanceMaxM !== undefined ? { lte: filters.distanceMaxM } : {}),
-              },
-            }
-          : {}),
-      },
-      select: feedActivitySelect,
-      orderBy: { startTime: 'desc' },
-      take: limit,
-      // cursor semantics: without skip the cursor row itself is re-served
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    });
+    const where = activityWhere(userId, filters);
+    const [items, summaryRows] = await Promise.all([
+      prisma.activity.findMany({
+        where,
+        select: feedActivitySelect,
+        orderBy: { startTime: 'desc' },
+        take: limit,
+        // cursor semantics: without skip the cursor row itself is re-served
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      }),
+      includeSummary
+        ? prisma.activity.groupBy({
+            where,
+            by: ['type'],
+            _sum: { distanceM: true, durationS: true },
+            _count: { _all: true },
+          })
+        : Promise.resolve([]),
+    ]);
 
     // which providers delivered each row (for the feed's provider filter);
     // grouped from activity_sources → connection.provider, deduped
@@ -81,6 +100,16 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
     return {
       items: items.map((a) => ({ ...serializeRow(a), providers: providersBy.get(a.id) ?? [] })),
       nextCursor: items.length === limit ? (items.at(-1)?.id ?? null) : null,
+      ...(includeSummary
+        ? {
+            summary: summaryRows.map((row) => ({
+              type: row.type,
+              count: row._count._all,
+              distanceM: Number(row._sum.distanceM ?? 0),
+              durationS: row._sum.durationS ?? 0,
+            })),
+          }
+        : {}),
     };
   }
 
@@ -103,7 +132,9 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
     if (!q.success)
       return c.json({ error: 'Invalid query', detail: q.error.flatten().fieldErrors }, 400);
 
-    return c.json(await activityFeedPage(c.get('userId'), q.data, q.data.limit, q.data.cursor));
+    return c.json(
+      await activityFeedPage(c.get('userId'), q.data, q.data.limit, q.data.cursor, true),
+    );
   });
 
   /** On-demand activity weather, cached on the activity row. No GPS means no

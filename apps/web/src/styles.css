@@ -1552,6 +1552,17 @@ footer {
 .results-head h3 {
   margin-bottom: 8px;
 }
+.search-summary {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+}
+.search-summary h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.search-summary .list {
+  margin: 0;
+}
 
 /* ─── Responsive pass (M5) ──────────────────────────────────────────────── */
 @media (max-width: 760px) {

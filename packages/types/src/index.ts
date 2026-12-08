@@ -271,10 +271,20 @@ export interface ActivityQueryRequest {
   cursor?: string;
 }
 
+/** Totals for one activity type across the whole filtered result set. */
+export interface ActivityTypeSummary {
+  type: ActivityType;
+  count: number;
+  distanceM: number;
+  durationS: number;
+}
+
 /** Cursor-paginated activity results (GET feed and QUERY search). */
 export interface ActivityPage {
   items: Activity[];
   nextCursor: string | null;
+  /** Present on advanced-search responses; covers all matching rows. */
+  summary?: ActivityTypeSummary[];
 }
 
 /** Recording device — the physical hardware that produced activities

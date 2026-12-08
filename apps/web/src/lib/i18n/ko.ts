@@ -326,6 +326,8 @@ export const ko: Record<MsgKey, string> = {
   'search.run': '검색',
   'search.clear': '필터 지우기',
   'search.results': '결과',
+  'search.summary': '유형별 요약',
+  'search.activities': '활동',
   'search.resultCount': '활동 {n}개',
   'search.resultCountMore': '활동 {n}개 이상',
   'search.none': '이 쿼리와 일치하는 활동이 없습니다.',

@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Activity, ActivityPage, ActivityQueryRequest, ActivityType } from '@stridash/types';
+import type {
+  Activity,
+  ActivityPage,
+  ActivityQueryRequest,
+  ActivityType,
+  ActivityTypeSummary,
+} from '@stridash/types';
 import { api } from '../lib/api';
 import {
   FEED_TYPES,
@@ -173,6 +179,7 @@ export function AdvancedSearchSection(props: {
   const [addFilter, setAddFilter] = useState<FilterId | ''>('');
   const [applied, setApplied] = useState<SearchFilters | null>(null);
   const [items, setItems] = useState<Activity[]>([]);
+  const [summary, setSummary] = useState<ActivityTypeSummary[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [ran, setRan] = useState(false);
@@ -188,6 +195,12 @@ export function AdvancedSearchSection(props: {
         : t('search.resultCount', { n: items.length }),
     [items.length, nextCursor],
   );
+  const orderedSummary = useMemo(() => {
+    const rank = new Map(FEED_TYPES.map((type, index) => [type, index]));
+    return [...summary].sort(
+      (a, b) => (rank.get(a.type) ?? FEED_TYPES.length) - (rank.get(b.type) ?? FEED_TYPES.length),
+    );
+  }, [summary]);
 
   const execute = useCallback(
     async (
@@ -211,6 +224,7 @@ export function AdvancedSearchSection(props: {
         });
         if (seq !== requestSeq.current) return;
         setItems((prev) => (cursor ? [...prev, ...res.items] : res.items));
+        if (!cursor) setSummary(res.summary ?? []);
         setNextCursor(res.nextCursor);
         setApplied(next);
         setRan(true);
@@ -423,6 +437,35 @@ export function AdvancedSearchSection(props: {
             <h3>{t('search.results')}</h3>
             {ran && <span className="muted">{countLabel}</span>}
           </div>
+          {ran && orderedSummary.length > 0 && (
+            <div className="card search-summary">
+              <h3>{t('search.summary')}</h3>
+              <div className="table-scroll">
+                <table className="list">
+                  <thead>
+                    <tr>
+                      <th>{t('feed.type')}</th>
+                      <th>{t('search.activities')}</th>
+                      <th>{t('feed.distance')}</th>
+                      <th>{t('feed.time')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orderedSummary.map((row) => (
+                      <tr key={row.type}>
+                        <td>
+                          {TYPE_EMOJI[row.type] ?? '⌚'} {typeLabel(row.type)}
+                        </td>
+                        <td>{row.count}</td>
+                        <td>{fmtKm(row.distanceM)}</td>
+                        <td>{fmtMin(row.durationS)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
           {loading && items.length === 0 && <p>{t('common.loading')}</p>}
           {ran && items.length === 0 && <p className="empty">{t('search.none')}</p>}
           {items.length > 0 && (

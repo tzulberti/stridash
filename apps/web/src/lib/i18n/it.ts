@@ -328,6 +328,8 @@ export const it: Record<MsgKey, string> = {
   'search.run': 'Cerca',
   'search.clear': 'Cancella filtri',
   'search.results': 'Risultati',
+  'search.summary': 'Riepilogo per tipo',
+  'search.activities': 'Attività',
   'search.resultCount': '{n} attività',
   'search.resultCountMore': '{n}+ attività',
   'search.none': 'Nessuna attività corrisponde a questa query.',

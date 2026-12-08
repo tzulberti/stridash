@@ -96,6 +96,31 @@ const listResponse = jsonResponse({
   },
 });
 
+const activityQueryResponse = jsonResponse({
+  type: 'object',
+  properties: {
+    items: arrayOf(object),
+    nextCursor: { type: ['string', 'null'], format: 'uuid' },
+    summary: {
+      type: 'array',
+      description: 'Totals over the whole filtered result set, grouped by activity type',
+      items: {
+        type: 'object',
+        required: ['type', 'count', 'distanceM', 'durationS'],
+        properties: {
+          type: {
+            type: 'string',
+            enum: ['RUN', 'RIDE', 'VIRTUAL_RIDE', 'WALK', 'HIKE', 'SWIM', 'WORKOUT', 'OTHER'],
+          },
+          count: { type: 'integer' },
+          distanceM: { type: 'number' },
+          durationS: { type: 'integer' },
+        },
+      },
+    },
+  },
+});
+
 const connectBody = {
   oneOf: [
     {
@@ -650,7 +675,7 @@ export function openapiDocument(version = '0.1.0') {
               },
             },
           },
-          responses: { '200': listResponse, '400': errorResponse },
+          responses: { '200': activityQueryResponse, '400': errorResponse },
         },
       },
       '/api/activities/{id}': {

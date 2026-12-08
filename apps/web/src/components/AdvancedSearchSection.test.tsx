@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { Activity } from '@stridash/types';
 import { AdvancedSearchSection } from './AdvancedSearchSection';
 import { setLang } from '../lib/i18n/index';
@@ -93,6 +93,34 @@ describe('AdvancedSearchSection', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'details' }));
     expect(baseProps.openActivity).toHaveBeenCalledWith('a1');
+  });
+
+  it('shows a per-type distance and time summary before the activity list', async () => {
+    apiMock.mockResolvedValueOnce({
+      items: [ride, run],
+      nextCursor: null,
+      summary: [
+        { type: 'RUN', count: 2, distanceM: 15_000, durationS: 5_400 },
+        { type: 'RIDE', count: 1, distanceM: 30_000, durationS: 3_600 },
+      ],
+    });
+    render(<AdvancedSearchSection {...baseProps} />);
+
+    const heading = await screen.findByRole('heading', { name: 'Summary by type' });
+    const card = heading.closest('.search-summary') as HTMLElement;
+    const rows = within(card).getAllByRole('row');
+    expect(rows).toHaveLength(3);
+    expect(within(rows[1]!).getByText(/run/i)).toBeTruthy();
+    expect(within(rows[1]!).getByText('2')).toBeTruthy();
+    expect(within(rows[1]!).getByText('15.00 km')).toBeTruthy();
+    expect(within(rows[1]!).getByText('1:30:00')).toBeTruthy();
+    expect(within(rows[2]!).getByText(/ride/i)).toBeTruthy();
+    expect(within(rows[2]!).getByText('30.00 km')).toBeTruthy();
+
+    const firstResult = screen.getByText('Sweet spot');
+    expect(
+      heading.compareDocumentPosition(firstResult) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('hydrates every filter from a deep link', async () => {

@@ -1700,6 +1700,43 @@
                         "null"
                       ],
                       "format": "uuid"
+                    },
+                    "summary": {
+                      "type": "array",
+                      "description": "Totals over the whole filtered result set, grouped by activity type",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "count",
+                          "distanceM",
+                          "durationS"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "RUN",
+                              "RIDE",
+                              "VIRTUAL_RIDE",
+                              "WALK",
+                              "HIKE",
+                              "SWIM",
+                              "WORKOUT",
+                              "OTHER"
+                            ]
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "distanceM": {
+                            "type": "number"
+                          },
+                          "durationS": {
+                            "type": "integer"
+                          }
+                        }
+                      }
                     }
                   }
                 }

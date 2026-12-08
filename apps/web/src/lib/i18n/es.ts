@@ -327,6 +327,8 @@ export const es: Record<MsgKey, string> = {
   'search.run': 'Buscar',
   'search.clear': 'Borrar filtros',
   'search.results': 'Resultados',
+  'search.summary': 'Resumen por tipo',
+  'search.activities': 'Actividades',
   'search.resultCount': '{n} actividades',
   'search.resultCountMore': '{n}+ actividades',
   'search.none': 'Ninguna actividad coincide con esta consulta.',

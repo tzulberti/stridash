@@ -15,6 +15,11 @@ Every condition is combined with **AND**; an empty condition is simply ignored.
 The result table is paginated 100 rows at a time; **Load more** passes the
 previous `nextCursor` back to the same query.
 
+Before the rows, the page shows a per-activity-type summary of the **entire
+filtered result set** (not just the loaded page): activity count, total
+distance and total duration. The server computes it with a grouped aggregate
+alongside the first page.
+
 ## Query-builder behaviour
 
 - The four filters are shown by default. Each row can be removed and added back
@@ -51,10 +56,12 @@ Content-Type: application/json
 }
 ```
 
-The response is the same `{ items, nextCursor }` shape as the feed; pass
-`cursor` in the body to fetch the next page. Invalid types/ids/ranges return
-`400`. Filters are always scoped to the authenticated user, so a foreign
-`gearId` simply returns no activities.
+The response is `{ items, nextCursor, summary }`; pass `cursor` in the body to
+fetch the next page. `summary` contains one `{ type, count, distanceM, durationS }`
+row per matching activity type and always covers the full filtered set, not
+only the current page. Invalid types/ids/ranges return `400`. Filters are always
+scoped to the authenticated user, so a foreign `gearId` simply returns no
+activities.
 
 The browser client sends `fetch(..., { method: 'QUERY' })` (uppercase; Fetch
 does not normalize it). The web app is same-origin, so this does not trigger a
