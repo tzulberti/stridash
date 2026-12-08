@@ -1288,6 +1288,98 @@ describe('activity weather', () => {
   });
 });
 
+// ─── Public activity sharing ────────────────────────────────────────────────
+
+describe('activity sharing', () => {
+  let activityId = '';
+  let shareId = '';
+
+  beforeAll(async () => {
+    const alice = await prisma.user.findUniqueOrThrow({ where: { email: 'alice@test.stridash' } });
+    const activity = await prisma.activity.create({
+      data: {
+        userId: alice.id,
+        headline: 'Shareable run',
+        type: 'RUN',
+        startTime: new Date('2026-12-08T08:00:00Z'),
+        durationS: 1800,
+        movingTimeS: 1750,
+        distanceM: 5000,
+        notes: 'private note',
+        raw: { secret: 'raw-private' },
+        detailRaw: { secret: 'detail-private' },
+      },
+    });
+    activityId = activity.id;
+    await prisma.activityDataPoint.create({
+      data: {
+        activityId,
+        provider: 'GARMIN',
+        sampleCount: 2,
+        series: { timeMs: [0, 1000], distanceM: [0, 5], latDeg: [1.29, 1.3] },
+      },
+    });
+  }, 30_000);
+
+  it('creates a public link readable without auth and hides private fields', async () => {
+    const created = await app.request(`/api/activities/${activityId}/share`, {
+      method: 'POST',
+      ...authed(aliceToken, { method: 'POST' }),
+    });
+    expect(created.status).toBe(200);
+    const createdBody = await json(created);
+    const share = createdBody.share as Json;
+    shareId = String(share.id);
+    expect(share.path).toBe(`/share/${shareId}`);
+
+    const publicRes = await app.request(`/api/public/activities/${shareId}`);
+    expect(publicRes.status).toBe(200);
+    expect(publicRes.headers.get('cache-control')).toBe('no-store');
+    const body = await json(publicRes);
+    const activity = body.activity as Json;
+    expect(activity.headline).toBe('Shareable run');
+    expect(activity.distanceM).toBe(5000);
+    expect(activity).not.toHaveProperty('id');
+    expect(activity).not.toHaveProperty('userId');
+    expect(activity).not.toHaveProperty('notes');
+    expect(activity).not.toHaveProperty('raw');
+    expect(activity).not.toHaveProperty('detailRaw');
+    expect(activity).not.toHaveProperty('deviceId');
+    expect(activity).not.toHaveProperty('gearId');
+    expect(body.series).toEqual([
+      {
+        provider: 'GARMIN',
+        sampleCount: 2,
+        series: { timeMs: [0, 1000], distanceM: [0, 5], latDeg: [1.29, 1.3] },
+      },
+    ]);
+  });
+
+  it('lists the owner link and rejects another user', async () => {
+    const list = await app.request('/api/shares', authed(aliceToken));
+    expect(list.status).toBe(200);
+    const items = (await json(list)).items as Json[];
+    expect(items.some((item) => item.id === shareId && item.path === `/share/${shareId}`)).toBe(
+      true,
+    );
+
+    const foreign = await app.request(`/api/activities/${activityId}/share`, {
+      method: 'POST',
+      ...authed(bobToken, { method: 'POST' }),
+    });
+    expect(foreign.status).toBe(404);
+  });
+
+  it('revokes the link immediately', async () => {
+    const revoked = await app.request(`/api/shares/${shareId}`, {
+      method: 'DELETE',
+      ...authed(aliceToken, { method: 'DELETE' }),
+    });
+    expect(revoked.status).toBe(200);
+    expect((await app.request(`/api/public/activities/${shareId}`)).status).toBe(404);
+  });
+});
+
 // ─── Activity re-sync (force one activity through its owning provider) ───────
 
 let igpsConnId = '';

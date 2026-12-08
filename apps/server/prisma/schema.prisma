@@ -479,10 +479,24 @@ model Activity {
   device     Device?             @relation(fields: [deviceId], references: [id], onDelete: SetNull)
   sources    ActivitySource[]
   dataPoints ActivityDataPoint[]
+  share      ActivityShare?
 
   @@index([userId, startTime])
   @@unique([userId, startTime, type, distanceM])
   @@map("activities")
+}
+
+/// Public read-only capability link for an activity. The UUID is the secret:
+/// guessing it is the only way to discover it; deleting the row revokes it.
+model ActivityShare {
+  id         String   @id @default(uuid(4)) @db.Uuid
+  activityId String   @unique @map("activity_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("activity_shares")
 }
 
 /// Per-sample performance series for an activity (the FIT/GPX "stream").

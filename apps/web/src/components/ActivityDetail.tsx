@@ -7,6 +7,7 @@ import { ActivityBoxPlots } from './activity-detail/ActivityBoxPlots';
 import { ActivityCharts } from './activity-detail/ActivityCharts';
 import { ActivityComparison } from './activity-detail/ActivityComparison';
 import { ActivitySplits } from './activity-detail/ActivitySplits';
+import { ActivityShareControl } from './activity-detail/ActivityShareControl';
 import { ActivitySummary } from './activity-detail/ActivitySummary';
 import { ActivityZones } from './activity-detail/ActivityZones';
 import { ActivityWeatherSection } from './activity-detail/ActivityWeather';
@@ -94,6 +95,7 @@ export function ActivityDetail({
         resyncMsg={resyncMsg}
         onResync={() => void resyncActivity()}
       />
+      <ActivityShareControl id={id} token={token} />
       {gps ? (
         <section className="route-section">
           <div className="route-head">

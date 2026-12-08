@@ -176,6 +176,7 @@ export function isoDate(v: string | null): string | undefined {
 export type Route =
   | { name: 'dashboard' }
   | { name: 'activity'; id: string }
+  | { name: 'share'; id: string }
   | { name: 'search' }
   | { name: 'connections' }
   | { name: 'gear' }
@@ -183,6 +184,8 @@ export type Route =
 
 /** Parse a pathname; anything not matched below is the dashboard */
 export function parseRoute(pathname: string): Route {
+  const share = /^\/share\/([^/?#]+)/.exec(pathname);
+  if (share?.[1]) return { name: 'share', id: share[1] };
   if (/^\/search\/?$/.test(pathname)) return { name: 'search' };
   if (/^\/connections\/?$/.test(pathname)) return { name: 'connections' };
   if (/^\/gear\/?$/.test(pathname)) return { name: 'gear' };

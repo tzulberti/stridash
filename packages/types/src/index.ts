@@ -173,6 +173,13 @@ export interface ActivityWeatherSample {
   isDay: boolean | null;
 }
 
+/** A revocable public capability link for one activity. */
+export interface ActivityShare {
+  id: string;
+  path: string;
+  createdAt: string;
+}
+
 export interface ActivityWeather {
   /** Cache schema version; older cached payloads are refetched. */
   version: number;

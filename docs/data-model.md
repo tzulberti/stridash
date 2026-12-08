@@ -170,6 +170,18 @@ The feed list uses a projection that omits `raw`, `detail_raw`, `notes`,
 its series, and `GET /api/activities/:id/weather` fetches/caches the weather
 samples on demand.
 
+### `activity_shares`
+
+One optional public capability link per activity. The random UUID is the
+secret in `/share/<uuid>`; the owner can revoke it by deleting the row. Public
+payloads exclude account identity, notes and raw provider data.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `uuid` (v4) PK | unguessable public share id |
+| `activity_id` | `uuid` FK → activities unique | cascades on activity deletion |
+| `created_at` | timestamptz | |
+
 ### `activity_sources`
 
 Which connections produced an activity row (many-to-many). Lets us show

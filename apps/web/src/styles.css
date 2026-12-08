@@ -424,6 +424,89 @@ footer {
   flex-wrap: wrap;
   margin: 8px 0 0;
 }
+.share-section {
+  margin: 16px 0;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.share-section h3 {
+  margin-top: 0;
+}
+.share-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.share-link-row input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 7px 9px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.share-msg {
+  margin-bottom: 0;
+}
+.share-list {
+  display: grid;
+  gap: 10px;
+}
+.share-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.share-list-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.share-list-actions {
+  display: flex;
+  gap: 6px;
+}
+.danger-text {
+  color: var(--danger);
+}
+.public-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 18px 16px 56px;
+}
+.public-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.public-brand {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.public-readonly {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.public-footer {
+  margin-top: 32px;
+}
 .activity-hero {
   margin: 16px 0 18px;
 }

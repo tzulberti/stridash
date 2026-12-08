@@ -652,6 +652,56 @@ export function openapiDocument(version = '0.1.0') {
           responses: { '200': jsonResponse(object), '404': errorResponse },
         },
       },
+      '/api/activities/{id}/share': {
+        get: {
+          tags: ['activities'],
+          summary: 'Get the activity public share link',
+          security: bearer,
+          parameters: [idParam],
+          responses: { '200': jsonResponse(object), '404': errorResponse },
+        },
+        post: {
+          tags: ['activities'],
+          summary: 'Create a public activity share link',
+          security: bearer,
+          parameters: [idParam],
+          responses: { '200': jsonResponse(object), '404': errorResponse },
+        },
+        delete: {
+          tags: ['activities'],
+          summary: 'Revoke the activity public share link',
+          security: bearer,
+          parameters: [idParam],
+          responses: { '200': jsonResponse(object), '404': errorResponse },
+        },
+      },
+      '/api/shares': {
+        get: {
+          tags: ['account'],
+          summary: 'List public activity share links',
+          security: bearer,
+          responses: { '200': listResponse },
+        },
+      },
+      '/api/shares/{id}': {
+        delete: {
+          tags: ['account'],
+          summary: 'Revoke a public activity share link',
+          security: bearer,
+          parameters: [idParam],
+          responses: { '200': jsonResponse(object), '404': errorResponse },
+        },
+      },
+      '/api/public/activities/{id}': {
+        get: {
+          tags: ['activities'],
+          summary: 'Public shared activity (no authentication)',
+          description:
+            'Read-only activity payload for a capability link. Notes, raw provider payloads and user identity are excluded.',
+          parameters: [idParam],
+          responses: { '200': jsonResponse(object), '404': errorResponse },
+        },
+      },
       '/api/activities/{id}/weather': {
         get: {
           tags: ['activities'],

@@ -6,6 +6,7 @@ import { activityRoutes } from './activities.js';
 import { exportRoutes } from './exports.js';
 import { gearRoutes } from './gear.js';
 import { measurementRoutes } from './measurements.js';
+import { shareRoutes } from './shares.js';
 import { tokenRoutes } from './tokens.js';
 import type { AuthenticatedEnv } from './types.js';
 import { wellnessRoutes } from './wellness.js';
@@ -37,6 +38,7 @@ export function dataRoutes(env: Env): Hono<AuthenticatedEnv> {
   routes.route('/', exportRoutes());
   routes.route('/', tokenRoutes(env));
   routes.route('/', activityRoutes(env));
+  routes.route('/', shareRoutes());
   routes.route('/', wellnessRoutes());
   routes.route('/', measurementRoutes());
   routes.route('/', gearRoutes());

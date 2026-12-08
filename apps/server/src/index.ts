@@ -14,6 +14,7 @@ import { authRoutes } from './routes/auth.js';
 import { connectionRoutes } from './routes/connections.js';
 import { stravaRoutes } from './routes/strava.js';
 import { dataRoutes } from './routes/data.js';
+import { publicRoutes } from './routes/public.js';
 import { drainSyncQueue, recoverStaleSyncLocks } from './services/sync-queue.js';
 import { startSyncScheduler } from './services/sync-scheduler.js';
 import { openapiDocument } from './openapi.js';
@@ -114,6 +115,9 @@ export function createApp(env: Env): TypedHono {
 
   app.route('/api/auth', authRoutes(env));
   app.route('/api/strava', stravaRoutes(env));
+  // Capability links are intentionally unauthenticated and mounted before the
+  // authenticated /api data routes.
+  app.route('/api/public', publicRoutes());
 
   // ─── Authenticated ─────────────────────────────────────────────────────────
 

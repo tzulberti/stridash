@@ -23,6 +23,7 @@ import { ConnectionsSection } from './components/ConnectionsSection';
 import { GearSection } from './components/GearSection';
 import { ActivityDetail } from './components/ActivityDetail';
 import { AdvancedSearchSection } from './components/AdvancedSearchSection';
+import { PublicActivityPage } from './components/PublicActivityPage';
 import {
   BODY_METRIC,
   DAILY_METRIC,
@@ -428,6 +429,11 @@ export default function App() {
   const lastWellness = useMemo(() => [...wellnessIn].reverse(), [wellnessIn]);
   const latestWellness = lastWellness.find((w) => w.steps !== null);
   const latestRestingHr = lastWellness.find((w) => w.restingHr !== null);
+
+  // Capability links are deliberately readable without a Stridash session.
+  if (route.name === 'share') {
+    return <PublicActivityPage shareId={route.id} />;
+  }
 
   if (!authReady) {
     return (

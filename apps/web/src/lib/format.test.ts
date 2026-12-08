@@ -188,6 +188,13 @@ describe('parseRoute (client routing)', () => {
     expect(parseRoute('/search/')).toEqual({ name: 'search' });
   });
 
+  it('extracts the public share id', () => {
+    expect(parseRoute('/share/01a1c541-b7d4-47d0-b568-5f2bc6078ec0')).toEqual({
+      name: 'share',
+      id: '01a1c541-b7d4-47d0-b568-5f2bc6078ec0',
+    });
+  });
+
   it('extracts the activity id', () => {
     expect(parseRoute('/activity/01a1c541-b7d4-77d0-b568-5f2bc6078ec0')).toEqual({
       name: 'activity',

@@ -226,6 +226,10 @@ active state, focus/hover system, wider content column).
       in `activities.weather`; archive reanalysis preferred with a 15-minute
       forecast fallback, precipitation normalised to mm/h, displayed in local
       time (2026-11)
+- [x] Public activity sharing — revocable capability links (`/share/<uuid>`),
+      unauthenticated read-only activity view, and a Settings list to revoke
+      links; private notes/raw payloads and account identity are excluded
+      (2026-12)
 - [ ] Direct BLE pairing to the Omron scale on mobile (bypass cloud)
 - [x] Production Docker Compose: single API + web image, Postgres volume,
       Caddy TLS, migrations on startup

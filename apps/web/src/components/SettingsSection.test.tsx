@@ -46,6 +46,7 @@ beforeEach(() => {
   apiMock.mockReset();
   apiMock.mockImplementation(async (path: string, opts?: { method?: string }) => {
     if (path === '/me' && !opts?.method) return me;
+    if (path === '/shares' && !opts?.method) return { items: [] };
     return {};
   });
 });
@@ -59,7 +60,7 @@ afterEach(() => {
 describe('SettingsSection', () => {
   it('loads the account summary', async () => {
     renderSettings();
-    expect(screen.getByText('Loading…')).toBeTruthy();
+    expect(screen.getAllByText('Loading…').length).toBeGreaterThan(0);
 
     expect(await screen.findByText('alice@example.com')).toBeTruthy();
     expect(screen.getByText('Alice')).toBeTruthy();

@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { LANGUAGES, t, type Lang } from '../lib/i18n/index';
 import type { Unit } from '../lib/format';
 import { ChartConfigList } from './ChartConfigList';
+import { SharedActivityLinks } from './SharedActivityLinks';
 
 const CHART_CONFIG_PROVIDERS: Array<{ provider: ChartProvider; name: string }> = [
   { provider: 'GARMIN', name: 'Garmin' },
@@ -183,6 +184,8 @@ export function SettingsSection(props: {
           </table>
         )}
       </article>
+
+      <SharedActivityLinks token={token} />
 
       <article className="card settings-card">
         <h3>{t('settings.units')}</h3>

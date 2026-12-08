@@ -31,7 +31,7 @@ vi.mock('./lib/token-storage', () => ({
 }));
 
 const measurement = {
-  measuredAt: '2026-11-26T07:00:00.000Z',
+  measuredAt: '2026-12-06T07:00:00.000Z',
   weightKg: 82.5,
   bodyFatPct: 18.2,
   visceralFatLevel: 7,
@@ -42,7 +42,7 @@ const activity = {
   id: 'a1',
   headline: 'Morning Ride',
   type: 'RIDE',
-  startTime: '2026-11-26T08:00:00.000Z',
+  startTime: '2026-12-06T08:00:00.000Z',
   durationS: 3_600,
   distanceM: 30_000,
   avgSpeedMs: 8.33,
@@ -52,7 +52,7 @@ const activity = {
 };
 
 const sleepRow = {
-  dateKey: '2026-11-26',
+  dateKey: '2026-12-06',
   startAt: null,
   endAt: null,
   totalSleepS: 28_800,
@@ -74,7 +74,7 @@ const sleepRow = {
 };
 
 const wellnessRow = {
-  dateKey: '2026-11-26',
+  dateKey: '2026-12-06',
   steps: 10_000,
   stepsGoal: 8_000,
   distanceM: 8_000,
