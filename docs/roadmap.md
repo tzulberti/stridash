@@ -223,7 +223,7 @@ active state, focus/hover system, wider content column).
       with an OpenStreetMap link
 - [x] Route race replay — a moving position marker traces the GPS track while
       a side panel shows elapsed time, distance, Garmin stamina (energy left),
-      instantaneous pace and heart rate; scrubbing, 1×–200× playback controls
+      instantaneous pace and heart rate; scrubbing, 60×–200× playback controls
       and follow-the-runner map zoom are available on both the activity page
       and public shares (2026-12)
 - [x] Activity weather — on-demand Open-Meteo samples (no API key) at the

@@ -8,7 +8,7 @@ import type { ActivitySeriesRow } from './types';
 type Series = ActivitySeriesRow['series'];
 type RoutePoint = { timeMs: number; lat: number; lng: number };
 
-const PLAYBACK_SPEEDS = [1, 10, 60, 100, 200] as const;
+const PLAYBACK_SPEEDS = [60, 100, 200] as const;
 const MAX_ZOOM_OFFSET = 4;
 
 function finite(value: unknown): value is number {
