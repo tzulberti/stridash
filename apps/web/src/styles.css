@@ -653,7 +653,24 @@ footer {
   grid-template-columns: minmax(0, 1fr);
 }
 .race-map {
+  position: relative;
   min-width: 0;
+}
+.race-map-tools {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+.race-map-tools .btn {
+  padding: 3px 7px;
 }
 .race-panel {
   padding: 12px;

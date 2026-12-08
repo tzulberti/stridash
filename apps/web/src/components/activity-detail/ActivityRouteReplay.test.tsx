@@ -45,6 +45,23 @@ describe('ActivityRouteReplay', () => {
     expect(within(table).getByText('80%')).toBeTruthy();
     expect(within(table).getByText('4:10 /km')).toBeTruthy();
     expect(within(table).getByText('130 bpm')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '100×' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '200×' })).toBeTruthy();
+  });
+
+  it('zooms in on the current replay position and can fit the whole route again', () => {
+    const { container } = render(<ActivityRouteReplay series={series} />);
+    const marker = container.querySelector('.route-replay-marker');
+    const before = marker?.getAttribute('transform');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    const centred = container.querySelector('.route-replay-marker')?.getAttribute('transform');
+    expect(centred).toBe('translate(320.0 160.0)');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fit route' }));
+    const after = container.querySelector('.route-replay-marker')?.getAttribute('transform');
+    expect(after).not.toBe(centred);
+    expect(after).toBe(before);
   });
 
   it('explains when the provider has no stamina stream', () => {

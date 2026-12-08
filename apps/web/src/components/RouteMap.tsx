@@ -109,6 +109,7 @@ export function RouteMap({
   distanceM,
   showKmMarkers = true,
   marker = null,
+  zoomOffset = 0,
 }: {
   latDeg?: number[];
   lngDeg?: number[];
@@ -116,6 +117,8 @@ export function RouteMap({
   showKmMarkers?: boolean;
   /** Optional moving position marker (used by the race replay). */
   marker?: { lat: number; lng: number } | null;
+  /** Extra zoom steps beyond the zoom that fits the whole route. */
+  zoomOffset?: number;
 }) {
   const samples = useMemo(
     () => routeSamples(latDeg, lngDeg, distanceM),
@@ -126,12 +129,19 @@ export function RouteMap({
     () => (showKmMarkers ? kmMarkers(samples) : []),
     [samples, showKmMarkers],
   );
+  // Zooming follows the replay marker so the current position stays centred.
+  const focus = zoomOffset > 0 ? marker : null;
   const map = useMemo(() => {
     if (points.length < 2) return null;
-    const zoom = fittingZoom(points);
+    const zoom = Math.min(MAX_ZOOM, fittingZoom(points) + Math.max(0, zoomOffset));
     const b = bounds(points, zoom);
-    const originX = (b.minX + b.maxX) / 2 - WIDTH / 2;
-    const originY = (b.minY + b.maxY) / 2 - HEIGHT / 2;
+    let centerX = (b.minX + b.maxX) / 2;
+    let centerY = (b.minY + b.maxY) / 2;
+    if (focus) {
+      [centerX, centerY] = project([focus.lat, focus.lng], zoom);
+    }
+    const originX = centerX - WIDTH / 2;
+    const originY = centerY - HEIGHT / 2;
     const xy = points.map(({ lat, lng }) => {
       const [x, y] = project([lat, lng], zoom);
       return [x - originX, y - originY] as [number, number];
@@ -156,7 +166,7 @@ export function RouteMap({
       start: [points[0]!.lat, points[0]!.lng] as LatLng,
       end: [points[points.length - 1]!.lat, points[points.length - 1]!.lng] as LatLng,
     };
-  }, [points, markers]);
+  }, [points, markers, zoomOffset, focus]);
 
   const activeMarker = useMemo(() => {
     if (!map || !marker) return null;

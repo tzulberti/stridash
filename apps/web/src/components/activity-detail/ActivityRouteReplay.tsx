@@ -8,7 +8,8 @@ import type { ActivitySeriesRow } from './types';
 type Series = ActivitySeriesRow['series'];
 type RoutePoint = { timeMs: number; lat: number; lng: number };
 
-const PLAYBACK_SPEEDS = [1, 10, 60] as const;
+const PLAYBACK_SPEEDS = [1, 10, 60, 100, 200] as const;
+const MAX_ZOOM_OFFSET = 4;
 
 function finite(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -84,6 +85,7 @@ export function ActivityRouteReplay({ series }: { series: Series | null }) {
   const [playing, setPlaying] = useState(false);
   const [playheadMs, setPlayheadMs] = useState(0);
   const [speed, setSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(60);
+  const [zoomOffset, setZoomOffset] = useState(0);
 
   const times = series?.timeMs ?? [];
   const points = useMemo(() => routePoints(series), [series]);
@@ -93,6 +95,7 @@ export function ActivityRouteReplay({ series }: { series: Series | null }) {
   useEffect(() => {
     setPlaying(false);
     setPlayheadMs(0);
+    setZoomOffset(0);
   }, [series]);
 
   useEffect(() => {
@@ -151,12 +154,36 @@ export function ActivityRouteReplay({ series }: { series: Series | null }) {
       </div>
       <div className={`race-layout ${canReplay ? '' : 'race-layout-static'}`}>
         <div className="race-map">
+          <div className="race-map-tools" role="group" aria-label={t('detail.zoom')}>
+            <button
+              type="button"
+              className="btn ghost small"
+              aria-label={t('detail.zoomOut')}
+              disabled={zoomOffset === 0}
+              onClick={() => setZoomOffset((current) => Math.max(0, current - 1))}
+            >
+              −
+            </button>
+            <button type="button" className="btn ghost small" onClick={() => setZoomOffset(0)}>
+              {t('detail.zoomFit')}
+            </button>
+            <button
+              type="button"
+              className="btn ghost small"
+              aria-label={t('detail.zoomIn')}
+              disabled={zoomOffset === MAX_ZOOM_OFFSET}
+              onClick={() => setZoomOffset((current) => Math.min(MAX_ZOOM_OFFSET, current + 1))}
+            >
+              +
+            </button>
+          </div>
           <RouteMap
             latDeg={series?.latDeg}
             lngDeg={series?.lngDeg}
             distanceM={series?.distanceM}
             showKmMarkers={showKmMarkers}
             marker={marker}
+            zoomOffset={zoomOffset}
           />
         </div>
         {canReplay ? (
