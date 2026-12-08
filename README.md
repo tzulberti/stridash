@@ -98,6 +98,25 @@ See [`docs/roadmap.md`](docs/roadmap.md) for the full plan. Milestone summary:
 Requirements: Docker (both paths below). Node ≥ 26 and npm ≥ 11 are only
 needed for the local-toolchain path (`.nvmrc` pins the exact LTS patch).
 
+### One-command start
+
+```bash
+npm start
+# or: ./scripts/start.sh
+```
+
+This creates `apps/server/.env` with random secrets if needed, starts Postgres
+on port 5433, applies migrations, and runs the API and dashboard together.
+Open <http://localhost:5173>. Press Ctrl-C to stop the API and dashboard;
+Postgres stays running for the next start (`docker compose stop db` stops it).
+
+Use the Docker-only stack instead (no local Node required after this script
+starts it) with:
+
+```bash
+./scripts/start.sh --docker
+```
+
 ### Docker-only development (no local Node/Prisma)
 
 If you only have Docker, the dev image includes Node, npm, Prisma and the

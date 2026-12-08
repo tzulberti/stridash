@@ -23,6 +23,7 @@
     "openapi:client": "openapi-typescript docs/openapi.json -o packages/types/src/openapi.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "start": "./scripts/start.sh",
     "dev:server": "npm run dev -w @stridash/server",
     "dev:mobile": "npm run start -w @stridash/mobile",
     "dev:web": "npm run dev -w @stridash/web",
