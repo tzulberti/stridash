@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PublicActivityPage } from './PublicActivityPage';
 import { setLang } from '../lib/i18n/index';
 import { setLocale } from '../lib/format';
@@ -50,6 +50,9 @@ const payload = {
 beforeEach(() => {
   setLang('en');
   setLocale('en');
+  localStorage.clear();
+  document.documentElement.dataset.theme = 'dark';
+  document.documentElement.lang = 'en';
   vi.stubGlobal(
     'fetch',
     vi.fn().mockResolvedValue(
@@ -76,5 +79,20 @@ describe('PublicActivityPage', () => {
     expect(screen.getByText('42.78 km')).toBeTruthy();
     expect(screen.getByText('Forerunner 955')).toBeTruthy();
     expect(fetch).toHaveBeenCalledWith('/api/public/activities/share-1', { cache: 'no-store' });
+  });
+
+  it('lets public visitors choose the language and light theme', async () => {
+    render(<PublicActivityPage shareId="share-1" />);
+    await screen.findByText(/Shared marathon/);
+
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'fr' } });
+    expect(await screen.findByText('Activité partagée')).toBeTruthy();
+    expect(screen.getByText('Partagée publiquement · lecture seule')).toBeTruthy();
+    expect(document.documentElement.lang).toBe('fr');
+
+    fireEvent.click(screen.getByRole('button', { name: /Thème clair/ }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('stridash.public.theme')).toBe('light');
+    expect(screen.getByRole('button', { name: /Thème sombre/ })).toBeTruthy();
   });
 });

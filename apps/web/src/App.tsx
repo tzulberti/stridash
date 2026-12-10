@@ -138,12 +138,15 @@ export default function App() {
     }
   });
   useEffect(() => {
+    // Public capability links own their theme/language controls.
+    if (route.name === 'share') return;
     document.documentElement.dataset.theme = theme;
-  }, [theme]);
+  }, [theme, route.name]);
   // keep <html lang> honest for screen readers + translation tools
   useEffect(() => {
+    if (route.name === 'share') return;
     document.documentElement.lang = localeOf(lang);
-  }, [lang]);
+  }, [lang, route.name]);
   // adopt the account's stored preferences after login (runs once per token;
   // every change made in Settings also PATCHes the server, so they agree)
   useEffect(() => {

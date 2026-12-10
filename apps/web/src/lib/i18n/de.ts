@@ -13,6 +13,9 @@ export const de: Record<MsgKey, string> = {
   'nav.backDetail': '← zurück zum Dashboard',
   'public.sharedActivity': 'Geteilte Aktivität',
   'public.readOnly': 'Öffentlich geteilt · schreibgeschützt',
+  'public.language': 'Sprache',
+  'public.lightTheme': 'Helles Design',
+  'public.darkTheme': 'Dunkles Design',
   'public.unavailable':
     'Diese geteilte Aktivität ist nicht verfügbar oder der Link wurde widerrufen.',
   'footer.line': 'Stridash · alle Daten werden von deiner eigenen Stridash-Instanz gelesen',

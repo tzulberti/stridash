@@ -541,6 +541,22 @@ footer {
   font-weight: 700;
   text-decoration: none;
 }
+.public-header-actions,
+.public-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.public-controls select {
+  padding: 5px 8px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+}
 .public-readonly {
   margin: 0 0 6px;
   color: var(--muted);

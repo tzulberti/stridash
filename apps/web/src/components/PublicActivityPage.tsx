@@ -7,7 +7,8 @@ import type {
   Device,
 } from '@stridash/types';
 import { buildKmSplits } from '../lib/chart';
-import { t } from '../lib/i18n/index';
+import { setLocale } from '../lib/format';
+import { LANGUAGES, localeOf, setLang, t, type Lang } from '../lib/i18n/index';
 import { ActivityBoxPlots } from './activity-detail/ActivityBoxPlots';
 import { ActivityCharts } from './activity-detail/ActivityCharts';
 import { ActivityRouteReplay } from './activity-detail/ActivityRouteReplay';
@@ -25,11 +26,59 @@ interface PublicActivityPayload {
   series: ActivitySeriesRow[];
 }
 
+const PUBLIC_THEME_KEY = 'stridash.public.theme';
+const PUBLIC_LANG_KEY = 'stridash.public.language';
+
+function initialPublicLang(): Lang {
+  try {
+    const stored = localStorage.getItem(PUBLIC_LANG_KEY) as Lang | null;
+    if (stored && LANGUAGES.some((language) => language.code === stored)) return stored;
+  } catch {
+    // storage can be unavailable; fall through to English
+  }
+  return 'en';
+}
+
+function initialPublicTheme(): 'dark' | 'light' {
+  try {
+    return localStorage.getItem(PUBLIC_THEME_KEY) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
 /** Read-only activity view served by a public capability link. */
 export function PublicActivityPage({ shareId }: { shareId: string }) {
   const [data, setData] = useState<PublicActivityPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [xAxis, setXAxis] = useState<'time' | 'distance'>('time');
+  const [theme, setTheme] = useState<'dark' | 'light'>(initialPublicTheme);
+  const [lang, setLangState] = useState<Lang>(() => {
+    const initial = initialPublicLang();
+    setLang(initial);
+    setLocale(localeOf(initial));
+    return initial;
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(PUBLIC_THEME_KEY, theme);
+    } catch {
+      // preferences are cosmetic
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    setLang(lang);
+    setLocale(localeOf(lang));
+    document.documentElement.lang = localeOf(lang);
+    try {
+      localStorage.setItem(PUBLIC_LANG_KEY, lang);
+    } catch {
+      // preferences are cosmetic
+    }
+  }, [lang]);
 
   useEffect(() => {
     let alive = true;
@@ -90,7 +139,37 @@ export function PublicActivityPage({ shareId }: { shareId: string }) {
         <a className="public-brand" href="/">
           🦾 Stridash
         </a>
-        <span className="pill">{t('public.sharedActivity')}</span>
+        <div className="public-header-actions">
+          <span className="pill">{t('public.sharedActivity')}</span>
+          <div className="public-controls">
+            <select
+              value={lang}
+              onChange={(e) => {
+                const next = e.target.value as Lang;
+                // t() reads the module-level language, so switch it before
+                // the state update renders the new labels.
+                setLang(next);
+                setLocale(localeOf(next));
+                setLangState(next);
+              }}
+              aria-label={t('public.language')}
+            >
+              {LANGUAGES.map((language) => (
+                <option key={language.code} value={language.code}>
+                  {language.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+            >
+              {theme === 'light' ? '🌙' : '☀️'}{' '}
+              {theme === 'light' ? t('public.darkTheme') : t('public.lightTheme')}
+            </button>
+          </div>
+        </div>
       </header>
       <p className="public-readonly">{t('public.readOnly')}</p>
       <ActivitySummary
