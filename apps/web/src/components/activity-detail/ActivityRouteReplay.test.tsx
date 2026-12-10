@@ -46,7 +46,7 @@ describe('ActivityRouteReplay', () => {
     expect(within(table).getByText('4:10 /km')).toBeTruthy();
     expect(within(table).getByText('130 bpm')).toBeTruthy();
     expect(screen.getByRole('button', { name: '100×' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '200×' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '200×' }).classList.contains('active')).toBe(true);
   });
 
   it('zooms in on the current replay position and can fit the whole route again', () => {

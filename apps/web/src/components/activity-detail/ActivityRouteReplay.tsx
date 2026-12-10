@@ -84,7 +84,7 @@ export function ActivityRouteReplay({ series }: { series: Series | null }) {
   const [showKmMarkers, setShowKmMarkers] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [playheadMs, setPlayheadMs] = useState(0);
-  const [speed, setSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(60);
+  const [speed, setSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(200);
   const [zoomOffset, setZoomOffset] = useState(0);
 
   const times = series?.timeMs ?? [];
