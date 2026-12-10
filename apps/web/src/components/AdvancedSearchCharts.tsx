@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ActivityDistancePoint, ActivityType } from '@stridash/types';
 import { FEED_TYPES, metersPerUnit, unitLabel } from '../lib/format';
 import { t } from '../lib/i18n/index';
+import { BarChart } from './BarChart';
 import { LineChart } from './LineChart';
 
 type TypeFilter = ActivityType | '';
@@ -73,7 +74,7 @@ export function AdvancedSearchCharts({ points }: { points: ActivityDistancePoint
 
       <section className="search-chart">
         <h4>{t('search.distanceChart')}</h4>
-        <LineChart
+        <BarChart
           points={activityPoints}
           color="#30a46c"
           label={unitLabel()}

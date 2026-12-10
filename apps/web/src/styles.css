@@ -208,6 +208,12 @@ footer {
   border: 1px solid var(--border);
   border-radius: 12px;
 }
+.chart-bar {
+  fill-opacity: 0.78;
+}
+.chart-bar.hover {
+  fill-opacity: 1;
+}
 .chart-grid {
   stroke: var(--border);
   stroke-width: 1;
