@@ -13,11 +13,11 @@ usage() {
     cat <<'EOF'
 Usage: bash setup_ubuntu_vps.sh SSH_PUBLIC_KEY_FILE DOMAIN [DEPLOY_USER]
 
-Creates a dedicated deployment account (default: stridash, deliberately
-different from the crown deployment account), installs Docker Engine and
-Compose from Docker's official Ubuntu apt repository, configures UFW for SSH
-and HTTP/HTTPS, clones Stridash into /opt/stridash, generates deploy/.env with
-random secrets, builds the production stack, and verifies HTTPS.
+Creates a dedicated deployment account (default: stridash), installs Docker
+Engine and Compose from Docker's official Ubuntu apt repository, configures UFW
+for SSH and HTTP/HTTPS, clones Stridash into /opt/stridash, generates
+deploy/.env with random secrets, builds the production stack, and verifies
+HTTPS.
 
 If another Dockerised Caddy already owns ports 80/443, Stridash joins that
 Caddy's Docker network and the script appends a marked site block to its
@@ -113,8 +113,6 @@ fi
     die 'DOMAIN must be a bare hostname such as stridash.example.com (no scheme or path).'
 [[ $deploy_user =~ ^[a-z][a-z0-9_-]{0,30}$ && $deploy_user != root ]] ||
     die 'Choose a non-root Linux username (1–31 characters).'
-[[ $deploy_user != crown ]] ||
-    die 'Use the Stridash-specific account (for example stridash), not the crown account.'
 
 # shellcheck disable=SC1091
 source /etc/os-release

@@ -6,9 +6,8 @@
 the repository into `/opt/stridash`, generates production secrets, builds the
 Compose stack and verifies HTTPS.
 
-It deliberately uses a **different account and directory from the
-crown-and-grimoire deployment**: `stridash` and `/opt/stridash`. If that other
-deployment already runs a Dockerised Caddy on ports 80/443, Stridash joins the
+It uses the dedicated account and directory `stridash` and `/opt/stridash`.
+If another Dockerised Caddy already runs on ports 80/443, Stridash joins that
 same Caddy instead of trying to start a second proxy.
 
 ## Prerequisites
@@ -44,8 +43,8 @@ bash /root/setup_ubuntu_vps.sh \
   stridash.example.com
 ```
 
-The optional third argument overrides the deployment username, but the default
-is `stridash` and the `crown` account is explicitly rejected:
+The optional third argument overrides the deployment username; the default is
+`stridash`:
 
 ```bash
 bash /root/setup_ubuntu_vps.sh /root/key.pub stridash.example.com stridash
@@ -78,7 +77,7 @@ domain and no longer contains `change-me` placeholders.
 ## Shared Caddy mode
 
 This is the expected path when the same VPS already runs another app behind
-Caddy, such as the crown-and-grimoire staging stack.
+Caddy.
 
 The script detects a Docker container publishing 80/443 whose image name
 includes `caddy`. It then:
@@ -92,9 +91,8 @@ includes `caddy`. It then:
   file as `Caddyfile.stridash.bak`, runs `caddy validate`, and reloads Caddy.
 
 The existing Caddy must publish 80/443, be on a normal Docker bridge network,
-and bind-mount `/etc/caddy/Caddyfile` from a host file. This matches the crown
-Compose stack. Host-installed Caddy and Caddy instances without a host-mounted
-Caddyfile are not auto-integrated.
+and bind-mount `/etc/caddy/Caddyfile` from a host file. Host-installed Caddy and
+Caddy instances without a host-mounted Caddyfile are not auto-integrated.
 
 If Stridash's own standalone Caddy is already running, the script keeps the
 standalone stack. If `deploy/.env` selects shared mode but no Caddy is running,

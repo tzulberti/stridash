@@ -66,14 +66,13 @@ directory is absent the server runs the API only.
 
 ## Sharing an existing Caddy with another app
 
-If the VPS already runs a Dockerised Caddy on ports 80/443 (for example the
-crown-and-grimoire staging stack), Stridash can use that same Caddy rather than
-publishing a second proxy. The bootstrap script detects this automatically and
-writes these settings to `deploy/.env`:
+If the VPS already runs a Dockerised Caddy on ports 80/443, Stridash can use
+that same Caddy rather than publishing a second proxy. The bootstrap script
+detects this automatically and writes these settings to `deploy/.env`:
 
 ```dotenv
 STRIDASH_CADDY_MODE=shared
-SHARED_CADDY_NETWORK=crown-staging_web
+SHARED_CADDY_NETWORK=other-app_web
 ```
 
 `scripts/docker-prod.sh` then uses `docker-compose.shared-caddy.yml`: Postgres
