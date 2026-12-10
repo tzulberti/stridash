@@ -24,15 +24,15 @@ import { GearSection } from './components/GearSection';
 import { ActivityDetail } from './components/ActivityDetail';
 import { AdvancedSearchSection } from './components/AdvancedSearchSection';
 import { PublicActivityPage } from './components/PublicActivityPage';
+import { DashboardView } from './components/DashboardView';
 import {
   BODY_METRIC,
   DAILY_METRIC,
-  DashboardView,
   SLEEP_METRIC,
   type BodyMetricKey,
   type DailyMetricKey,
   type SleepMetricKey,
-} from './components/DashboardView';
+} from './lib/dashboard-metrics';
 import {
   setUnit,
   setLocale,

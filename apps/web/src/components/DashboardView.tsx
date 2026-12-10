@@ -1,7 +1,15 @@
 import type { ReactNode } from 'react';
 import type { Activity, Measurement } from '@stridash/types';
-import { t, type MsgKey } from '../lib/i18n/index';
+import { t } from '../lib/i18n/index';
 import { DASHBOARD_DATE_PRESETS, type DatePresetId } from '../lib/date-presets';
+import {
+  BODY_METRIC,
+  DAILY_METRIC,
+  SLEEP_METRIC,
+  type BodyMetricKey,
+  type DailyMetricKey,
+  type SleepMetricKey,
+} from '../lib/dashboard-metrics';
 import {
   TYPE_EMOJI,
   fmtDate,
@@ -70,77 +78,6 @@ export interface GearSummary {
   retiredAt: string | null;
   usage: { distanceM: number; durationS: number; count: number };
 }
-
-// ⟵ body-composition chart channel descriptors (labels are i18n KEYS —
-// translated at render time so a language switch re-renders them)
-export const BODY_METRIC: Record<
-  'weightKg' | 'bodyFatPct' | 'visceralFatLevel' | 'skeletalMusclePct',
-  { label: MsgKey; unit: string }
-> = {
-  weightKg: { label: 'metric.weight', unit: ' kg' },
-  bodyFatPct: { label: 'metric.bodyFat', unit: '%' },
-  visceralFatLevel: { label: 'metric.visceralLevel', unit: '' },
-  skeletalMusclePct: { label: 'metric.skeletalMuscle', unit: '%' },
-};
-
-// ⟵ sleep + daily-metric chart channel descriptors
-export const SLEEP_METRIC: Record<
-  'hours' | 'score' | 'hrv' | 'sleepHr' | 'battery',
-  { fn: (s: SleepRow) => number | null; color: string; unit: string; label: MsgKey }
-> = {
-  hours: {
-    fn: (s) => (s.totalSleepS !== null ? s.totalSleepS / 3600 : null),
-    color: '#3b5bd6',
-    unit: ' h',
-    label: 'metric.sleepDuration',
-  },
-  score: { fn: (s) => s.sleepScore, color: '#9c6ade', unit: '', label: 'metric.sleepScore' },
-  hrv: { fn: (s) => s.hrvAvg, color: '#d6409f', unit: ' ms', label: 'metric.overnightHrv' },
-  sleepHr: { fn: (s) => s.avgHr, color: '#e5484d', unit: ' bpm', label: 'metric.avgSleepHr' },
-  battery: {
-    fn: (s) => s.bodyBatteryChange,
-    color: '#30a46c',
-    unit: '',
-    label: 'metric.batteryChange',
-  },
-};
-
-export const DAILY_METRIC: Record<
-  'steps' | 'restingHr' | 'stressAvg' | 'battery' | 'activeCal' | 'floors',
-  { fn: (w: DailyWellnessRow) => number | null; color: string; unit: string; label: MsgKey }
-> = {
-  steps: { fn: (w) => w.steps, color: '#6e56cf', unit: '', label: 'metric.steps' },
-  restingHr: {
-    fn: (w) => w.restingHr,
-    color: '#e5484d',
-    unit: ' bpm',
-    label: 'metric.restingHeartRate',
-  },
-  stressAvg: { fn: (w) => w.stressAvg, color: '#d29922', unit: '', label: 'metric.avgStress' },
-  battery: {
-    fn: (w) => w.batteryLatest,
-    color: '#30a46c',
-    unit: '',
-    label: 'metric.batteryLatest',
-  },
-  activeCal: {
-    fn: (w) => w.activeCal,
-    color: '#d6409f',
-    unit: ' kcal',
-    label: 'metric.activeCalories',
-  },
-  floors: {
-    fn: (w) => (w.floorsAsc !== null ? w.floorsAsc : null),
-    color: '#0091ff',
-    unit: '',
-    label: 'metric.floorsAscended',
-  },
-};
-
-export type BodyMetricKey = 'weightKg' | 'bodyFatPct' | 'visceralFatLevel' | 'skeletalMusclePct';
-export type SleepMetricKey = 'hours' | 'score' | 'hrv' | 'sleepHr' | 'battery';
-export type DailyMetricKey =
-  'steps' | 'restingHr' | 'stressAvg' | 'battery' | 'activeCal' | 'floors';
 
 const has = (v: unknown): boolean => v !== null && v !== undefined;
 const asStr = (v: unknown, suffix = ''): string | null => (has(v) ? `${String(v)}${suffix}` : null);
