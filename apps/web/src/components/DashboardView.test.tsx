@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { Activity, Measurement } from '@stridash/types';
 import {
   DashboardView,
@@ -179,6 +179,16 @@ describe('DashboardView', () => {
     expect(baseProps.applyPreset).toHaveBeenCalledWith('1y');
     fireEvent.click(screen.getByRole('button', { name: 'all' }));
     expect(baseProps.applyPreset).toHaveBeenCalledWith(null);
+  });
+
+  it('sorts the activity feed from column headers', () => {
+    renderDashboard();
+    const table = screen.getByRole('table');
+    const distance = within(table).getByRole('button', { name: 'distance' });
+    fireEvent.click(distance);
+    expect(distance.closest('th')?.getAttribute('aria-sort')).toBe('ascending');
+    fireEvent.click(distance);
+    expect(distance.closest('th')?.getAttribute('aria-sort')).toBe('descending');
   });
 
   it('shows the custom-range clear button and feed filter empty states', () => {

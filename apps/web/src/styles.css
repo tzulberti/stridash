@@ -269,6 +269,42 @@ footer {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+.list th.sortable {
+  padding: 0;
+}
+.list th.sortable button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.list th.sortable button:hover,
+.list th[aria-sort='ascending'] button,
+.list th[aria-sort='descending'] button {
+  color: var(--text);
+}
+.list th.sortable button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.sort-indicator {
+  font-size: 9px;
+  opacity: 0.45;
+}
+.list th[aria-sort='ascending'] .sort-indicator,
+.list th[aria-sort='descending'] .sort-indicator {
+  color: var(--accent);
+  opacity: 1;
+}
 .list tbody tr:last-child td {
   border-bottom: none;
 }

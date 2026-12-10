@@ -13,7 +13,8 @@ Every condition is combined with **AND**; an empty condition is simply ignored.
 | Distance | minimum / maximum in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
 
 The result table is paginated 100 rows at a time; **Load more** passes the
-previous `nextCursor` back to the same query.
+previous `nextCursor` back to the same query. Any data column header can be
+clicked to sort the loaded rows, and clicking it again reverses the order.
 
 Before the rows, the page shows a per-activity-type summary of the **entire
 filtered result set** (not just the loaded page): activity count, total

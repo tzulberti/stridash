@@ -95,6 +95,24 @@ describe('AdvancedSearchSection', () => {
     expect(baseProps.openActivity).toHaveBeenCalledWith('a1');
   });
 
+  it('sorts the activity table by clicking column headers', async () => {
+    apiMock.mockResolvedValueOnce({ items: [ride, run], nextCursor: null });
+    render(<AdvancedSearchSection {...baseProps} />);
+
+    expect(await screen.findByText('Sweet spot')).toBeTruthy();
+    const table = screen.getByRole('table');
+    fireEvent.click(within(table).getByRole('button', { name: 'distance' }));
+
+    let rows = within(table).getAllByRole('row');
+    expect(rows[1]?.textContent).toContain('Easy run');
+    expect(rows[2]?.textContent).toContain('Sweet spot');
+
+    fireEvent.click(within(table).getByRole('button', { name: 'distance' }));
+    rows = within(table).getAllByRole('row');
+    expect(rows[1]?.textContent).toContain('Sweet spot');
+    expect(rows[2]?.textContent).toContain('Easy run');
+  });
+
   it('shows a per-type distance and time summary before the activity list', async () => {
     apiMock.mockResolvedValueOnce({
       items: [ride, run],

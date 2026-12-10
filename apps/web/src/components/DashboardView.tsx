@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Activity, Measurement } from '@stridash/types';
 import { t } from '../lib/i18n/index';
@@ -10,6 +11,13 @@ import {
   type DailyMetricKey,
   type SleepMetricKey,
 } from '../lib/dashboard-metrics';
+import {
+  DEFAULT_ACTIVITY_SORT,
+  nextActivitySort,
+  sortActivities,
+  type ActivitySortState,
+} from '../lib/activity-sort';
+import { SortableTh } from './SortableTh';
 import {
   TYPE_EMOJI,
   fmtDate,
@@ -158,6 +166,13 @@ export function DashboardView(props: {
     connections,
     gear,
   } = props;
+  const [activitySort, setActivitySort] = useState<ActivitySortState>(DEFAULT_ACTIVITY_SORT);
+  const sortedActivities = useMemo(
+    () => sortActivities(activitiesFeed, activitySort),
+    [activitiesFeed, activitySort],
+  );
+  const toggleSort = (key: ActivitySortState['key']): void =>
+    setActivitySort((current) => nextActivitySort(current, key));
 
   return (
     <main>
@@ -427,20 +442,65 @@ export function DashboardView(props: {
             <thead>
               <tr>
                 <th></th>
-                <th>{t('feed.when')}</th>
-                <th>{t('feed.type')}</th>
-                <th>{t('feed.provider')}</th>
-                <th>{t('feed.workout')}</th>
-                <th>{t('feed.distance')}</th>
-                <th>{t('feed.time')}</th>
-                <th>{t('feed.avgSpeed')}</th>
-                <th>{t('feed.hr')}</th>
-                <th>{t('feed.power')}</th>
+                <SortableTh
+                  column="startTime"
+                  label={t('feed.when')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  column="type"
+                  label={t('feed.type')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  column="provider"
+                  label={t('feed.provider')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  column="workout"
+                  label={t('feed.workout')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  column="distance"
+                  label={t('feed.distance')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  column="duration"
+                  label={t('feed.time')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  column="avgSpeed"
+                  label={t('feed.avgSpeed')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  column="avgHr"
+                  label={t('feed.hr')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  column="avgPower"
+                  label={t('feed.power')}
+                  sort={activitySort}
+                  onSort={toggleSort}
+                />
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {activitiesFeed.map((a) => (
+              {sortedActivities.map((a) => (
                 <tr key={a.id}>
                   <td>{TYPE_EMOJI[a.type] ?? '⌚'}</td>
                   <td>{fmtDate(a.startTime)}</td>

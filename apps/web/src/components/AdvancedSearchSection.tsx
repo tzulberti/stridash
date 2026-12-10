@@ -27,7 +27,14 @@ import {
   unitLabel,
 } from '../lib/format';
 import { t } from '../lib/i18n/index';
+import {
+  DEFAULT_ACTIVITY_SORT,
+  nextActivitySort,
+  sortActivities,
+  type ActivitySortState,
+} from '../lib/activity-sort';
 import { DatePicker } from './DatePicker';
+import { SortableTh } from './SortableTh';
 
 interface GearOption {
   id: string;
@@ -190,6 +197,7 @@ export function AdvancedSearchSection(props: {
   const [summary, setSummary] = useState<ActivityTypeSummary[]>([]);
   const [distancePoints, setDistancePoints] = useState<ActivityDistancePoint[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [activitySort, setActivitySort] = useState<ActivitySortState>(DEFAULT_ACTIVITY_SORT);
   const [loading, setLoading] = useState(false);
   const [ran, setRan] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -210,6 +218,9 @@ export function AdvancedSearchSection(props: {
       (a, b) => (rank.get(a.type) ?? FEED_TYPES.length) - (rank.get(b.type) ?? FEED_TYPES.length),
     );
   }, [summary]);
+  const sortedItems = useMemo(() => sortActivities(items, activitySort), [items, activitySort]);
+  const toggleSort = (key: ActivitySortState['key']): void =>
+    setActivitySort((current) => nextActivitySort(current, key));
   const activeDatePreset = useMemo(
     () => datePresetForRange(filters.from, filters.to, SEARCH_DATE_PRESETS),
     [filters.from, filters.to],
@@ -530,20 +541,65 @@ export function AdvancedSearchSection(props: {
                   <thead>
                     <tr>
                       <th></th>
-                      <th>{t('feed.when')}</th>
-                      <th>{t('feed.type')}</th>
-                      <th>{t('feed.provider')}</th>
-                      <th>{t('feed.workout')}</th>
-                      <th>{t('feed.distance')}</th>
-                      <th>{t('feed.time')}</th>
-                      <th>{t('feed.avgSpeed')}</th>
-                      <th>{t('feed.hr')}</th>
-                      <th>{t('feed.power')}</th>
+                      <SortableTh
+                        column="startTime"
+                        label={t('feed.when')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
+                      <SortableTh
+                        column="type"
+                        label={t('feed.type')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
+                      <SortableTh
+                        column="provider"
+                        label={t('feed.provider')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
+                      <SortableTh
+                        column="workout"
+                        label={t('feed.workout')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
+                      <SortableTh
+                        column="distance"
+                        label={t('feed.distance')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
+                      <SortableTh
+                        column="duration"
+                        label={t('feed.time')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
+                      <SortableTh
+                        column="avgSpeed"
+                        label={t('feed.avgSpeed')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
+                      <SortableTh
+                        column="avgHr"
+                        label={t('feed.hr')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
+                      <SortableTh
+                        column="avgPower"
+                        label={t('feed.power')}
+                        sort={activitySort}
+                        onSort={toggleSort}
+                      />
                       <th></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {items.map((a) => (
+                    {sortedItems.map((a) => (
                       <tr key={a.id}>
                         <td>{TYPE_EMOJI[a.type] ?? '⌚'}</td>
                         <td>{fmtDate(a.startTime)}</td>
