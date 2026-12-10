@@ -17,6 +17,7 @@ export function LineChart({
   color,
   height = 200,
   label,
+  ariaLabel,
   unit,
   zoneThresholds,
   xMode = 'time',
@@ -25,6 +26,8 @@ export function LineChart({
   color: string;
   height?: number;
   label?: string;
+  /** accessible name when `label` is an axis title such as a unit */
+  ariaLabel?: string;
   unit?: string;
   /** lower bpm bound of zones 2..n (ascending, Infinity allowed) — when set
    * the line is drawn segment-by-segment in the zone colors */
@@ -143,7 +146,7 @@ export function LineChart({
       viewBox={`0 0 ${W} ${H}`}
       className="chart"
       role="img"
-      aria-label={label}
+      aria-label={ariaLabel ?? label}
       onMouseMove={svgMove}
       onMouseLeave={() => setHover(null)}
     >

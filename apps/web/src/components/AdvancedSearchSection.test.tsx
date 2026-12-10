@@ -103,6 +103,11 @@ describe('AdvancedSearchSection', () => {
         { type: 'RUN', count: 2, distanceM: 15_000, durationS: 5_400 },
         { type: 'RIDE', count: 1, distanceM: 30_000, durationS: 3_600 },
       ],
+      distancePoints: [
+        { type: 'RUN', startTime: '2026-11-20T08:00:00.000Z', distanceM: 4_000 },
+        { type: 'RIDE', startTime: '2026-11-25T08:00:00.000Z', distanceM: 30_000 },
+        { type: 'RUN', startTime: '2026-11-26T08:00:00.000Z', distanceM: 11_000 },
+      ],
     });
     render(<AdvancedSearchSection {...baseProps} />);
 
@@ -124,6 +129,15 @@ describe('AdvancedSearchSection', () => {
     expect(
       heading.compareDocumentPosition(firstResult) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+
+    expect(screen.getByRole('heading', { name: 'Distance charts' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
+
+    const chartType = screen.getByRole('combobox', { name: 'type' });
+    fireEvent.change(chartType, { target: { value: 'RUN' } });
+    expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
   });
 
   it('hydrates every filter from a deep link', async () => {

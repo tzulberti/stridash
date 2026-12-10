@@ -1737,6 +1737,43 @@
                           }
                         }
                       }
+                    },
+                    "distancePoints": {
+                      "type": "array",
+                      "description": "Chronological per-activity distances for the search charts",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "startTime",
+                          "distanceM"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "RUN",
+                              "RIDE",
+                              "VIRTUAL_RIDE",
+                              "WALK",
+                              "HIKE",
+                              "SWIM",
+                              "WORKOUT",
+                              "OTHER"
+                            ]
+                          },
+                          "startTime": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "distanceM": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
                     }
                   }
                 }

@@ -329,6 +329,11 @@ export const fr: Record<MsgKey, string> = {
   'search.clear': 'Effacer les filtres',
   'search.results': 'Résultats',
   'search.summary': 'Résumé par type',
+  'search.charts': 'Graphiques de distance',
+  'search.chartsHint':
+    'Les graphiques utilisent toutes les activités correspondant à la recherche, pas seulement la page chargée.',
+  'search.distanceChart': 'Distance par activité',
+  'search.cumulativeChart': 'Distance cumulée',
   'search.activities': 'Activités',
   'search.avgDistance': 'Distance moy.',
   'search.avgTime': 'Temps moy.',

@@ -1072,12 +1072,16 @@ describe('activities list', () => {
       items: Json[];
       nextCursor: unknown;
       summary: Json[];
+      distancePoints: Json[];
     };
     expect(body.items).toHaveLength(1);
     expect(body.items[0]!.headline).toBe('Morning run');
     expect(body.items[0]!.providers).toEqual(['GARMIN']);
     expect(body.nextCursor).toBeNull();
     expect(body.summary).toEqual([{ type: 'RUN', count: 1, distanceM: 5_100, durationS: 1_800 }]);
+    expect(body.distancePoints).toEqual([
+      { type: 'RUN', startTime: '2026-11-01T07:00:00.000Z', distanceM: 5_100 },
+    ]);
   });
 
   it('validates QUERY bodies and auth like the GET endpoint', async () => {

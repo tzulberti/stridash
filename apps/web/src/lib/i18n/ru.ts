@@ -327,6 +327,11 @@ export const ru: Record<MsgKey, string> = {
   'search.clear': 'Очистить фильтры',
   'search.results': 'Результаты',
   'search.summary': 'Сводка по типам',
+  'search.charts': 'Графики дистанции',
+  'search.chartsHint':
+    'Графики используют все активности, подходящие под запрос, а не только загруженную страницу.',
+  'search.distanceChart': 'Дистанция за активность',
+  'search.cumulativeChart': 'Накопленная дистанция',
   'search.activities': 'Активности',
   'search.avgDistance': 'Средняя дистанция',
   'search.avgTime': 'Среднее время',

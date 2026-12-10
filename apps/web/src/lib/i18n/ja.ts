@@ -328,6 +328,11 @@ export const ja: Record<MsgKey, string> = {
   'search.clear': 'フィルターをクリア',
   'search.results': '結果',
   'search.summary': '種類別の概要',
+  'search.charts': '距離チャート',
+  'search.chartsHint':
+    'チャートは読み込み済みページだけでなく、検索に一致するすべてのアクティビティを使用します。',
+  'search.distanceChart': 'アクティビティごとの距離',
+  'search.cumulativeChart': '累積距離',
   'search.activities': 'アクティビティ',
   'search.avgDistance': '平均距離',
   'search.avgTime': '平均時間',

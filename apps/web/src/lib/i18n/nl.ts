@@ -330,6 +330,11 @@ export const nl: Record<MsgKey, string> = {
   'search.clear': 'Filters wissen',
   'search.results': 'Resultaten',
   'search.summary': 'Samenvatting per type',
+  'search.charts': 'Afstandsgrafieken',
+  'search.chartsHint':
+    'De grafieken gebruiken alle activiteiten die bij de zoekopdracht passen, niet alleen de geladen pagina.',
+  'search.distanceChart': 'Afstand per activiteit',
+  'search.cumulativeChart': 'Cumulatieve afstand',
   'search.activities': 'Activiteiten',
   'search.avgDistance': 'Gem. afstand',
   'search.avgTime': 'Gem. tijd',

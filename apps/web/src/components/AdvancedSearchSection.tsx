@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type {
   Activity,
+  ActivityDistancePoint,
   ActivityPage,
   ActivityQueryRequest,
   ActivityType,
   ActivityTypeSummary,
 } from '@stridash/types';
 import { api } from '../lib/api';
+import { AdvancedSearchCharts } from './AdvancedSearchCharts';
 import {
   FEED_TYPES,
   TYPE_EMOJI,
@@ -181,6 +183,7 @@ export function AdvancedSearchSection(props: {
   const [applied, setApplied] = useState<SearchFilters | null>(null);
   const [items, setItems] = useState<Activity[]>([]);
   const [summary, setSummary] = useState<ActivityTypeSummary[]>([]);
+  const [distancePoints, setDistancePoints] = useState<ActivityDistancePoint[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [ran, setRan] = useState(false);
@@ -236,7 +239,10 @@ export function AdvancedSearchSection(props: {
         });
         if (seq !== requestSeq.current) return;
         setItems((prev) => (cursor ? [...prev, ...res.items] : res.items));
-        if (!cursor) setSummary(res.summary ?? []);
+        if (!cursor) {
+          setSummary(res.summary ?? []);
+          setDistancePoints(res.distancePoints ?? []);
+        }
         setNextCursor(res.nextCursor);
         setApplied(next);
         setRan(true);
@@ -514,6 +520,7 @@ export function AdvancedSearchSection(props: {
               </div>
             </div>
           )}
+          {ran && <AdvancedSearchCharts points={distancePoints} />}
           {loading && items.length === 0 && <p>{t('common.loading')}</p>}
           {ran && items.length === 0 && <p className="empty">{t('search.none')}</p>}
           {items.length > 0 && (

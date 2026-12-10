@@ -279,12 +279,21 @@ export interface ActivityTypeSummary {
   durationS: number;
 }
 
+/** One matching activity's distance for the advanced-search charts. */
+export interface ActivityDistancePoint {
+  type: ActivityType;
+  startTime: string;
+  distanceM: number | null;
+}
+
 /** Cursor-paginated activity results (GET feed and QUERY search). */
 export interface ActivityPage {
   items: Activity[];
   nextCursor: string | null;
   /** Present on advanced-search responses; covers all matching rows. */
   summary?: ActivityTypeSummary[];
+  /** Present on advanced-search responses; chronological full result set. */
+  distancePoints?: ActivityDistancePoint[];
 }
 
 /** Recording device — the physical hardware that produced activities

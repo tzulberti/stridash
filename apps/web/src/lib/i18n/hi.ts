@@ -326,6 +326,11 @@ export const hi: Record<MsgKey, string> = {
   'search.clear': 'फ़िल्टर साफ़ करें',
   'search.results': 'परिणाम',
   'search.summary': 'प्रकार के अनुसार सारांश',
+  'search.charts': 'दूरी चार्ट',
+  'search.chartsHint':
+    'चार्ट खोज से मेल खाने वाली सभी गतिविधियों का उपयोग करते हैं, केवल लोड किया गया पेज नहीं।',
+  'search.distanceChart': 'प्रति गतिविधि दूरी',
+  'search.cumulativeChart': 'संचयी दूरी',
   'search.activities': 'गतिविधियाँ',
   'search.avgDistance': 'औसत दूरी',
   'search.avgTime': 'औसत समय',

@@ -21,6 +21,14 @@ distance, total duration, average distance and average duration. The server
 computes the totals with a grouped aggregate alongside the first page; the
 averages are derived from those totals in the UI.
 
+Below the summary are two distance charts, also covering the full filtered set:
+
+- **Distance per activity** — each activity's distance on its start date.
+- **Cumulative distance** — running total over the same chronological series.
+
+Both charts have an activity-type filter. The `/activities/query` response
+returns the chronological `distancePoints` used by these charts.
+
 ## Query-builder behaviour
 
 - The four filters are shown by default. Each row can be removed and added back
@@ -60,12 +68,14 @@ Content-Type: application/json
 }
 ```
 
-The response is `{ items, nextCursor, summary }`; pass `cursor` in the body to
-fetch the next page. `summary` contains one `{ type, count, distanceM, durationS }`
-row per matching activity type and always covers the full filtered set, not
-only the current page. Invalid types/ids/ranges return `400`. Filters are always
-scoped to the authenticated user, so a foreign `gearId` simply returns no
-activities.
+The response is `{ items, nextCursor, summary, distancePoints }`; pass `cursor`
+in the body to fetch the next page. `summary` contains one
+`{ type, count, distanceM, durationS }` row per matching activity type and
+always covers the full filtered set, not only the current page.
+`distancePoints` is the chronological `{ type, startTime, distanceM }` list used
+by the two distance charts. Invalid types/ids/ranges return `400`. Filters are
+always scoped to the authenticated user, so a foreign `gearId` simply returns
+no activities.
 
 The browser client sends `fetch(..., { method: 'QUERY' })` (uppercase; Fetch
 does not normalize it). The web app is same-origin, so this does not trigger a

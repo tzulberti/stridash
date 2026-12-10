@@ -330,6 +330,11 @@ export const de: Record<MsgKey, string> = {
   'search.clear': 'Filter löschen',
   'search.results': 'Ergebnisse',
   'search.summary': 'Zusammenfassung nach Typ',
+  'search.charts': 'Distanzdiagramme',
+  'search.chartsHint':
+    'Die Diagramme nutzen alle zur Suche passenden Aktivitäten, nicht nur die geladene Seite.',
+  'search.distanceChart': 'Distanz pro Aktivität',
+  'search.cumulativeChart': 'Kumulierte Distanz',
   'search.activities': 'Aktivitäten',
   'search.avgDistance': 'Ø Distanz',
   'search.avgTime': 'Ø Zeit',

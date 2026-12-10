@@ -61,7 +61,7 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
     includeSummary = false,
   ) {
     const where = activityWhere(userId, filters);
-    const [items, summaryRows] = await Promise.all([
+    const [items, summaryRows, distanceRows] = await Promise.all([
       prisma.activity.findMany({
         where,
         select: feedActivitySelect,
@@ -76,6 +76,13 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
             by: ['type'],
             _sum: { distanceM: true, durationS: true },
             _count: { _all: true },
+          })
+        : Promise.resolve([]),
+      includeSummary
+        ? prisma.activity.findMany({
+            where,
+            select: { type: true, startTime: true, distanceM: true },
+            orderBy: { startTime: 'asc' },
           })
         : Promise.resolve([]),
     ]);
@@ -108,6 +115,11 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
               distanceM: Number(row._sum.distanceM ?? 0),
               durationS: row._sum.durationS ?? 0,
             })),
+            distancePoints: distanceRows.map((row) => ({
+              type: row.type,
+              startTime: row.startTime.toISOString(),
+              distanceM: row.distanceM === null ? null : Number(row.distanceM),
+            })),
           }
         : {}),
     };
@@ -133,7 +145,7 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
       return c.json({ error: 'Invalid query', detail: q.error.flatten().fieldErrors }, 400);
 
     return c.json(
-      await activityFeedPage(c.get('userId'), q.data, q.data.limit, q.data.cursor, true),
+      await activityFeedPage(c.get('userId'), q.data, q.data.limit, q.data.cursor, !q.data.cursor),
     );
   });
 
