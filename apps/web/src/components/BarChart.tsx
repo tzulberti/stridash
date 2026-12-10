@@ -10,6 +10,8 @@ export function BarChart({
   label,
   ariaLabel,
   unit,
+  xMin,
+  xMax,
 }: {
   points: Point[];
   color: string;
@@ -17,6 +19,9 @@ export function BarChart({
   label?: string;
   ariaLabel?: string;
   unit?: string;
+  /** Optional axis bounds, e.g. the applied search date range. */
+  xMin?: number;
+  xMax?: number;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   if (points.length === 0) return <div className="empty">{t('chart.noData')}</div>;
@@ -32,8 +37,8 @@ export function BarChart({
 
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
-  const x0 = Math.min(...xs);
-  const x1 = Math.max(...xs);
+  const x0 = xMin ?? Math.min(...xs);
+  const x1 = Math.max(x0, xMax ?? Math.max(...xs));
   const y0 = Math.min(0, ...ys);
   const y1 = Math.max(...ys, 1e-9);
   const spanX = x1 - x0;
@@ -51,7 +56,16 @@ export function BarChart({
     list.push(index);
     groups.set(point.x, list);
   });
-  const barWidth = Math.max(2, Math.min(18, (plotW / Math.max(points.length, 1)) * 0.7));
+  const centers = [...new Set(points.map((point) => centerX(point.x)))].sort((a, b) => a - b);
+  let minGap = Infinity;
+  for (let i = 1; i < centers.length; i++) {
+    const gap = centers[i]! - centers[i - 1]!;
+    if (gap > 0) minGap = Math.min(minGap, gap);
+  }
+  const maxGroupSize = Math.max(...[...groups.values()].map((indices) => indices.length));
+  const gapWidth = Number.isFinite(minGap) ? minGap / (maxGroupSize + 0.5) : 18;
+  const fitWidth = plotW / (points.length + 2);
+  const barWidth = Math.max(1.5, Math.min(18, gapWidth, fitWidth));
   const barX = new Map<number, number>();
   for (const [time, indices] of groups) {
     const base = centerX(time);

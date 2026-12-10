@@ -514,7 +514,13 @@ export function AdvancedSearchSection(props: {
               </div>
             </div>
           )}
-          {ran && <AdvancedSearchCharts points={distancePoints} />}
+          {ran && (
+            <AdvancedSearchCharts
+              points={distancePoints}
+              from={applied?.from ?? ''}
+              to={applied?.to ?? ''}
+            />
+          )}
           {loading && items.length === 0 && <p>{t('common.loading')}</p>}
           {ran && items.length === 0 && <p className="empty">{t('search.none')}</p>}
           {items.length > 0 && (

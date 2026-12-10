@@ -21,6 +21,8 @@ export function LineChart({
   unit,
   zoneThresholds,
   xMode = 'time',
+  xMin,
+  xMax,
 }: {
   points: Point[];
   color: string;
@@ -34,6 +36,9 @@ export function LineChart({
   zoneThresholds?: number[] | null;
   /** which X axis: elapsed time ("time", default) or distance in meters */
   xMode?: 'time' | 'distance';
+  /** Optional axis bounds, e.g. the applied search date range. */
+  xMin?: number;
+  xMax?: number;
 }) {
   // hover index — declared before the early return so hook counts stay stable
   const [hover, setHover] = useState<number | null>(null);
@@ -50,8 +55,8 @@ export function LineChart({
 
   const xs = points.map((p) => p.x);
   const ys = points.map((p) => p.y);
-  const x0 = Math.min(...xs),
-    x1 = Math.max(...xs);
+  const x0 = xMin ?? Math.min(...xs),
+    x1 = Math.max(x0, xMax ?? Math.max(...xs));
   const y0 = Math.min(...ys),
     y1 = Math.max(...ys);
   const spanX = Math.max(1e-9, x1 - x0);

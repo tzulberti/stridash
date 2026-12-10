@@ -23,10 +23,14 @@ averages are derived from those totals in the UI.
 
 Below the summary are two distance charts, also covering the full filtered set:
 
-- **Distance per activity** — one bar per activity on its start date.
+- **Distance per activity** — one bar per activity on its start date. Bars are
+  narrowed automatically when activities fall close together so they do not
+  overlap.
 - **Cumulative distance** — running total over the same chronological series.
 
-Both charts have an activity-type filter. The `/activities/query` response
+Both charts have an activity-type filter. Their X axes use the applied search
+date range, so the charts extend through the end of the filtered period even
+when the last activity happened earlier. The `/activities/query` response
 returns the chronological `distancePoints` used by these charts.
 
 ## Query-builder behaviour
