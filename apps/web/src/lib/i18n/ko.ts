@@ -367,6 +367,8 @@ export const ko: Record<MsgKey, string> = {
   'detail.zoomOut': '축소',
   'detail.zoomFit': '경로 전체',
   'detail.weather': '날씨',
+  'detail.weatherActual': '실제',
+  'detail.weatherFeels': '체감',
   'detail.rain': '비',
   'detail.wind': '바람',
   'detail.weatherSource': 'Open-Meteo · 30분 간격 샘플',

@@ -165,6 +165,8 @@ export const en = {
   'detail.zoomOut': 'Zoom out',
   'detail.zoomFit': 'Fit route',
   'detail.weather': 'Weather',
+  'detail.weatherActual': 'Actual',
+  'detail.weatherFeels': 'Feels like',
   'detail.rain': 'rain',
   'detail.wind': 'wind',
   'detail.weatherSource': 'Open-Meteo · sampled every 30 min',

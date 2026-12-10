@@ -371,6 +371,8 @@ export const nl: Record<MsgKey, string> = {
   'detail.zoomOut': 'Uitzoomen',
   'detail.zoomFit': 'Route passend maken',
   'detail.weather': 'Weer',
+  'detail.weatherActual': 'Werkelijk',
+  'detail.weatherFeels': 'Gevoel',
   'detail.rain': 'regen',
   'detail.wind': 'wind',
   'detail.weatherSource': 'Open-Meteo · steekproeven elke 30 min',

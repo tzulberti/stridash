@@ -369,6 +369,8 @@ export const pt: Record<MsgKey, string> = {
   'detail.zoomOut': 'Afastar',
   'detail.zoomFit': 'Ajustar rota',
   'detail.weather': 'Clima',
+  'detail.weatherActual': 'Real',
+  'detail.weatherFeels': 'Sensação',
   'detail.rain': 'chuva',
   'detail.wind': 'vento',
   'detail.weatherSource': 'Open-Meteo · amostras a cada 30 min',

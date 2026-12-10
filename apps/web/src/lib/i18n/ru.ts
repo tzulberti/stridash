@@ -368,6 +368,8 @@ export const ru: Record<MsgKey, string> = {
   'detail.zoomOut': 'Отдалить',
   'detail.zoomFit': 'Вся трасса',
   'detail.weather': 'Погода',
+  'detail.weatherActual': 'Фактическая',
+  'detail.weatherFeels': 'Ощущается',
   'detail.rain': 'дождь',
   'detail.wind': 'ветер',
   'detail.weatherSource': 'Open-Meteo · выборки каждые 30 мин',

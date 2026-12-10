@@ -370,6 +370,8 @@ export const fr: Record<MsgKey, string> = {
   'detail.zoomOut': 'Zoom arrière',
   'detail.zoomFit': 'Ajuster l’itinéraire',
   'detail.weather': 'Météo',
+  'detail.weatherActual': 'Réel',
+  'detail.weatherFeels': 'Ressenti',
   'detail.rain': 'pluie',
   'detail.wind': 'vent',
   'detail.weatherSource': 'Open-Meteo · échantillons toutes les 30 min',

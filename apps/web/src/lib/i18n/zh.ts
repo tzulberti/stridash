@@ -362,6 +362,8 @@ export const zh: Record<MsgKey, string> = {
   'detail.zoomOut': '缩小',
   'detail.zoomFit': '适应路线',
   'detail.weather': '天气',
+  'detail.weatherActual': '实际',
+  'detail.weatherFeels': '体感',
   'detail.rain': '降雨',
   'detail.wind': '风',
   'detail.weatherSource': 'Open-Meteo · 每 30 分钟采样',

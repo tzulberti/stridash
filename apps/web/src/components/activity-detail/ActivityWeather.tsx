@@ -30,6 +30,12 @@ export function ActivityWeatherSection({ weather }: { weather: ActivityWeather |
             <div className="weather-main">
               <span aria-hidden="true">{weatherIcon(s.weatherCode)}</span>
               <span>{s.temperatureC != null ? `${Math.round(s.temperatureC)}°C` : '—'}</span>
+              <span className="weather-temp-label">{t('detail.weatherActual')}</span>
+            </div>
+            <div className="weather-detail">
+              {s.apparentTemperatureC != null
+                ? `${t('detail.weatherFeels')} ${Math.round(s.apparentTemperatureC)}°C`
+                : `${t('detail.weatherFeels')} —`}
             </div>
             <div className="weather-detail">
               {s.precipitationMm != null

@@ -367,6 +367,8 @@ export const hi: Record<MsgKey, string> = {
   'detail.zoomOut': 'ज़ूम आउट करें',
   'detail.zoomFit': 'मार्ग फ़िट करें',
   'detail.weather': 'मौसम',
+  'detail.weatherActual': 'वास्तविक',
+  'detail.weatherFeels': 'महसूस',
   'detail.rain': 'बारिश',
   'detail.wind': 'हवा',
   'detail.weatherSource': 'Open-Meteo · हर 30 मिनट पर नमूने',

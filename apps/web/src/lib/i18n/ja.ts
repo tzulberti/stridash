@@ -369,6 +369,8 @@ export const ja: Record<MsgKey, string> = {
   'detail.zoomOut': '縮小',
   'detail.zoomFit': 'ルート全体',
   'detail.weather': '天気',
+  'detail.weatherActual': '実測',
+  'detail.weatherFeels': '体感',
   'detail.rain': '雨',
   'detail.wind': '風',
   'detail.weatherSource': 'Open-Meteo · 30分ごとのサンプル',
