@@ -16,7 +16,7 @@ set -euo pipefail
 #   ./scripts/start.sh --docker down
 #   ./scripts/start.sh --help
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
 usage() {
@@ -88,18 +88,48 @@ if ! docker compose version >/dev/null 2>&1; then
   exit 1
 fi
 
+port_in_use() {
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") >/dev/null 2>&1
+}
+
 if [ ! -d node_modules ]; then
   echo "Installing workspace dependencies..."
   npm install
 fi
 
-echo "Starting Postgres..."
-npm run db:up
+if port_in_use 3000 && port_in_use 5173 &&
+  curl -fsS --max-time 2 http://localhost:3000/api/health >/dev/null 2>&1; then
+  echo "Stridash is already running:"
+  echo "  dashboard: http://localhost:5173"
+  echo "  API:       http://localhost:3000"
+  echo "Use './scripts/docker-dev.sh down' to stop the Docker dev stack, or"
+  echo "'./scripts/start.sh --docker logs -f' to inspect it."
+  exit 0
+fi
+
+for port in 3000 5173; do
+  if port_in_use "$port"; then
+    echo "Port $port is already in use, but the Stridash app is not responding there." >&2
+    echo "Stop the conflicting process/stack, then rerun ./scripts/start.sh." >&2
+    exit 1
+  fi
+done
+
+reuse_db=false
+if port_in_use 5433; then
+  reuse_db=true
+  echo "Using the existing Postgres on port 5433."
+else
+  echo "Starting Postgres..."
+  npm run db:up
+fi
 
 echo "Waiting for Postgres..."
 ready=false
 for _ in $(seq 1 30); do
-  if docker compose exec -T db pg_isready -U stridash -d stridash >/dev/null 2>&1; then
+  if [ "$reuse_db" = true ]; then
+    port_in_use 5433 && ready=true && break
+  elif docker compose exec -T db pg_isready -U stridash -d stridash >/dev/null 2>&1; then
     ready=true
     break
   fi
