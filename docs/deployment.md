@@ -14,14 +14,31 @@ the script joins that Caddy's network and appends a marked Stridash site block
 to its Caddyfile instead of starting a second proxy. See
 [`scripts/UBUNTU_VPS_SETUP.md`](../scripts/UBUNTU_VPS_SETUP.md) for the runbook.
 
+## Container image releases
+
+Pushing a Git tag beginning with `v` runs
+[`.github/workflows/docker-release.yml`](../.github/workflows/docker-release.yml).
+It builds the production image for `linux/amd64` and `linux/arm64` and publishes
+the exact tag to GitHub Container Registry:
+
+```text
+ghcr.io/<github-owner>/<repository>:<tag>
+```
+
+Deploy that exact tag or digest; the workflow does not publish `latest`. See
+[`../.github/ACTIONS.md`](../.github/ACTIONS.md) for package visibility and
+registry-login notes.
+
 ## Docker Compose (recommended for self-hosting)
 
 `docker-compose.prod.yml` runs three services:
 
 - `db` — Postgres with a named volume; no host port.
-- `app` — the multi-stage `Dockerfile`: a single Node image that serves both
-  `/api/*` and the built Vite dashboard, and runs `prisma migrate deploy` on
-  startup.
+- `app` — the published application image (`STRIDASH_IMAGE`): a single Node
+  image that serves both `/api/*` and the built Vite dashboard, and runs
+  `prisma migrate deploy` on startup. Images are built by
+  `.github/workflows/docker-release.yml` for `linux/amd64` and `linux/arm64`
+  whenever a `v*` tag is pushed; Compose does not build on the VPS.
 - `caddy` — automatic HTTPS, HSTS and the reverse proxy. Only Caddy publishes
   ports 80/443.
 
@@ -31,11 +48,21 @@ at the host, and inbound 80/443 (Caddy needs 80 for the ACME challenge).
 ```bash
 cp deploy/.env.example deploy/.env
 chmod 600 deploy/.env
-# edit deploy/.env: domain, POSTGRES_PASSWORD, JWT/encryption keys
-./scripts/docker-prod.sh up -d --build
+# edit deploy/.env: STRIDASH_IMAGE tag, domain, POSTGRES_PASSWORD,
+# JWT/encryption keys
+./scripts/docker-prod.sh pull app
+./scripts/docker-prod.sh up -d
 
 ./scripts/docker-prod.sh ps
 curl https://your.domain.example/api/health
+```
+
+Pin `STRIDASH_IMAGE` to an exact release tag (or digest), for example
+`ghcr.io/your-github-user/stridash:v0.1.0`. Do not use `latest`. If the GHCR
+package is private, authenticate the deployment user first:
+
+```bash
+docker login ghcr.io -u YOUR_GITHUB_USER
 ```
 
 Generate the two required application secrets (and the database password)
@@ -52,11 +79,14 @@ volumes and containers do not collide with the local dev `pgdata18` stack.
 Back up Postgres before upgrades and before running the activity-merge cleanup
 below.
 
-To upgrade:
+To upgrade, update `STRIDASH_IMAGE` in `deploy/.env` to the new release tag,
+then pull and recreate:
 
 ```bash
-git pull
-./scripts/docker-prod.sh up -d --build
+git pull --ff-only
+# edit deploy/.env: STRIDASH_IMAGE=...:vX.Y.Z
+./scripts/docker-prod.sh pull app
+./scripts/docker-prod.sh up -d
 ```
 
 The app applies pending migrations before starting. Run **one app replica**:

@@ -18,6 +18,8 @@ same Caddy instead of trying to start a second proxy.
   pointing at the VPS **before** you run the script.
 - Inbound TCP 80 and 443 open in both UFW and the VPS provider firewall.
 - The **public** SSH key you want to use for the deployment account.
+- A published Stridash image tag from the `v*` release workflow, for example
+  `ghcr.io/your-github-user/stridash:v0.1.0`.
 
 Caddy obtains the TLS certificate automatically over HTTP/HTTPS. If the domain
 is behind Cloudflare, start with the DNS record set to **DNS only** unless you
@@ -37,17 +39,32 @@ ssh -i ~/.ssh/stridash_vps_ed25519 root@VPS_IP
 
 On the VPS:
 
+Create a tagged release first so the image exists in GHCR, then pass that exact
+image reference:
+
 ```bash
 bash /root/setup_ubuntu_vps.sh \
   /root/stridash_vps_ed25519.pub \
-  stridash.example.com
+  stridash.example.com \
+  ghcr.io/your-github-user/stridash:v0.1.0
 ```
 
-The optional third argument overrides the deployment username; the default is
+The optional fourth argument overrides the deployment username; the default is
 `stridash`:
 
 ```bash
-bash /root/setup_ubuntu_vps.sh /root/key.pub stridash.example.com stridash
+bash /root/setup_ubuntu_vps.sh \
+  /root/key.pub stridash.example.com ghcr.io/your-github-user/stridash:v0.1.0 stridash
+```
+
+For a private GHCR package, either make the package public or let the script
+log in the deployment user with registry credentials supplied in the
+environment:
+
+```bash
+STRIDASH_REGISTRY_USERNAME=your-github-user \
+STRIDASH_REGISTRY_TOKEN=github_pat_... \
+bash /root/setup_ubuntu_vps.sh ... ghcr.io/your-github-user/stridash:v0.1.0
 ```
 
 The script:
@@ -62,17 +79,20 @@ The script:
    TCP/UDP. Existing firewall rules are preserved.
 5. Clones or fast-forwards `https://github.com/tzulberti/stridash.git` into
    `/opt/stridash`.
-6. Creates `/opt/stridash/deploy/.env` with random values for
-   `POSTGRES_PASSWORD`, `STRIDASH_JWT_SECRET` and `STRIDASH_ENC_KEY`, plus the
-   public URL.
-7. Builds the production stack, applies migrations through the container
-   entrypoint, and polls `https://DOMAIN/api/health`.
+6. Creates `/opt/stridash/deploy/.env` with the supplied `STRIDASH_IMAGE`,
+   random values for `POSTGRES_PASSWORD`, `STRIDASH_JWT_SECRET` and
+   `STRIDASH_ENC_KEY`, plus the public URL.
+7. Pulls the published application image, starts the production stack, applies
+   migrations through the container entrypoint, and polls
+   `https://DOMAIN/api/health`.
 8. If another Dockerised Caddy already owns ports 80/443, joins that Caddy's
    network and adds a marked Stridash site block to its host-mounted
    `/etc/caddy/Caddyfile` instead of starting a second Caddy.
 
 If `deploy/.env` already exists, it is preserved only when it targets the same
-domain and no longer contains `change-me` placeholders.
+domain and no longer contains `change-me` placeholders. Rerunning the script
+updates `STRIDASH_IMAGE` to the image argument, which is the intended upgrade
+path.
 
 ## Shared Caddy mode
 
@@ -160,7 +180,9 @@ cd /opt/stridash
 ./scripts/docker-prod.sh logs -f caddy
 
 git pull --ff-only
-./scripts/docker-prod.sh up -d --build
+# edit deploy/.env: STRIDASH_IMAGE=...:vX.Y.Z
+./scripts/docker-prod.sh pull app
+./scripts/docker-prod.sh up -d
 ```
 
 Database migrations run automatically on app startup. Run only **one app

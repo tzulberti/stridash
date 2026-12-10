@@ -84,6 +84,7 @@ See [`docs/roadmap.md`](docs/roadmap.md) for the full plan. Milestone summary:
 - [Data model](docs/data-model.md) — PostgreSQL/Prisma schema and dedup rules
 - [Deployment](docs/deployment.md) — production Compose, TLS and key rotation
 - [Ubuntu VPS bootstrap](scripts/UBUNTU_VPS_SETUP.md) — automated first deployment
+- [Container image releases](.github/ACTIONS.md) — tag-driven GHCR publishing
 - [Strava](docs/strava.md) — OAuth setup, scopes and sync behaviour
 - [Provider ToS risk](docs/provider-tos-risk.md) — per-provider terms/risk notes
 - [Advanced search](docs/advanced-search.md) — query builder and activity API filters
@@ -212,17 +213,21 @@ Server configuration lives in `apps/server/.env` (copy from
 rotation procedure. The Expo app targets the API via `EXPO_PUBLIC_API_URL` —
 set it to your machine's LAN IP to test from a phone.
 
-For a self-hosted production deployment, the included Compose stack builds one
-API + web image and runs it behind Caddy with automatic HTTPS:
+For a self-hosted production deployment, tag a release so GitHub Actions
+publishes the app image, then run that exact image behind Caddy with automatic
+HTTPS:
 
 ```bash
 cp deploy/.env.example deploy/.env
-# edit domain, Postgres password, JWT/encryption secrets
-./scripts/docker-prod.sh up -d --build
+# edit STRIDASH_IMAGE (ghcr.io/your-github-user/stridash:vX.Y.Z),
+# domain, Postgres password, JWT/encryption secrets
+./scripts/docker-prod.sh pull app
+./scripts/docker-prod.sh up -d
 ```
 
 The app applies migrations on startup and only Caddy publishes ports 80/443;
-see [`docs/deployment.md`](docs/deployment.md) for backups, upgrades, and key
+Compose pulls the published image instead of building locally. See
+[`docs/deployment.md`](docs/deployment.md) for backups, upgrades, and key
 rotation.
 
 ## License notes

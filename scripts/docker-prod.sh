@@ -1,16 +1,9 @@
 #!/bin/sh
 set -eu
 
-# Run the production Compose stack with the Node version from .nvmrc.
+# Run the production Compose stack from published container images.
 ROOT=$(unset CDPATH; cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
-
-NODE_VERSION=$(tr -d '[:space:]' < .nvmrc)
-if [ -z "$NODE_VERSION" ]; then
-  echo "Could not read the Node version from .nvmrc" >&2
-  exit 1
-fi
-export NODE_VERSION
 
 # `setup_ubuntu_vps.sh` records whether Stridash owns ports 80/443 (standalone)
 # or joins an existing Caddy network (shared). Existing deployments without the

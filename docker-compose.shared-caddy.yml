@@ -24,11 +24,7 @@ services:
       retries: 10
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        NODE_VERSION: ${NODE_VERSION:?run through scripts/docker-prod.sh}
+    image: ${STRIDASH_IMAGE:?set STRIDASH_IMAGE in deploy/.env}
     restart: unless-stopped
     stop_grace_period: 40s
     depends_on:
