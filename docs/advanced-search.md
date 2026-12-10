@@ -34,8 +34,9 @@ returns the chronological `distancePoints` used by these charts.
 - The four filters are shown by default. Each row can be removed and added back
   from the **Add filter** picker; removing a row clears its value.
 - The date row has the same quick presets as the dashboard: last 7 days,
-  30 days (1m), 365 days (1y) and all. A preset fills the two date fields; press
-  **Search** to apply it.
+  the current calendar month to date (1m), the current calendar year to date
+  (1y), and all. A preset fills the two date fields; press **Search** to apply
+  it.
 - **Search** applies the current form. **Clear filters** resets all values and
   runs an unfiltered search.
 - The distance range is validated client-side (minimum cannot exceed maximum)

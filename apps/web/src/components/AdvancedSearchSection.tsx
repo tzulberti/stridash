@@ -11,6 +11,12 @@ import type {
 import { api } from '../lib/api';
 import { AdvancedSearchCharts } from './AdvancedSearchCharts';
 import {
+  activeDatePreset as datePresetForRange,
+  datePresetRange,
+  SEARCH_DATE_PRESETS,
+  type DatePresetId,
+} from '../lib/date-presets';
+import {
   FEED_TYPES,
   TYPE_EMOJI,
   fmtDate,
@@ -31,7 +37,6 @@ interface GearOption {
 const FILTERS = ['date', 'types', 'gear', 'distance'] as const;
 type FilterId = (typeof FILTERS)[number];
 const NO_GEAR_VALUE = '__none__';
-const DATE_PRESETS = [7, 30, 365] as const;
 
 interface SearchFilters {
   from: string;
@@ -205,17 +210,10 @@ export function AdvancedSearchSection(props: {
       (a, b) => (rank.get(a.type) ?? FEED_TYPES.length) - (rank.get(b.type) ?? FEED_TYPES.length),
     );
   }, [summary]);
-  const activeDatePreset = useMemo((): number | null | undefined => {
-    if (!filters.from && !filters.to) return null;
-    const today = new Date().toISOString().slice(0, 10);
-    if (filters.to !== today) return undefined;
-    for (const days of DATE_PRESETS) {
-      if (filters.from === new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)) {
-        return days;
-      }
-    }
-    return undefined;
-  }, [filters.from, filters.to]);
+  const activeDatePreset = useMemo(
+    () => datePresetForRange(filters.from, filters.to, SEARCH_DATE_PRESETS),
+    [filters.from, filters.to],
+  );
 
   const execute = useCallback(
     async (
@@ -265,17 +263,13 @@ export function AdvancedSearchSection(props: {
     setFilters((prev) => ({ ...prev, [key]: value }));
   }
 
-  function applyDatePreset(days: number | null): void {
-    if (days === null) {
+  function applyDatePreset(preset: DatePresetId | null): void {
+    if (preset === null) {
       setFilters((prev) => ({ ...prev, from: '', to: '' }));
       return;
     }
-    const today = new Date().toISOString().slice(0, 10);
-    setFilters((prev) => ({
-      ...prev,
-      from: new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10),
-      to: today,
-    }));
+    const next = datePresetRange(preset);
+    setFilters((prev) => ({ ...prev, from: next.from, to: next.to }));
   }
 
   function toggleType(ty: ActivityType): void {
@@ -326,14 +320,14 @@ export function AdvancedSearchSection(props: {
         {active.includes('date') && (
           <FilterRow id="date" onRemove={remove}>
             <div className="date-presets">
-              {DATE_PRESETS.map((days) => (
+              {SEARCH_DATE_PRESETS.map((preset) => (
                 <button
-                  key={days}
+                  key={preset}
                   type="button"
-                  className={`btn ghost small ${activeDatePreset === days ? 'active' : ''}`}
-                  onClick={() => applyDatePreset(days)}
+                  className={`btn ghost small ${activeDatePreset === preset ? 'active' : ''}`}
+                  onClick={() => applyDatePreset(preset)}
                 >
-                  {days === 365 ? '1y' : days === 30 ? '1m' : '7d'}
+                  {preset}
                 </button>
               ))}
               <button

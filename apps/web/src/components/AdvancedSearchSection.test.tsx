@@ -285,14 +285,18 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
-    for (const [label, days] of [
-      ['7d', 7],
-      ['1m', 30],
-      ['1y', 365],
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+      .toISOString()
+      .slice(0, 10);
+    const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString().slice(0, 10);
+    for (const [label, from] of [
+      ['7d', new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10)],
+      ['1m', monthStart],
+      ['1y', yearStart],
     ] as const) {
       fireEvent.click(screen.getByRole('button', { name: label }));
-      const today = new Date().toISOString().slice(0, 10);
-      const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
       fireEvent.click(screen.getByRole('button', { name: 'Search' }));
       await waitFor(() =>
         expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {

@@ -45,6 +45,12 @@ import {
   type Route,
   type Unit,
 } from './lib/format';
+import {
+  activeDatePreset,
+  DASHBOARD_DATE_PRESETS,
+  datePresetRange,
+  type DatePresetId,
+} from './lib/date-presets';
 import { setLang, localeOf, LANGUAGES, t, type Lang } from './lib/i18n/index';
 
 /** Filters the page boots with — parsed once from ?from&to&body&sleep&daily.
@@ -258,27 +264,21 @@ export default function App() {
     [range],
   );
 
-  /** preset chips: exact-match highlight (from = today − days, to = today);
-   * null = "all", undefined = custom dates don't map to a preset */
-  const activePreset = useMemo((): number | null | undefined => {
-    if (!fromDate && !toDate) return null; // "all"
-    const today = new Date().toISOString().slice(0, 10);
-    if (toDate !== today) return undefined; // custom range
-    for (const d of [7, 30, 90, 365]) {
-      if (fromDate === new Date(Date.now() - d * 86_400_000).toISOString().slice(0, 10)) return d;
-    }
-    return undefined;
-  }, [fromDate, toDate]);
+  /** preset chips: exact-match highlight; null = "all", undefined = custom */
+  const activePreset = useMemo(
+    () => activeDatePreset(fromDate, toDate, DASHBOARD_DATE_PRESETS),
+    [fromDate, toDate],
+  );
 
-  function applyPreset(days: number | null): void {
-    if (days === null) {
+  function applyPreset(preset: DatePresetId | null): void {
+    if (preset === null) {
       setFromDate('');
       setToDate('');
       return;
     }
-    const today = new Date().toISOString().slice(0, 10);
-    setToDate(today);
-    setFromDate(new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10));
+    const next = datePresetRange(preset);
+    setToDate(next.to);
+    setFromDate(next.from);
   }
 
   function openActivity(id: string): void {

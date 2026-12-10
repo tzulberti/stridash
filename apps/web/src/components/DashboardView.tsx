@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Activity, Measurement } from '@stridash/types';
 import { t, type MsgKey } from '../lib/i18n/index';
+import { DASHBOARD_DATE_PRESETS, type DatePresetId } from '../lib/date-presets';
 import {
   TYPE_EMOJI,
   fmtDate,
@@ -149,8 +150,8 @@ export function DashboardView(props: {
   token: string;
   onMeasurementSaved: () => void;
   error: string | null;
-  activePreset: number | null | undefined;
-  applyPreset: (d: number | null) => void;
+  activePreset: DatePresetId | null | undefined;
+  applyPreset: (preset: DatePresetId | null) => void;
   fromDate: string;
   setFromDate: (v: string) => void;
   toDate: string;
@@ -229,13 +230,13 @@ export function DashboardView(props: {
 
       <div className="range-bar">
         <span className="range-label">{t('dash.range')}</span>
-        {[7, 30, 90, 365].map((d) => (
+        {DASHBOARD_DATE_PRESETS.map((preset) => (
           <button
-            key={d}
-            className={`btn ghost small ${activePreset === d ? 'active' : ''}`}
-            onClick={() => applyPreset(d)}
+            key={preset}
+            className={`btn ghost small ${activePreset === preset ? 'active' : ''}`}
+            onClick={() => applyPreset(preset)}
           >
-            {d === 365 ? '1y' : `${d}d`}
+            {preset}
           </button>
         ))}
         <button

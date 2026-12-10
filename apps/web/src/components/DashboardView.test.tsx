@@ -10,6 +10,7 @@ import {
 import type { ConnectionRow } from './ConnectionsSection';
 import { setLang } from '../lib/i18n/index';
 import { setLocale, setUnit } from '../lib/format';
+import type { DatePresetId } from '../lib/date-presets';
 
 const latest = {
   measuredAt: '2026-11-26T07:00:00.000Z',
@@ -85,7 +86,7 @@ const baseProps = {
   token: 'tok',
   onMeasurementSaved: vi.fn(),
   error: null as string | null,
-  activePreset: 7 as number | null | undefined,
+  activePreset: '7d' as DatePresetId | null | undefined,
   applyPreset: vi.fn(),
   fromDate: '',
   setFromDate: vi.fn(),
@@ -171,9 +172,11 @@ describe('DashboardView', () => {
     expect(baseProps.openActivity).toHaveBeenCalledWith('a1');
 
     fireEvent.click(screen.getByRole('button', { name: '7d' }));
-    expect(baseProps.applyPreset).toHaveBeenCalledWith(7);
+    expect(baseProps.applyPreset).toHaveBeenCalledWith('7d');
+    fireEvent.click(screen.getByRole('button', { name: '1m' }));
+    expect(baseProps.applyPreset).toHaveBeenCalledWith('1m');
     fireEvent.click(screen.getByRole('button', { name: '1y' }));
-    expect(baseProps.applyPreset).toHaveBeenCalledWith(365);
+    expect(baseProps.applyPreset).toHaveBeenCalledWith('1y');
     fireEvent.click(screen.getByRole('button', { name: 'all' }));
     expect(baseProps.applyPreset).toHaveBeenCalledWith(null);
   });
