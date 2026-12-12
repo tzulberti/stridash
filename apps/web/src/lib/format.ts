@@ -70,6 +70,19 @@ export function fmtDate(iso: string | undefined): string {
     ? new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
     : '—';
 }
+/** Same as fmtDate, with the weekday spelled out for activity headers. */
+export function fmtDateWeekday(iso: string | undefined): string {
+  return iso
+    ? new Date(iso).toLocaleString(locale, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '—';
+}
 /** Time-only label in the viewer's local timezone. */
 export function fmtTime(iso: string): string {
   return new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });

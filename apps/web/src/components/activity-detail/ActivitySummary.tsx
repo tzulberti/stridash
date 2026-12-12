@@ -1,6 +1,6 @@
 import {
   TYPE_EMOJI,
-  fmtDate,
+  fmtDateWeekday,
   fmtKm,
   fmtMin,
   fmtPace,
@@ -166,7 +166,7 @@ export function ActivitySummary({
             {TYPE_EMOJI[act.type] ?? '⌚'} {act.headline}
           </h2>
           <p className="activity-meta">
-            <span>{fmtDate(act.startTime)}</span>
+            <span>{fmtDateWeekday(act.startTime)}</span>
             {deviceName ? (
               <>
                 <span aria-hidden="true">·</span>
