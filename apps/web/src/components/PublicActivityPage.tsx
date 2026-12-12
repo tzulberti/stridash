@@ -179,7 +179,7 @@ export function PublicActivityPage({ shareId }: { shareId: string }) {
         resyncMsg={null}
         onResync={() => undefined}
       />
-      <ActivityRouteReplay series={rows?.[0]?.series ?? null} />
+      <ActivityRouteReplay series={rows?.[0]?.series ?? null} activityType={act.type} />
       <ActivityWeatherSection
         weather={(act.weather as ActivityWeather | null | undefined) ?? null}
       />

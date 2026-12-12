@@ -367,6 +367,7 @@ export const es: Record<MsgKey, string> = {
   'detail.stopSharing': 'Dejar de compartir',
   'detail.shareHint': 'Cualquiera con este enlace puede ver la actividad sin iniciar sesión.',
   'detail.kmMarkers': 'Mostrar marcas de km',
+  'detail.markerInterval': 'Intervalo de marcas',
   'detail.zoom': 'Zoom',
   'detail.zoomIn': 'Acercar',
   'detail.zoomOut': 'Alejar',

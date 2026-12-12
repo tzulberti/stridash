@@ -14,6 +14,18 @@ describe('RouteMap km markers', () => {
     expect(container.querySelectorAll('.route-km-marker')).toHaveLength(2);
   });
 
+  it('supports a 5 km marker interval', () => {
+    const longRoute = {
+      latDeg: Array.from({ length: 13 }, (_, i) => 1.29 + i * 0.0001),
+      lngDeg: Array.from({ length: 13 }, (_, i) => 103.8 + i * 0.0001),
+      distanceM: Array.from({ length: 13 }, (_, i) => i * 1000),
+    };
+    const { container } = render(<RouteMap {...longRoute} markerIntervalKm={5} />);
+    expect(container.querySelectorAll('.route-km-marker')).toHaveLength(2);
+    expect(container.textContent).toContain('5');
+    expect(container.textContent).toContain('10');
+  });
+
   it('hides markers when the option is disabled', () => {
     const { container, rerender } = render(<RouteMap {...route} />);
     expect(container.querySelectorAll('.route-km-marker')).toHaveLength(2);

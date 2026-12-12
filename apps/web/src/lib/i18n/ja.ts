@@ -367,6 +367,7 @@ export const ja: Record<MsgKey, string> = {
   'detail.stopSharing': '共有を停止',
   'detail.shareHint': 'このリンクを知っている人は、サインインせずにアクティビティを閲覧できます。',
   'detail.kmMarkers': 'kmマーカーを表示',
+  'detail.markerInterval': 'マーカー間隔',
   'detail.zoom': 'ズーム',
   'detail.zoomIn': '拡大',
   'detail.zoomOut': '縮小',

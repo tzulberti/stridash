@@ -831,6 +831,21 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.route-marker-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.route-marker-controls select {
+  padding: 4px 7px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+}
 .route-toggle {
   display: inline-flex;
   align-items: center;

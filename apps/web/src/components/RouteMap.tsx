@@ -46,8 +46,11 @@ function simplifyRoute(samples: RouteSample[]): RouteSample[] {
   return Array.from({ length: MAX_ROUTE_POINTS }, (_, i) => samples[Math.round(i * step)]!);
 }
 
-/** Interpolate one marker per whole kilometre along the distance stream. */
-function kmMarkers(samples: RouteSample[]): Array<{ km: number; lat: number; lng: number }> {
+/** Interpolate one marker per whole interval along the distance stream. */
+function kmMarkers(
+  samples: RouteSample[],
+  intervalKm: number,
+): Array<{ km: number; lat: number; lng: number }> {
   const withDistance = samples.filter(
     (sample): sample is RouteSample & { distanceM: number } => sample.distanceM !== null,
   );
@@ -55,8 +58,9 @@ function kmMarkers(samples: RouteSample[]): Array<{ km: number; lat: number; lng
   if (last == null) return [];
 
   const markers: Array<{ km: number; lat: number; lng: number }> = [];
+  const stepKm = Math.max(1, Math.round(intervalKm));
   let cursor = 0;
-  for (let km = 1; km * 1000 <= last; km++) {
+  for (let km = stepKm; km * 1000 <= last; km += stepKm) {
     const target = km * 1000;
     while (cursor < withDistance.length && withDistance[cursor]!.distanceM < target) cursor++;
     const next = withDistance[cursor];
@@ -108,6 +112,7 @@ export function RouteMap({
   lngDeg,
   distanceM,
   showKmMarkers = true,
+  markerIntervalKm = 1,
   marker = null,
   zoomOffset = 0,
 }: {
@@ -115,6 +120,8 @@ export function RouteMap({
   lngDeg?: number[];
   distanceM?: number[];
   showKmMarkers?: boolean;
+  /** Spacing between route distance markers, in kilometres. */
+  markerIntervalKm?: number;
   /** Optional moving position marker (used by the race replay). */
   marker?: { lat: number; lng: number } | null;
   /** Extra zoom steps beyond the zoom that fits the whole route. */
@@ -126,8 +133,8 @@ export function RouteMap({
   );
   const points = useMemo(() => simplifyRoute(samples), [samples]);
   const markers = useMemo(
-    () => (showKmMarkers ? kmMarkers(samples) : []),
-    [samples, showKmMarkers],
+    () => (showKmMarkers ? kmMarkers(samples, markerIntervalKm) : []),
+    [samples, showKmMarkers, markerIntervalKm],
   );
   // Zooming follows the replay marker so the current position stays centred.
   const focus = zoomOffset > 0 ? marker : null;

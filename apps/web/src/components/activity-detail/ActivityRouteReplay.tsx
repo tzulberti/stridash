@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { ActivityType } from '@stridash/types';
 import { fmtElapsed } from '../../lib/chart';
 import { fmtKm, fmtPace, metersPerUnit } from '../../lib/format';
 import { t } from '../../lib/i18n/index';
@@ -80,8 +81,16 @@ function valueAt(values: number[] | undefined, index: number): number | null {
 }
 
 /** Animated route replay with a live stamina/pace/heart-rate panel. */
-export function ActivityRouteReplay({ series }: { series: Series | null }) {
+export function ActivityRouteReplay({
+  series,
+  activityType,
+}: {
+  series: Series | null;
+  activityType?: ActivityType;
+}) {
+  const defaultMarkerInterval = activityType === 'RIDE' || activityType === 'VIRTUAL_RIDE' ? 5 : 1;
   const [showKmMarkers, setShowKmMarkers] = useState(true);
+  const [markerIntervalKm, setMarkerIntervalKm] = useState(defaultMarkerInterval);
   const [playing, setPlaying] = useState(false);
   const [playheadMs, setPlayheadMs] = useState(0);
   const [speed, setSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(200);
@@ -96,7 +105,9 @@ export function ActivityRouteReplay({ series }: { series: Series | null }) {
     setPlaying(false);
     setPlayheadMs(0);
     setZoomOffset(0);
-  }, [series]);
+    setShowKmMarkers(true);
+    setMarkerIntervalKm(defaultMarkerInterval);
+  }, [series, defaultMarkerInterval]);
 
   useEffect(() => {
     if (!playing) return;
@@ -143,14 +154,26 @@ export function ActivityRouteReplay({ series }: { series: Series | null }) {
     <section className="route-section">
       <div className="route-head">
         <h3>{t('detail.route')}</h3>
-        <label className="route-toggle">
-          <input
-            type="checkbox"
-            checked={showKmMarkers}
-            onChange={(e) => setShowKmMarkers(e.target.checked)}
-          />
-          {t('detail.kmMarkers')}
-        </label>
+        <div className="route-marker-controls">
+          <label className="route-toggle">
+            <input
+              type="checkbox"
+              checked={showKmMarkers}
+              onChange={(e) => setShowKmMarkers(e.target.checked)}
+            />
+            {t('detail.kmMarkers')}
+          </label>
+          {showKmMarkers ? (
+            <select
+              value={markerIntervalKm}
+              aria-label={t('detail.markerInterval')}
+              onChange={(e) => setMarkerIntervalKm(Number(e.target.value))}
+            >
+              <option value={1}>1 km</option>
+              <option value={5}>5 km</option>
+            </select>
+          ) : null}
+        </div>
       </div>
       <div className={`race-layout ${canReplay ? '' : 'race-layout-static'}`}>
         <div className="race-map">
@@ -182,6 +205,7 @@ export function ActivityRouteReplay({ series }: { series: Series | null }) {
             lngDeg={series?.lngDeg}
             distanceM={series?.distanceM}
             showKmMarkers={showKmMarkers}
+            markerIntervalKm={markerIntervalKm}
             marker={marker}
             zoomOffset={zoomOffset}
           />

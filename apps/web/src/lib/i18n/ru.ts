@@ -366,6 +366,7 @@ export const ru: Record<MsgKey, string> = {
   'detail.stopSharing': 'Прекратить публикацию',
   'detail.shareHint': 'Любой, у кого есть эта ссылка, может просмотреть активность без входа.',
   'detail.kmMarkers': 'Показывать отметки км',
+  'detail.markerInterval': 'Интервал отметок',
   'detail.zoom': 'Масштаб',
   'detail.zoomIn': 'Приблизить',
   'detail.zoomOut': 'Отдалить',

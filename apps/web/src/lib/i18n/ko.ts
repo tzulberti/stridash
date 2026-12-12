@@ -365,6 +365,7 @@ export const ko: Record<MsgKey, string> = {
   'detail.stopSharing': '공유 중지',
   'detail.shareHint': '이 링크를 가진 사람은 로그인하지 않고도 활동을 볼 수 있습니다.',
   'detail.kmMarkers': 'km 마커 표시',
+  'detail.markerInterval': '마커 간격',
   'detail.zoom': '확대/축소',
   'detail.zoomIn': '확대',
   'detail.zoomOut': '축소',

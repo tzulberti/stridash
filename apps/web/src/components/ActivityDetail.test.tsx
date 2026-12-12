@@ -186,7 +186,12 @@ describe('ActivityDetail', () => {
     await screen.findByText(/Morning Ride/);
 
     const checkbox = screen.getByRole('checkbox', { name: 'Show km markers' }) as HTMLInputElement;
+    const interval = screen.getByLabelText('Marker interval') as HTMLSelectElement;
     expect(checkbox.checked).toBe(true);
+    // rides default to 5 km markers; this 2 km fixture has none
+    expect(interval.value).toBe('5');
+    expect(document.querySelectorAll('.route-km-marker')).toHaveLength(0);
+    fireEvent.change(interval, { target: { value: '1' } });
     expect(document.querySelectorAll('.route-km-marker')).toHaveLength(2);
     fireEvent.click(checkbox);
     expect(checkbox.checked).toBe(false);
@@ -325,7 +330,9 @@ describe('ActivityDetail', () => {
     await screen.findByText(/Morning Ride/);
 
     await screen.findByRole('option', { name: /Other Ride/ });
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'a2' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Compare with…' }), {
+      target: { value: 'a2' },
+    });
 
     expect(await screen.findByRole('heading', { name: 'Compare' })).toBeTruthy();
     expect((await screen.findAllByText(/Other Ride/)).length).toBeGreaterThan(0);

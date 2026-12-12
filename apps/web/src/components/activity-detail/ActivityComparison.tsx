@@ -32,7 +32,11 @@ export function ActivityComparison({
     <section>
       <h3>{t('compare.title')}</h3>
       <div className="cmp-pick-row">
-        <select value={compareId} onChange={(e) => setCompareId(e.target.value)}>
+        <select
+          value={compareId}
+          onChange={(e) => setCompareId(e.target.value)}
+          aria-label={t('compare.pick')}
+        >
           <option value="">{t('compare.pick')}</option>
           {similar.map((s) => (
             <option key={s.id} value={s.id}>

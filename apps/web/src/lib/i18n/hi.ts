@@ -365,6 +365,7 @@ export const hi: Record<MsgKey, string> = {
   'detail.stopSharing': 'साझा करना बंद करें',
   'detail.shareHint': 'इस लिंक वाला कोई भी व्यक्ति साइन इन किए बिना गतिविधि देख सकता है।',
   'detail.kmMarkers': 'किमी मार्कर दिखाएँ',
+  'detail.markerInterval': 'मार्कर अंतराल',
   'detail.zoom': 'ज़ूम',
   'detail.zoomIn': 'ज़ूम इन करें',
   'detail.zoomOut': 'ज़ूम आउट करें',

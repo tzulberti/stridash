@@ -88,7 +88,7 @@ export function ActivityDetail({
         onResync={() => void resyncActivity()}
       />
       <ActivityShareControl id={id} token={token} />
-      <ActivityRouteReplay series={rows?.[0]?.series ?? null} />
+      <ActivityRouteReplay series={rows?.[0]?.series ?? null} activityType={act.type} />
       <ActivityWeatherSection weather={weather} />
       <ActivitySplits splits={splits} />
       <ActivityComparison act={act} comparison={comparison} />

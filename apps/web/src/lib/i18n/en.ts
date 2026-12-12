@@ -163,6 +163,7 @@ export const en = {
   'detail.stopSharing': 'Stop sharing',
   'detail.shareHint': 'Anyone with this link can view this activity without signing in.',
   'detail.kmMarkers': 'Show km markers',
+  'detail.markerInterval': 'Marker interval',
   'detail.zoom': 'Zoom',
   'detail.zoomIn': 'Zoom in',
   'detail.zoomOut': 'Zoom out',

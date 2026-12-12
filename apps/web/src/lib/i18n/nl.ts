@@ -369,6 +369,7 @@ export const nl: Record<MsgKey, string> = {
   'detail.stopSharing': 'Delen stoppen',
   'detail.shareHint': 'Iedereen met deze link kan de activiteit bekijken zonder in te loggen.',
   'detail.kmMarkers': 'Km-markeringen tonen',
+  'detail.markerInterval': 'Markeringsinterval',
   'detail.zoom': 'Zoom',
   'detail.zoomIn': 'Inzoomen',
   'detail.zoomOut': 'Uitzoomen',

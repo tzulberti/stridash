@@ -360,6 +360,7 @@ export const zh: Record<MsgKey, string> = {
   'detail.stopSharing': '停止分享',
   'detail.shareHint': '任何拥有此链接的人无需登录即可查看活动。',
   'detail.kmMarkers': '显示公里标记',
+  'detail.markerInterval': '标记间隔',
   'detail.zoom': '缩放',
   'detail.zoomIn': '放大',
   'detail.zoomOut': '缩小',
