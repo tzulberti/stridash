@@ -20,21 +20,34 @@ const VERIFY_PATH = '/userprofile-service/socialProfile';
 const LIST_PATH = '/activitylist-service/activities/search/activities';
 const FIT_PATH = '/download-service/files/activity';
 
+function connectapiHeaders(bearer: string): Record<string, string> {
+  return {
+    Authorization: `Bearer ${bearer}`,
+    Accept: 'application/json',
+    'User-Agent': NATIVE_API_UA,
+    'x-garmin-user-agent': NATIVE_X_GARMIN_UA,
+    'DI-Backend': 'connectapi.garmin.com',
+  };
+}
+
 async function connectapiGet(
   path: string,
   bearer: string,
 ): Promise<{ status: number; json: unknown }> {
   const res = await fetch(`${CONNECTAPI_BASE}${path}`, {
-    headers: {
-      Authorization: `Bearer ${bearer}`,
-      Accept: 'application/json',
-      'User-Agent': NATIVE_API_UA,
-      'x-garmin-user-agent': NATIVE_X_GARMIN_UA,
-      'DI-Backend': 'connectapi.garmin.com',
-    },
+    headers: connectapiHeaders(bearer),
     signal: AbortSignal.timeout(30_000),
   });
   return { status: res.status, json: res.status === 204 ? {} : await res.json().catch(() => null) };
+}
+
+async function connectapiPut(path: string, bearer: string): Promise<number> {
+  const res = await fetch(`${CONNECTAPI_BASE}${path}`, {
+    method: 'PUT',
+    headers: connectapiHeaders(bearer),
+    signal: AbortSignal.timeout(30_000),
+  });
+  return res.status;
 }
 
 export interface GarminProfile {
@@ -110,6 +123,25 @@ export async function listGearActivities(
   return (json as { activityId?: number | string }[])
     .filter((r) => r && r.activityId !== undefined)
     .map((r) => ({ activityId: r.activityId as number | string }));
+}
+
+/** Link one gear item to an activity (same endpoint the Connect web client
+ * uses). Returns nothing; a non-2xx response becomes a provider error. */
+export async function linkGearToActivity(
+  bearer: string,
+  gearUuid: string,
+  activityId: string,
+): Promise<void> {
+  const status = await connectapiPut(
+    `/gear-service/gear/link/${encodeURIComponent(gearUuid)}/activity/${encodeURIComponent(activityId)}`,
+    bearer,
+  );
+  if (status < 200 || status >= 300) {
+    throw new GarminError(
+      'CONNECTION',
+      `Garmin gear link for ${activityId} returned HTTP ${status}`,
+    );
+  }
 }
 
 /** The user's registered devices (watches, sensors, scales) from the

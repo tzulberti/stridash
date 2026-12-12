@@ -333,6 +333,9 @@ bearer:
   use**; the per-activity variant `GET /gear-service/activity/v2/{id}`
   answers `[]` unreliably (empty even for gear-linked activities), and
   the legacy `filterGear?activityId=` 404s.
+- `PUT /gear-service/gear/link/{gearUuid}/activity/{activityId}` — attach
+  gear to an activity with an empty body. Stridash uses this only for
+  explicit operator/support actions, not during normal sync.
 - `GET /gear-service/gear/stats/{uuid}` — totals (legacy, unused here —
   the v2 list already carries usage counters).
 - `GET /gear-service/gear/user/{profilePk}/activityTypes` — default gear

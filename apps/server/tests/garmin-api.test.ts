@@ -5,6 +5,7 @@ import {
   getBloodPressureRange,
   getProfile,
   getWeightRange,
+  linkGearToActivity,
   listActivities,
   listDevices,
   listGear,
@@ -89,6 +90,25 @@ describe('Garmin API payloads', () => {
         partNumber: '010-1',
       },
     ]);
+  });
+
+  it('links gear to an activity with a PUT request', async () => {
+    const fetchMock = vi.fn(async () => new Response('', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await linkGearToActivity('token', 'gear-1', '42');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://connectapi.garmin.com/gear-service/gear/link/gear-1/activity/42',
+      expect.objectContaining({ method: 'PUT' }),
+    );
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 409 })),
+    );
+    await expect(linkGearToActivity('token', 'gear-1', '42')).rejects.toMatchObject({
+      kind: 'CONNECTION',
+      message: 'Garmin gear link for 42 returned HTTP 409',
+    });
   });
 
   it('synthesizes the row + device from an activity detail', async () => {
