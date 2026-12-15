@@ -38,7 +38,7 @@ logical parts:
    - `refreshToken()` where the provider uses OAuth (Strava)
    or handles session-scrape auth (Garmin, Omron — unofficial APIs).
 3. **Scheduler.** `services/sync-scheduler.ts` runs when
-   `STRIDASH_SYNC_INTERVAL_MS > 0` (default 15 minutes; `0` disables it).
+   `STRIDASH_SYNC_INTERVAL_MS > 0` (default 6 hours; `0` disables it).
    Each tick claims up to `STRIDASH_SYNC_BATCH_SIZE` active, due connections
    oldest-first and hands them to the same queue as manual syncs. The DB
    `sync_started_at` lock keeps replicas from double-running a connection, and

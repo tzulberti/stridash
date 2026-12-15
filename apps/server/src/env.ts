@@ -107,13 +107,13 @@ const envSchema = z
     /**
      * Background sync interval for active connections. Connections whose
      * `lastSyncedAt` is older than this are queued automatically; `0` disables
-     * the scheduler (manual sync only). Default: 15 minutes.
+     * the scheduler (manual sync only). Default: 6 hours.
      */
     STRIDASH_SYNC_INTERVAL_MS: z.coerce
       .number()
       .int()
       .nonnegative()
-      .default(15 * 60 * 1000),
+      .default(6 * 60 * 60 * 1000),
     /** Max connections claimed per scheduler tick (default 10). */
     STRIDASH_SYNC_BATCH_SIZE: z.coerce.number().int().positive().default(10),
 

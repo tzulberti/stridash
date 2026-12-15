@@ -291,7 +291,7 @@ Sync: `services/garmin-wellness.ts` runs after every Garmin activity sync
 2022-01-01 (Garmin answers 0 rows before the first device sync) and enriches
 the latest 45 nights with the rich dailySleepData endpoint. Once both sleep
 and daily streams exist, routine syncs refresh only the latest 7 days and
-enrich the latest 3 nights, keeping the 15-minute scheduler cheap.
+enrich the latest 3 nights, keeping routine scheduled syncs cheap.
 
 ## Weight/body composition + blood pressure (2026-11)
 

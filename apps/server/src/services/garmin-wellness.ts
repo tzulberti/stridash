@@ -8,7 +8,7 @@
  * seconds, awake counts, sleep stress, per-subscore feedback) is merged in
  * for the most recent 45 nights on the first backfill and only the last few
  * nights on routine syncs. Routine syncs also refresh just a 7-day range so
- * the 15-minute scheduler does not re-download years of history every tick.
+ * the background scheduler does not re-download years of history every tick.
  */
 
 import { prisma } from '../db.js';
@@ -80,8 +80,8 @@ export async function syncGarminWellness(
     const bearer = await ensureGarminTokens(env, connection);
 
     // Full history is fetched only until both streams have been seeded.
-    // After that, routine 15-minute syncs only refresh a recent window so we
-    // do not re-download years of Garmin wellness data every tick.
+    // After that, routine syncs only refresh a recent window so we do not
+    // re-download years of Garmin wellness data every tick.
     const earliestSleep = await prisma.sleepSession.findFirst({
       where: { userId: connection.userId, provider: 'GARMIN' },
       orderBy: { dateKey: 'asc' },

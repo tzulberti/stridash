@@ -799,7 +799,7 @@ refresh, retry/backoff and "new ride" notifications. Keep it out of the
 request path.
 
 **Landed 2026-11-27:** `services/sync-scheduler.ts` runs an interval tick
-(`STRIDASH_SYNC_INTERVAL_MS`, default 15 minutes; `0` disables) that claims up
+(`STRIDASH_SYNC_INTERVAL_MS`, default 6 hours; `0` disables) that claims up
 to `STRIDASH_SYNC_BATCH_SIZE` active, due connections oldest-first, then hands
 them to the existing queue. The per-connection DB lock is still the
 cross-replica mutex; stale claims are taken over and regression tests cover
