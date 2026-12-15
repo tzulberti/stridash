@@ -6,8 +6,9 @@
  *  - /usersummary-service/v2/dailysummaries           steps/floors/cal/HR/IM/stress/battery
  * The per-day /sleep-service/sleep/dailySleepData call (much richer: nap
  * seconds, awake counts, sleep stress, per-subscore feedback) is merged in
- * for the most recent 45 nights, so steady-state syncs stay detailed while
- * history backfills stay cheap (2 range requests per 28 days).
+ * for the most recent 45 nights on the first backfill and only the last few
+ * nights on routine syncs. Routine syncs also refresh just a 7-day range so
+ * the 15-minute scheduler does not re-download years of history every tick.
  */
 
 import { prisma } from '../db.js';
@@ -17,7 +18,11 @@ import { ensureGarminTokens, type GarminConnectionLike } from './garmin-tokens.j
 import type { Env } from '../env.js';
 
 const CHUNK_DAYS = 28;
-/** nights also fetched with the full detail endpoint */
+/** Full-history backfill runs once; routine syncs only refresh this window. */
+const RECENT_SYNC_DAYS = 7;
+/** nights fetched with the full per-day detail endpoint on routine syncs */
+const RECENT_DETAIL_DAYS = 3;
+/** initial backfill enrichment window */
 const DETAIL_RECENT_DAYS = 45;
 
 export type GarminWellnessResult = {
@@ -74,8 +79,9 @@ export async function syncGarminWellness(
   try {
     const bearer = await ensureGarminTokens(env, connection);
 
-    // Backfill start: the oldest row we already have, else deep past for the
-    // first run — Garmin simply answers zero rows past the device's history.
+    // Full history is fetched only until both streams have been seeded.
+    // After that, routine 15-minute syncs only refresh a recent window so we
+    // do not re-download years of Garmin wellness data every tick.
     const earliestSleep = await prisma.sleepSession.findFirst({
       where: { userId: connection.userId, provider: 'GARMIN' },
       orderBy: { dateKey: 'asc' },
@@ -86,14 +92,14 @@ export async function syncGarminWellness(
       orderBy: { dateKey: 'asc' },
       select: { dateKey: true },
     });
-    const existingKeys = [earliestSleep?.dateKey, earliestDay?.dateKey]
-      .filter((k): k is string => !!k)
-      .sort();
-    const startStr = existingKeys[0] ?? '2022-01-01';
-
+    const initialBackfill = !earliestSleep || !earliestDay;
     const today = iso(new Date()); // "today" in UTC; the wearer's local night
     // for the current morning is keyed by yesterday's calendarDate anyway,
     // and today's partial day costs one day at most
+    const startStr = initialBackfill
+      ? '2022-01-01'
+      : iso(addDays(new Date(`${today}T00:00:00.000Z`), -RECENT_SYNC_DAYS));
+
     const chunks: [string, string][] = [];
     for (let s = startStr; s <= today; s = addDaysStr(s, CHUNK_DAYS)) {
       const e = addDaysStr(s, CHUNK_DAYS - 1) > today ? today : addDaysStr(s, CHUNK_DAYS - 1);
@@ -129,7 +135,8 @@ export async function syncGarminWellness(
     }
 
     // ── enrich the most recent nights with the full detail endpoint ──
-    for (let d = addDaysStr(today, -DETAIL_RECENT_DAYS); d <= today; d = addDaysStr(d, 1)) {
+    const detailDays = initialBackfill ? DETAIL_RECENT_DAYS : RECENT_DETAIL_DAYS;
+    for (let d = addDaysStr(today, -detailDays); d <= today; d = addDaysStr(d, 1)) {
       let detail: Record<string, unknown> | null;
       try {
         detail = await getSleepDay(bearer, d);

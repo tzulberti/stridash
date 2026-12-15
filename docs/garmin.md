@@ -287,9 +287,11 @@ The DI (native API) bearer ALSO answers the wellness tier. Verified live:
   answered with the DI token (kept unused: dailysummaries covers it).
 
 Sync: `services/garmin-wellness.ts` runs after every Garmin activity sync
-(separate `WELLNESS` sync_logs row). Backfill starts at the oldest stored
-dateKey (first run: 2022-01-01; Garmin answers 0 rows before the first
-device sync). Recent 45 nights always get the rich dailySleepData pass.
+(separate `WELLNESS` sync_logs row). The first run seeds both streams from
+2022-01-01 (Garmin answers 0 rows before the first device sync) and enriches
+the latest 45 nights with the rich dailySleepData endpoint. Once both sleep
+and daily streams exist, routine syncs refresh only the latest 7 days and
+enrich the latest 3 nights, keeping the 15-minute scheduler cheap.
 
 ## Weight/body composition + blood pressure (2026-11)
 

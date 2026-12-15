@@ -135,8 +135,9 @@ beforeEach(() => {
 // ─── Happy path ──────────────────────────────────────────────────────────────
 
 describe('syncGarminWellness', () => {
-  it('upserts sleep + daily ranges and enriches the current night', async () => {
+  it('upserts sleep + daily recent ranges and enriches recent nights', async () => {
     const result = await syncGarminWellness(env, connection);
+    const recentStart = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
 
     expect(result).toMatchObject({
       status: 'OK',
@@ -147,8 +148,9 @@ describe('syncGarminWellness', () => {
       skipped: 0,
       failedChunks: 0,
     });
-    expect(getSleepStatsRange).toHaveBeenCalledWith('bearer', today, today);
-    expect(getDailySummaries).toHaveBeenCalledWith('bearer', today, today);
+    expect(getSleepStatsRange).toHaveBeenCalledWith('bearer', recentStart, today);
+    expect(getDailySummaries).toHaveBeenCalledWith('bearer', recentStart, today);
+    expect(getSleepDay).toHaveBeenCalledTimes(4); // today − 3 through today
     expect(prisma.sleepSession.upsert).toHaveBeenCalledTimes(2);
     expect(prisma.dailyWellness.upsert).toHaveBeenCalledTimes(1);
 
@@ -204,17 +206,17 @@ describe('syncGarminWellness', () => {
     expect(log.data).toMatchObject({ status: 'OK', itemsPulled: 2, itemsCreated: 3 });
   });
 
-  it('splits a deep backfill into 28-day chunks', async () => {
-    const start = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
-    prisma.sleepSession.findFirst.mockResolvedValue({ dateKey: start });
+  it('splits the initial deep backfill into 28-day chunks', async () => {
+    prisma.sleepSession.findFirst.mockResolvedValue(null);
     prisma.dailyWellness.findFirst.mockResolvedValue(null);
 
     const result = await syncGarminWellness(env, connection);
 
     expect(result.status).toBe('OK');
-    expect(getSleepStatsRange).toHaveBeenCalledTimes(3);
-    expect(getSleepStatsRange.mock.calls[0]![1]).toBe(start);
-    expect(getDailySummaries).toHaveBeenCalledTimes(3);
+    expect(getSleepStatsRange.mock.calls[0]![1]).toBe('2022-01-01');
+    expect(getSleepStatsRange.mock.calls.length).toBeGreaterThan(10);
+    expect(getDailySummaries.mock.calls.length).toBe(getSleepStatsRange.mock.calls.length);
+    expect(getSleepDay).toHaveBeenCalledTimes(46); // 45-day detail window + today
   });
 
   it('skips rows without a usable date or sleep start', async () => {
