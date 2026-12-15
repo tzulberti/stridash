@@ -7,6 +7,7 @@ export const ko: Record<MsgKey, string> = {
   'nav.brandTitle': '대시보드로 돌아가기',
   'nav.providers': '동기화',
   'nav.gear': '장비',
+  'nav.shares': '공유 링크',
   'nav.settings': '설정',
   'nav.signOut': '로그아웃',
   'nav.backDashboard': '← 대시보드',

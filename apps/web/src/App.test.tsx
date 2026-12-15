@@ -30,8 +30,10 @@ vi.mock('./lib/token-storage', () => ({
   storedRefreshToken,
 }));
 
+const fixtureDay = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+
 const measurement = {
-  measuredAt: '2026-12-06T07:00:00.000Z',
+  measuredAt: `${fixtureDay}T07:00:00.000Z`,
   weightKg: 82.5,
   bodyFatPct: 18.2,
   visceralFatLevel: 7,
@@ -42,7 +44,7 @@ const activity = {
   id: 'a1',
   headline: 'Morning Ride',
   type: 'RIDE',
-  startTime: '2026-12-06T08:00:00.000Z',
+  startTime: `${fixtureDay}T08:00:00.000Z`,
   durationS: 3_600,
   distanceM: 30_000,
   avgSpeedMs: 8.33,
@@ -52,7 +54,7 @@ const activity = {
 };
 
 const sleepRow = {
-  dateKey: '2026-12-06',
+  dateKey: fixtureDay,
   startAt: null,
   endAt: null,
   totalSleepS: 28_800,
@@ -74,7 +76,7 @@ const sleepRow = {
 };
 
 const wellnessRow = {
-  dateKey: '2026-12-06',
+  dateKey: fixtureDay,
   steps: 10_000,
   stepsGoal: 8_000,
   distanceM: 8_000,
@@ -101,6 +103,8 @@ function mockApi() {
     if (path === '/me') return { email: 'alice@example.com', preferences: {} };
     if (path === '/connections') return { items: [] };
     if (path === '/measurements') return { items: [measurement] };
+    if (path === '/gear') return { items: [] };
+    if (path === '/shares') return { items: [] };
     if (path === '/activities') return { items: [activity], nextCursor: null };
     if (path === '/activities/query') return { items: [activity], nextCursor: null };
     if (path === '/sleeps') return { items: opts?.query?.to ? [] : [sleepRow] };
@@ -250,6 +254,18 @@ describe('App auth flow', () => {
     expect(screen.getByRole('link', { name: 'Advanced search' }).getAttribute('aria-current')).toBe(
       'page',
     );
+  });
+
+  it('opens the shared-links page from the hamburger menu', async () => {
+    readToken.mockReturnValue('tok');
+    render(<App />);
+    await screen.findByText('Latest weight');
+
+    fireEvent.click(screen.getByRole('button', { name: 'menu' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Shared links' }));
+
+    expect(await screen.findByRole('heading', { name: 'Shared links' })).toBeTruthy();
+    expect(apiMock).toHaveBeenCalledWith('/shares', { token: 'tok' });
   });
 
   it('clears a dead session when the first load gets a 401', async () => {

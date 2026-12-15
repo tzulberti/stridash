@@ -12,6 +12,7 @@ export const en = {
   'nav.brandTitle': 'back to the dashboard',
   'nav.providers': 'Providers Sync',
   'nav.gear': 'Gear',
+  'nav.shares': 'Shared links',
   'nav.settings': 'Settings',
   'nav.signOut': 'Sign Out',
   'nav.backDashboard': '← dashboard',

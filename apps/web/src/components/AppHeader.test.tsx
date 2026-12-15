@@ -9,6 +9,7 @@ const baseProps = {
   openSearch: vi.fn(),
   openConnections: vi.fn(),
   openGear: vi.fn(),
+  openShares: vi.fn(),
   openSettings: vi.fn(),
   signOut: vi.fn(),
 };
@@ -43,6 +44,10 @@ describe('AppHeader', () => {
     expect(baseProps.openGear).toHaveBeenCalledTimes(1);
 
     fireEvent.click(menu);
+    fireEvent.click(screen.getByRole('link', { name: 'Shared links' }));
+    expect(baseProps.openShares).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(menu);
     fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
     expect(baseProps.openSettings).toHaveBeenCalledTimes(1);
 
@@ -59,6 +64,13 @@ describe('AppHeader', () => {
       'page',
     );
     expect(screen.getByRole('link', { name: 'Gear' }).getAttribute('aria-current')).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Shared links' }).getAttribute('aria-current'),
+    ).toBeNull();
+    rerender(<AppHeader {...baseProps} current="shares" />);
+    expect(screen.getByRole('link', { name: 'Shared links' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
 
     rerender(<AppHeader {...baseProps} current="search" />);
     expect(screen.getByRole('link', { name: 'Advanced search' }).getAttribute('aria-current')).toBe(

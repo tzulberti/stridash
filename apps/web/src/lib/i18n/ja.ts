@@ -7,6 +7,7 @@ export const ja: Record<MsgKey, string> = {
   'nav.brandTitle': 'ダッシュボードに戻る',
   'nav.providers': '同期',
   'nav.gear': 'ギア',
+  'nav.shares': '共有リンク',
   'nav.settings': '設定',
   'nav.signOut': 'ログアウト',
   'nav.backDashboard': '← ダッシュボード',

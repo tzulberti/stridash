@@ -7,6 +7,7 @@ export const hi: Record<MsgKey, string> = {
   'nav.brandTitle': 'डैशबोर्ड पर वापस जाएँ',
   'nav.providers': 'सिंक',
   'nav.gear': 'उपकरण',
+  'nav.shares': 'साझा लिंक',
   'nav.settings': 'सेटिंग्स',
   'nav.signOut': 'साइन आउट',
   'nav.backDashboard': '← डैशबोर्ड',

@@ -7,6 +7,7 @@ export const es: Record<MsgKey, string> = {
   'nav.brandTitle': 'volver al panel',
   'nav.providers': 'Sincronización',
   'nav.gear': 'Equipamiento',
+  'nav.shares': 'Enlaces compartidos',
   'nav.settings': 'Ajustes',
   'nav.signOut': 'Cerrar sesión',
   'nav.backDashboard': '← panel',

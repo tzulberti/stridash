@@ -176,6 +176,8 @@ describe('parseRoute (client routing)', () => {
   it('routes /gear (with or without trailing slash)', () => {
     expect(parseRoute('/gear')).toEqual({ name: 'gear' });
     expect(parseRoute('/gear/')).toEqual({ name: 'gear' });
+    expect(parseRoute('/shares')).toEqual({ name: 'shares' });
+    expect(parseRoute('/shares/')).toEqual({ name: 'shares' });
   });
 
   it('routes /settings (with or without trailing slash)', () => {

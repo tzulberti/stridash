@@ -193,6 +193,7 @@ export type Route =
   | { name: 'search' }
   | { name: 'connections' }
   | { name: 'gear' }
+  | { name: 'shares' }
   | { name: 'settings' };
 
 /** Parse a pathname; anything not matched below is the dashboard */
@@ -202,6 +203,7 @@ export function parseRoute(pathname: string): Route {
   if (/^\/search\/?$/.test(pathname)) return { name: 'search' };
   if (/^\/connections\/?$/.test(pathname)) return { name: 'connections' };
   if (/^\/gear\/?$/.test(pathname)) return { name: 'gear' };
+  if (/^\/shares\/?$/.test(pathname)) return { name: 'shares' };
   if (/^\/settings\/?$/.test(pathname)) return { name: 'settings' };
   const m = /^\/activity\/([^/?#]+)/.exec(pathname);
   const id = m?.[1];

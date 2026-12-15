@@ -7,10 +7,20 @@ export function AppHeader(props: {
   openSearch: () => void;
   openConnections: () => void;
   openGear: () => void;
+  openShares: () => void;
   openSettings: () => void;
   signOut: () => void;
 }) {
-  const { current, goHome, openSearch, openConnections, openGear, openSettings, signOut } = props;
+  const {
+    current,
+    goHome,
+    openSearch,
+    openConnections,
+    openGear,
+    openShares,
+    openSettings,
+    signOut,
+  } = props;
   const active = (name: string) => (current === name ? 'active' : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -98,6 +108,17 @@ export function AppHeader(props: {
               }}
             >
               {t('nav.gear')}
+            </a>
+            <a
+              href="/shares"
+              className={active('shares')}
+              aria-current={current === 'shares' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(openShares);
+              }}
+            >
+              {t('nav.shares')}
             </a>
             <a
               href="/settings"

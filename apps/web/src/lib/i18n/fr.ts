@@ -7,6 +7,7 @@ export const fr: Record<MsgKey, string> = {
   'nav.brandTitle': 'retour au tableau de bord',
   'nav.providers': 'Synchronisation',
   'nav.gear': 'Matériel',
+  'nav.shares': 'Liens partagés',
   'nav.settings': 'Paramètres',
   'nav.signOut': 'Se déconnecter',
   'nav.backDashboard': '← tableau de bord',

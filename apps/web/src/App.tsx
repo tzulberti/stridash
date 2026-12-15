@@ -16,6 +16,7 @@ import { api, setTokenListener, tryRefresh } from './lib/api';
 
 // ─── Shared bits — pure display helpers live in lib/format.ts ────────────────
 
+import { SharedActivityLinks } from './components/SharedActivityLinks';
 import { SettingsSection } from './components/SettingsSection';
 import { AppHeader } from './components/AppHeader';
 import { useDashboardData } from './hooks/useDashboardData';
@@ -307,6 +308,10 @@ export default function App() {
     window.history.pushState(null, '', '/gear');
     setRoute({ name: 'gear' });
   }
+  function openShares(): void {
+    window.history.pushState(null, '', '/shares');
+    setRoute({ name: 'shares' });
+  }
   function openSettings(): void {
     window.history.pushState(null, '', '/settings');
     setRoute({ name: 'settings' });
@@ -535,6 +540,7 @@ export default function App() {
       openSearch={openSearch}
       openConnections={openConnections}
       openGear={openGear}
+      openShares={openShares}
       openSettings={openSettings}
       signOut={signOut}
     />
@@ -581,6 +587,23 @@ export default function App() {
       <main>
         {header}
         <GearSection token={token ?? ''} onBack={goHome} />
+        {footer}
+      </main>
+    );
+  }
+
+  // the shared-links page is its own URL: /shares
+  if (route.name === 'shares') {
+    return (
+      <main>
+        {header}
+        <section className="connections-page">
+          <button type="button" className="btn ghost small" onClick={goHome}>
+            {t('nav.backDashboard')}
+          </button>
+          <h2>{t('nav.shares')}</h2>
+          <SharedActivityLinks token={token ?? ''} />
+        </section>
         {footer}
       </main>
     );
