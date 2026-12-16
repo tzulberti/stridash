@@ -129,6 +129,8 @@ export const feedActivitySelect = {
   vo2max: true,
   recoveryMinutes: true,
   normalizedPowerW: true,
+  performanceCondition: true,
+  trainingStatus: true,
   indoor: true,
   gearId: true,
   deviceId: true,

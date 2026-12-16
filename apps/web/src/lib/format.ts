@@ -137,6 +137,20 @@ export function teMessageHuman(code: string | null | undefined): string | null {
   return base.charAt(0).toUpperCase() + base.slice(1);
 }
 
+/** Garmin signed score (Performance Condition): +2, -1, 0. */
+export function fmtSignedScore(value: number): string {
+  const rounded = Number.isInteger(value) ? String(value) : value.toFixed(1);
+  return value > 0 ? `+${rounded}` : rounded;
+}
+
+/** Garmin training-status feedback phrase → headline label. */
+export function trainingStatusHuman(code: string | null | undefined): string | null {
+  if (!code) return null;
+  const base = code.replace(/_\d+$/, '').toLowerCase().replace(/_/g, ' ').trim();
+  if (!base) return null;
+  return base.charAt(0).toUpperCase() + base.slice(1);
+}
+
 // ─── Feed constants ─────────────────────────────────────────────────────────
 
 export const TYPE_EMOJI: Record<string, string> = {

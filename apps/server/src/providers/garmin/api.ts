@@ -325,6 +325,7 @@ export function detailToRow(detail: Record<string, unknown>): GarminActivityRow 
     activityId: (detail.activityId as number | string | undefined) ?? 0,
     activityName: typeof name === 'string' ? name : undefined,
     startTimeGMT: typeof s.startTimeGMT === 'string' ? s.startTimeGMT : undefined,
+    startTimeLocal: typeof s.startTimeLocal === 'string' ? s.startTimeLocal : undefined,
     distance: num(s.distance),
     duration: num(s.duration),
     movingDuration: num(s.movingDuration),
@@ -377,6 +378,103 @@ export async function getActivityDetail(
   };
 }
 
+/**
+ * First non-null `directPerformanceCondition` sample from the activity's
+ * chart payload. Garmin records this on the activity detail chart (not in the
+ * activity summary or the API FIT file), starting a few minutes into the
+ * activity — the same number the watch shows shortly after starting.
+ * `maxChartSize=200` keeps the payload small while preserving that first
+ * reading (verified live 2026-12-16 against runs up to 2.4 h).
+ */
+export async function getActivityPerformanceCondition(
+  bearer: string,
+  activityId: string,
+): Promise<number | null> {
+  const { status, json } = await connectapiGet(
+    `/activity-service/activity/${activityId}/details?maxChartSize=200&maxPolylineSize=0`,
+    bearer,
+  );
+  if (status !== 200 || typeof json !== 'object' || json === null) return null;
+  const payload = json as {
+    metricDescriptors?: unknown;
+    activityDetailMetrics?: unknown;
+  };
+  const descriptors = Array.isArray(payload.metricDescriptors) ? payload.metricDescriptors : [];
+  const descriptor = descriptors.find(
+    (d): d is { key: string; metricsIndex?: unknown } =>
+      typeof d === 'object' &&
+      d !== null &&
+      (d as { key?: unknown }).key === 'directPerformanceCondition',
+  );
+  const index = typeof descriptor?.metricsIndex === 'number' ? descriptor.metricsIndex : -1;
+  if (index < 0) return null;
+  const rows = Array.isArray(payload.activityDetailMetrics) ? payload.activityDetailMetrics : [];
+  for (const row of rows) {
+    const metrics =
+      typeof row === 'object' && row !== null ? (row as { metrics?: unknown }).metrics : undefined;
+    if (!Array.isArray(metrics)) continue;
+    const value = metrics[index];
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+  }
+  return null;
+}
+
+/** Daily Garmin Training Status selected for one activity's local date. */
+export interface GarminTrainingStatus {
+  calendarDate: string | null;
+  deviceId: string | null;
+  trainingStatus: number | null;
+  /** raw phrase as-received, e.g. "MAINTAINING_2" / "PRODUCTIVE_10" */
+  trainingStatusFeedbackPhrase: string | null;
+  fitnessTrend: number | null;
+}
+
+/**
+ * Training Status for one calendar date. The aggregated endpoint returns a
+ * per-device map under `mostRecentTrainingStatus.latestTrainingStatusData`
+ * (verified live 2026-12-16). Prefer the activity's recording device, then
+ * the account's primary training device. Dates with no data (e.g. before the
+ * watch was used) answer without `mostRecentTrainingStatus` → null.
+ */
+export async function getTrainingStatus(
+  bearer: string,
+  date: string,
+  preferredDeviceId?: string,
+): Promise<GarminTrainingStatus | null> {
+  const { status, json } = await connectapiGet(
+    `/metrics-service/metrics/trainingstatus/aggregated/${date}`,
+    bearer,
+  );
+  if (status !== 200 || typeof json !== 'object' || json === null) return null;
+  const mostRecent = (json as { mostRecentTrainingStatus?: unknown }).mostRecentTrainingStatus;
+  if (typeof mostRecent !== 'object' || mostRecent === null) return null;
+  const latest = (mostRecent as { latestTrainingStatusData?: unknown }).latestTrainingStatusData;
+  if (typeof latest !== 'object' || latest === null || Array.isArray(latest)) return null;
+  const entries = Object.entries(latest as Record<string, unknown>).filter(
+    (entry): entry is [string, Record<string, unknown>] =>
+      typeof entry[1] === 'object' && entry[1] !== null && !Array.isArray(entry[1]),
+  );
+  if (entries.length === 0) return null;
+  const preferred = preferredDeviceId
+    ? entries.find(([deviceId]) => deviceId === String(preferredDeviceId))
+    : undefined;
+  const primary = entries.find(([, entry]) => entry.primaryTrainingDevice === true);
+  const [deviceId, chosen] = preferred ?? primary ?? entries[0]!;
+  return {
+    calendarDate: typeof chosen.calendarDate === 'string' ? chosen.calendarDate : null,
+    deviceId,
+    trainingStatus:
+      typeof chosen.trainingStatus === 'number' && Number.isFinite(chosen.trainingStatus)
+        ? chosen.trainingStatus
+        : null,
+    trainingStatusFeedbackPhrase: str(chosen.trainingStatusFeedbackPhrase) ?? null,
+    fitnessTrend:
+      typeof chosen.fitnessTrend === 'number' && Number.isFinite(chosen.fitnessTrend)
+        ? chosen.fitnessTrend
+        : null,
+  };
+}
+
 export async function downloadFit(bearer: string, activityId: string): Promise<Buffer> {
   const res = await fetch(`${CONNECTAPI_BASE}${FIT_PATH}/${activityId}`, {
     headers: {
@@ -403,6 +501,7 @@ export interface GarminActivityRow {
   activityId: number | string;
   activityName?: string;
   startTimeGMT?: string; // "2026-01-05 12:34:56"
+  startTimeLocal?: string; // local wall-clock time, used for Garmin's daily training status
   distance?: number; // meters
   duration?: number; // seconds (total, incl. pauses)
   movingDuration?: number;

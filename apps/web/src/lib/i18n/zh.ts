@@ -121,6 +121,8 @@ export const zh: Record<MsgKey, string> = {
   'detail.elevHigh': '海拔 最高 / 最低',
   'detail.calories': '卡路里',
   'detail.trainingLoad': '训练负荷',
+  'detail.performanceCondition': '运动表现状况',
+  'detail.trainingStatus': '训练状态',
   'detail.sweat': '出汗量（估计）',
   'detail.aerobicTe': '有氧 TE',
   'detail.anaerobicTe': '无氧 TE',

@@ -40,6 +40,8 @@ const ride: Activity = {
   vo2max: null,
   recoveryMinutes: null,
   normalizedPowerW: null,
+  performanceCondition: null,
+  trainingStatus: null,
   providers: ['GARMIN'],
   indoor: false,
   gearId: 'g1',

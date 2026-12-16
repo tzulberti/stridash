@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   downloadFit,
   getActivityDetail,
+  getActivityPerformanceCondition,
   getBloodPressureRange,
+  getTrainingStatus,
   getProfile,
   getWeightRange,
   linkGearToActivity,
@@ -174,6 +176,96 @@ describe('Garmin API payloads', () => {
       kind: 'CONNECTION',
       message: 'FIT download for 123 returned HTTP 404',
     });
+  });
+});
+
+describe('Garmin performance condition and training status', () => {
+  it('reads the first non-null directPerformanceCondition sample from chart details', async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        metricDescriptors: [
+          { metricsIndex: 0, key: 'directTimestamp' },
+          { metricsIndex: 1, key: 'directPerformanceCondition' },
+        ],
+        activityDetailMetrics: [
+          { metrics: [1000, null] },
+          { metrics: [2000, 2] },
+          { metrics: [3000, -1] },
+        ],
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getActivityPerformanceCondition('token', '123')).resolves.toBe(2);
+    expect(String(fetchMock.mock.calls[0]![0])).toContain(
+      '/activity-service/activity/123/details?maxChartSize=200&maxPolylineSize=0',
+    );
+  });
+
+  it('returns null when the chart has no performance condition or endpoint fails', async () => {
+    stubJson({ metricDescriptors: [{ metricsIndex: 0, key: 'directHeartRate' }] });
+    await expect(getActivityPerformanceCondition('token', '123')).resolves.toBeNull();
+
+    stubJson({
+      metricDescriptors: [{ metricsIndex: 1, key: 'directPerformanceCondition' }],
+      activityDetailMetrics: [{ metrics: [1, null] }],
+    });
+    await expect(getActivityPerformanceCondition('token', '123')).resolves.toBeNull();
+
+    stubStatus(404);
+    await expect(getActivityPerformanceCondition('token', '123')).resolves.toBeNull();
+  });
+
+  it('selects preferred or primary device training status for a date', async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        mostRecentTrainingStatus: {
+          latestTrainingStatusData: {
+            '1': {
+              trainingStatus: 7,
+              trainingStatusFeedbackPhrase: 'PRODUCTIVE_2',
+              fitnessTrend: 3,
+              calendarDate: '2026-11-30',
+              primaryTrainingDevice: false,
+            },
+            '42': {
+              trainingStatus: 4,
+              trainingStatusFeedbackPhrase: 'MAINTAINING_2',
+              fitnessTrend: 2,
+              calendarDate: '2026-11-30',
+              primaryTrainingDevice: true,
+            },
+          },
+        },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getTrainingStatus('token', '2026-11-30')).resolves.toEqual({
+      calendarDate: '2026-11-30',
+      deviceId: '42',
+      trainingStatus: 4,
+      trainingStatusFeedbackPhrase: 'MAINTAINING_2',
+      fitnessTrend: 2,
+    });
+    await expect(getTrainingStatus('token', '2026-11-30', '1')).resolves.toMatchObject({
+      deviceId: '1',
+      trainingStatusFeedbackPhrase: 'PRODUCTIVE_2',
+    });
+    expect(String(fetchMock.mock.calls[0]![0])).toContain(
+      '/metrics-service/metrics/trainingstatus/aggregated/2026-11-30',
+    );
+  });
+
+  it('returns null for dates without training status or failed responses', async () => {
+    stubJson({ userId: 1 });
+    await expect(getTrainingStatus('token', '2024-01-01')).resolves.toBeNull();
+
+    stubJson({ mostRecentTrainingStatus: { latestTrainingStatusData: {} } });
+    await expect(getTrainingStatus('token', '2024-01-01')).resolves.toBeNull();
+
+    stubStatus(500);
+    await expect(getTrainingStatus('token', '2026-11-30')).resolves.toBeNull();
   });
 });
 

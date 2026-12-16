@@ -121,6 +121,8 @@ export const ru: Record<MsgKey, string> = {
   'detail.elevHigh': 'Высота макс / мин',
   'detail.calories': 'Калории',
   'detail.trainingLoad': 'Тренировочная нагрузка',
+  'detail.performanceCondition': 'Показатель работоспособности',
+  'detail.trainingStatus': 'Статус тренировок',
   'detail.sweat': 'Потеря пота',
   'detail.aerobicTe': 'Аэробный эффект',
   'detail.anaerobicTe': 'Анаэробный эффект',

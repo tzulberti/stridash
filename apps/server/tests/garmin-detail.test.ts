@@ -43,6 +43,7 @@ describe('detailToRow', () => {
       },
       summaryDTO: {
         startTimeGMT: '2026-11-11T10:49:26.0',
+        startTimeLocal: '2026-11-11T18:49:26.0',
         distance: 5015.71,
         duration: 1401.678,
         movingDuration: 1400.088,
@@ -68,6 +69,7 @@ describe('detailToRow', () => {
     expect(row.activityId).toBe(25041484850);
     expect(row.activityName).toBe('Singapore Running');
     expect(row.startTimeGMT).toBe('2026-11-11T10:49:26.0');
+    expect(row.startTimeLocal).toBe('2026-11-11T18:49:26.0');
     expect(row.distance).toBe(5015.71);
     expect(row.duration).toBe(1401.678);
     expect(row.movingDuration).toBe(1400.088);

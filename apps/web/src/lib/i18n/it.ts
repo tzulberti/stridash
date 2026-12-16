@@ -121,6 +121,8 @@ export const it: Record<MsgKey, string> = {
   'detail.elevHigh': 'Quota max / min',
   'detail.calories': 'Calorie',
   'detail.trainingLoad': 'Carico di allenamento',
+  'detail.performanceCondition': 'Condizione di rendimento',
+  'detail.trainingStatus': 'Stato di allenamento',
   'detail.sweat': 'Perdita di sudore',
   'detail.aerobicTe': 'Effetto aerobico',
   'detail.anaerobicTe': 'Effetto anaerobico',

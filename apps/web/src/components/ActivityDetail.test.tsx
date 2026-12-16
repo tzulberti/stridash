@@ -37,6 +37,8 @@ const activity = {
   vo2max: 50,
   recoveryMinutes: 60,
   normalizedPowerW: 210,
+  performanceCondition: 2,
+  trainingStatus: 'MAINTAINING_2',
   caloriesKcal: 700,
   indoor: false,
   hrZonesMin: [10, 20, 30, 40, 50],
@@ -157,6 +159,10 @@ describe('ActivityDetail', () => {
     fireEvent.click(details!.querySelector('summary')!);
     expect(details?.open).toBe(true);
     expect(screen.getByText('Sweat loss')).toBeTruthy();
+    expect(screen.getByText('Performance condition')).toBeTruthy();
+    expect(screen.getByText('+2')).toBeTruthy();
+    expect(screen.getByText('Training status')).toBeTruthy();
+    expect(screen.getByText('Maintaining')).toBeTruthy();
     expect(screen.getByText('Max speed')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Route' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open map on OpenStreetMap' })).toBeTruthy();

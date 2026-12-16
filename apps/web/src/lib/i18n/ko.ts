@@ -121,6 +121,8 @@ export const ko: Record<MsgKey, string> = {
   'detail.elevHigh': '고도 최고 / 최저',
   'detail.calories': '칼로리',
   'detail.trainingLoad': '훈련 부하',
+  'detail.performanceCondition': '퍼포먼스 컨디션',
+  'detail.trainingStatus': '트레이닝 상태',
   'detail.sweat': '땀 손실량',
   'detail.aerobicTe': '유산소 TE',
   'detail.anaerobicTe': '무산소 TE',

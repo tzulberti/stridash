@@ -121,6 +121,8 @@ export const ja: Record<MsgKey, string> = {
   'detail.elevHigh': '標高 最高 / 最低',
   'detail.calories': 'カロリー',
   'detail.trainingLoad': 'トレーニング負荷',
+  'detail.performanceCondition': 'パフォーマンスコンディション',
+  'detail.trainingStatus': 'トレーニングステータス',
   'detail.sweat': '発汗量（推定）',
   'detail.aerobicTe': '有酸素エフェクト',
   'detail.anaerobicTe': '無酸素エフェクト',

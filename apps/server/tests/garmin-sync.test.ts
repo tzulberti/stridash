@@ -47,6 +47,8 @@ const { prisma, garminApi, parseFitFile, ensureGarminTokens, upsertDevice } = vi
       listGearActivities: vi.fn<(...a: unknown[]) => Promise<unknown[]>>(),
       listDevices: vi.fn<(...a: unknown[]) => Promise<unknown[]>>(),
       getActivityDetail: vi.fn<(...a: unknown[]) => Promise<unknown>>(),
+      getActivityPerformanceCondition: vi.fn<(...a: unknown[]) => Promise<number | null>>(),
+      getTrainingStatus: vi.fn<(...a: unknown[]) => Promise<Record<string, unknown> | null>>(),
     },
     parseFitFile: vi.fn<(...a: unknown[]) => Promise<unknown>>(),
     ensureGarminTokens: vi.fn<(...a: unknown[]) => Promise<string>>(),
@@ -61,6 +63,8 @@ const {
   listGearActivities,
   listDevices,
   getActivityDetail,
+  getActivityPerformanceCondition,
+  getTrainingStatus,
 } = garminApi;
 
 vi.mock('../src/db.js', () => ({ prisma }));
@@ -167,23 +171,33 @@ let scan = {
   gear: [] as Array<Record<string, unknown>>,
   device: [] as Array<Record<string, unknown>>,
   edits: [] as Array<Record<string, unknown>>,
+  physiology: [] as Array<Record<string, unknown>>,
 };
 
 type FindArgs = {
   take?: number;
-  where?: { activity?: { gearId?: unknown; deviceId?: unknown; startTime?: unknown } };
+  where?: {
+    activity?: {
+      gearId?: unknown;
+      deviceId?: unknown;
+      startTime?: unknown;
+      performanceCondition?: unknown;
+      trainingStatus?: unknown;
+    };
+  };
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
   let nextActivity = 1;
-  scan = { known: [], gear: [], device: [], edits: [] };
+  scan = { known: [], gear: [], device: [], edits: [], physiology: [] };
 
   prisma.syncLog.create.mockResolvedValue({ id: 'log-1' });
   prisma.syncLog.update.mockResolvedValue({});
   prisma.connection.update.mockResolvedValue({});
   prisma.activitySource.findMany.mockImplementation(async (args: FindArgs) => {
     const activity = args?.where?.activity;
+    if (activity && 'performanceCondition' in activity) return scan.physiology;
     if (activity && 'gearId' in activity) return scan.gear;
     if (activity && 'deviceId' in activity) return scan.device;
     if (activity && 'startTime' in activity) return scan.edits;
@@ -206,6 +220,8 @@ beforeEach(() => {
   listGearActivities.mockReset();
   listDevices.mockReset();
   getActivityDetail.mockReset();
+  getActivityPerformanceCondition.mockReset();
+  getTrainingStatus.mockReset();
   parseFitFile.mockReset();
   ensureGarminTokens.mockReset();
   upsertDevice.mockReset();
@@ -216,6 +232,8 @@ beforeEach(() => {
   listGearActivities.mockResolvedValue([]);
   listDevices.mockResolvedValue([]);
   getActivityDetail.mockResolvedValue(detail);
+  getActivityPerformanceCondition.mockResolvedValue(null);
+  getTrainingStatus.mockResolvedValue(null);
   parseFitFile.mockResolvedValue({ records, session: fitSession, device: fitDevice });
   ensureGarminTokens.mockResolvedValue('bearer');
   upsertDevice.mockResolvedValue('dev-1');
@@ -267,6 +285,46 @@ describe('syncGarminConnection — page scan', () => {
         data: { lastSyncedAt: expect.any(Date) },
       }),
     );
+  });
+
+  it('stores Performance Condition and Training Status fetched from Garmin', async () => {
+    listActivities.mockResolvedValueOnce([
+      row(1, { startTimeLocal: '2026-11-11 14:30:00', deviceId: 42 }),
+    ]);
+    getActivityPerformanceCondition.mockResolvedValueOnce(2);
+    getTrainingStatus.mockResolvedValueOnce({
+      trainingStatusFeedbackPhrase: 'MAINTAINING_2',
+      trainingStatus: 4,
+    });
+
+    const result = await syncGarminConnection(env, connection);
+
+    expect(result).toMatchObject({ status: 'OK', itemsCreated: 1 });
+    expect(getActivityPerformanceCondition).toHaveBeenCalledWith('bearer', '1');
+    expect(getTrainingStatus).toHaveBeenCalledWith('bearer', '2026-11-11', '42');
+    const created = (prisma.activity.create.mock.calls[0]![0] as { data: Record<string, unknown> })
+      .data;
+    expect(created).toMatchObject({
+      performanceCondition: 2,
+      trainingStatus: 'MAINTAINING_2',
+    });
+  });
+
+  it('keeps ingesting the activity when physiology endpoints fail', async () => {
+    listActivities.mockResolvedValueOnce([row(1)]);
+    getActivityPerformanceCondition.mockRejectedValueOnce(new Error('charts down'));
+    getTrainingStatus.mockRejectedValueOnce(new Error('status down'));
+
+    const result = await syncGarminConnection(env, connection);
+
+    expect(result).toMatchObject({
+      status: 'PARTIAL',
+      itemsCreated: 1,
+      failedActivities: ['performance:1', 'training-status:1'],
+    });
+    const created = (prisma.activity.create.mock.calls[0]![0] as { data: Record<string, unknown> })
+      .data;
+    expect(created).toMatchObject({ performanceCondition: null, trainingStatus: null });
   });
 
   it('skips known provider ids but still counts them as pulled', async () => {
@@ -373,6 +431,33 @@ describe('syncGarminConnection — optional metadata failures', () => {
     expect(prisma.activity.update).toHaveBeenCalledWith({
       where: { id: 'act-1' },
       data: { deviceId: 'dev-9' },
+    });
+  });
+
+  it('backfills physiology on recent rows missing both values', async () => {
+    scan.physiology = [
+      {
+        activityId: 'act-old',
+        sourceActivityId: '123',
+        activity: {
+          startTime: new Date('2026-11-10T10:00:00.000Z'),
+          raw: { listRow: { deviceId: 42, startTimeLocal: '2026-11-10 18:00:00' } },
+        },
+      },
+    ];
+    getActivityPerformanceCondition.mockResolvedValueOnce(3);
+    getTrainingStatus.mockResolvedValueOnce({
+      trainingStatusFeedbackPhrase: 'PRODUCTIVE_2',
+      trainingStatus: 7,
+    });
+
+    const result = await syncGarminConnection(env, connection);
+
+    expect(result).toMatchObject({ status: 'OK', itemsUpdated: 1 });
+    expect(getTrainingStatus).toHaveBeenCalledWith('bearer', '2026-11-10', '42');
+    expect(prisma.activity.update).toHaveBeenCalledWith({
+      where: { id: 'act-old' },
+      data: { performanceCondition: 3, trainingStatus: 'PRODUCTIVE_2' },
     });
   });
 

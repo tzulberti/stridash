@@ -124,6 +124,8 @@ don't map get parked in `raw` for later backfill.
 | `vo2max` | float nullable | session-detected VO2max estimate (mL/kg/min) |
 | `recovery_minutes` | float nullable | FIT `recovery_time` — minutes until the next hard effort is sensible |
 | `normalized_power_w` | float nullable | FIT/Connect normalized power |
+| `performance_condition` | float nullable | Garmin Performance Condition — first non-null per-sample reading (the signed number shown shortly after starting) |
+| `training_status` | text nullable | Garmin Training Status feedback phrase as-received (`MAINTAINING_2`, `PRODUCTIVE_10`); humanized client-side |
 | `indoor` | bool | Zwift/trainer rides are flagged here |
 | `gear_id` | `uuid` (v7) FK → gear nullable | |
 | `device_id` | `uuid` (v7) FK → devices nullable | the recorder (watch / head unit); null for Zwift/Omron and not-yet-backfilled rows |

@@ -245,6 +245,10 @@ export interface Activity {
   recoveryMinutes: number | null;
   /** FIT/Connect normalized power (W) */
   normalizedPowerW: number | null;
+  /** Garmin Performance Condition (first reading shown shortly after starting) */
+  performanceCondition: number | null;
+  /** Garmin Training Status feedback phrase as-received (e.g. MAINTAINING_2) */
+  trainingStatus: string | null;
   /** providers that delivered this row (a length-2 list = same ride arrived twice) */
   providers?: string[];
   /** provider detail-endpoint payload as-received (Zwift carries ~45 fields

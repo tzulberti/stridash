@@ -121,6 +121,8 @@ export const nl: Record<MsgKey, string> = {
   'detail.elevHigh': 'Hoogste / laagste punt',
   'detail.calories': 'Calorieën',
   'detail.trainingLoad': 'Trainingsbelasting',
+  'detail.performanceCondition': 'Prestatieconditie',
+  'detail.trainingStatus': 'Trainingsstatus',
   'detail.sweat': 'Zweetverlies',
   'detail.aerobicTe': 'Aeroob effect',
   'detail.anaerobicTe': 'Anaëroob effect',

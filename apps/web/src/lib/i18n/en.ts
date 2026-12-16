@@ -132,6 +132,8 @@ export const en = {
   'detail.elevHigh': 'Elev high / low',
   'detail.calories': 'Calories',
   'detail.trainingLoad': 'Training load',
+  'detail.performanceCondition': 'Performance condition',
+  'detail.trainingStatus': 'Training status',
   'detail.sweat': 'Sweat loss',
   'detail.aerobicTe': 'Aerobic TE',
   'detail.anaerobicTe': 'Anaerobic TE',

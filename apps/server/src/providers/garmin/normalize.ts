@@ -159,6 +159,10 @@ export interface ActivityInput {
   vo2max?: number | null;
   recoveryMinutes?: number | null;
   normalizedPowerW?: number | null;
+  /** Garmin Performance Condition (first reading shown after starting) */
+  performanceCondition?: number | null;
+  /** Garmin training-status feedback phrase (e.g. MAINTAINING_2) */
+  trainingStatus?: string | null;
   raw: Record<string, unknown>;
 }
 

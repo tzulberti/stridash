@@ -121,6 +121,8 @@ export const hi: Record<MsgKey, string> = {
   'detail.elevHigh': 'ऊँचाई अधिकतम / न्यूनतम',
   'detail.calories': 'कैलोरी',
   'detail.trainingLoad': 'प्रशिक्षण भार',
+  'detail.performanceCondition': 'प्रदर्शन स्थिति',
+  'detail.trainingStatus': 'प्रशिक्षण स्थिति',
   'detail.sweat': 'पसीने की हानि',
   'detail.aerobicTe': 'एरोबिक प्रभाव',
   'detail.anaerobicTe': 'एनएरोबिक प्रभाव',

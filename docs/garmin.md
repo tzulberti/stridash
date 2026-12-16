@@ -266,6 +266,36 @@ straight from the stored `raw.listRow`/`raw.session` payloads, so no re-sync
 was needed. iGPSPORT gets the same columns from its FIT session when the unit
 reports them (NP/TE/VO2max/recovery); Zwift reports none.
 
+## Performance Condition + Training Status (verified live 2026-12-16)
+
+Two Firstbeat metrics visible around a run are fetched from separate Garmin
+endpoints and stored on the activity:
+
+- **Performance Condition** — `GET /activity-service/activity/{id}/details?maxChartSize=200&maxPolylineSize=0`
+  returns `metricDescriptors[]` (including `directPerformanceCondition`) and
+  `activityDetailMetrics[].metrics[]` aligned by `metricsIndex`. The values are
+  the signed per-sample performance-condition readings (e.g. `+2`, `-3`); the
+  first non-null sample is stored in `performance_condition` — the number the
+  watch shows shortly after starting (usually after 6+ minutes). Garmin's API
+  FIT file / activity summary did not include it for the live account, while
+  the chart endpoint still did; `maxChartSize=200` (~20–60 KB) preserved the
+  first reading on runs up to 2.4 h (vs ~950 KB at `maxChartSize=10000`).
+- **Training Status** — `GET /metrics-service/metrics/trainingstatus/aggregated/{YYYY-MM-DD}`
+  returns `mostRecentTrainingStatus.latestTrainingStatusData`, keyed by device
+  id. Each entry carries `trainingStatusFeedbackPhrase` (e.g. `MAINTAINING_2`,
+  `PRODUCTIVE_10` — stored as-received in `training_status` and humanized
+  client-side to `Maintaining` / `Productive`) plus numeric `trainingStatus`,
+  `fitnessTrend` and `primaryTrainingDevice`. Prefer the activity's recording
+  device when present, else the primary training device. The date is the
+  activity's local calendar date (`startTimeLocal`), and historical dates work
+  (dates before account history answer without `mostRecentTrainingStatus`).
+
+Both metrics are fetched during new-activity ingest, re-ingest/resync, and a
+bounded backfill of recent rows (30 per Garmin sync) that still have both
+columns null. Fetch failures degrade the sync to `PARTIAL` with
+`performance:<id>` / `training-status:<id>` entries but never block the
+activity itself.
+
 ## Wellness (sleep + daily metrics, 2026-11)
 
 The DI (native API) bearer ALSO answers the wellness tier. Verified live:

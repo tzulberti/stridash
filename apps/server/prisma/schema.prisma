@@ -458,6 +458,10 @@ model Activity {
   /// FIT recovery_time — minutes until the next hard effort is sensible
   recoveryMinutes    Float? @map("recovery_minutes")
   normalizedPowerW   Float? @map("normalized_power_w")
+  /// Garmin Performance Condition — first reading shown shortly after starting
+  performanceCondition Float? @map("performance_condition")
+  /// Garmin Training Status feedback phrase as-received (e.g. MAINTAINING_2)
+  trainingStatus     String?    @map("training_status")
   indoor       Boolean      @default(false)
   gearId       String?      @db.Uuid @map("gear_id")
   /// Recording device (watch / cycling head unit), nullable — backfilled by

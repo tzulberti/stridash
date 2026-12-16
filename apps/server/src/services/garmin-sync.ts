@@ -16,6 +16,8 @@ import {
   listGearActivities,
   listDevices,
   getActivityDetail,
+  getActivityPerformanceCondition,
+  getTrainingStatus,
   parseGarminTimestamp,
   type GarminActivityDetail,
   type GarminActivityRow,
@@ -111,6 +113,7 @@ export async function syncGarminConnection(
             row,
             gearByActivityId.get(id) ?? null,
             deviceNames,
+            result,
           );
           result.itemsCreated++;
         } catch (err) {
@@ -177,6 +180,61 @@ export async function syncGarminConnection(
       }
     }
 
+    // Physiology backfill: rows ingested before Performance Condition and
+    // Training Status were tracked have both columns null. Fill bounded recent
+    // rows once; once Training Status lands the row no longer qualifies (so
+    // activities Garmin has no Performance Condition for are not retried).
+    {
+      const since = new Date(Date.now() - 180 * 86_400_000);
+      const missing = await prisma.activitySource.findMany({
+        where: {
+          connectionId: connection.id,
+          activity: {
+            startTime: { gte: since },
+            performanceCondition: null,
+            trainingStatus: null,
+          },
+        },
+        select: {
+          activityId: true,
+          sourceActivityId: true,
+          activity: { select: { startTime: true, raw: true } },
+        },
+        orderBy: { activity: { startTime: 'desc' } },
+        take: 30,
+      });
+      for (const s of missing) {
+        const raw = s.activity.raw as { listRow?: GarminActivityRow } | null;
+        const row = raw?.listRow;
+        const localDate = garminLocalDate(row, s.activity.startTime);
+        const preferredDeviceId =
+          row?.deviceId !== undefined && row?.deviceId !== null ? String(row.deviceId) : undefined;
+        const physiology = await fetchGarminPhysiology(
+          bearer,
+          s.sourceActivityId,
+          localDate,
+          preferredDeviceId,
+          result,
+        );
+        const data: Record<string, unknown> = {};
+        if (physiology.performanceCondition !== undefined) {
+          data.performanceCondition = physiology.performanceCondition;
+        }
+        if (physiology.trainingStatus !== undefined) {
+          data.trainingStatus = physiology.trainingStatus;
+        }
+        if (Object.keys(data).length === 0) continue;
+        try {
+          await prisma.activity.update({ where: { id: s.activityId }, data: data as never });
+          result.itemsUpdated++;
+        } catch (err) {
+          result.status = 'PARTIAL';
+          result.failedActivities.push(`physiology:${s.sourceActivityId}`);
+          console.error(`[garmin] physiology backfill for ${s.sourceActivityId} failed:`, err);
+        }
+      }
+    }
+
     // Edit detection: Garmin offers no listing keyed by update time (list
     // rows carry no update field; probed 2026-11-12 — every updated-since
     // path 404s), but the activity detail carries
@@ -212,6 +270,7 @@ export async function syncGarminConnection(
             lastUpdate,
             gearByActivityId,
             deviceNames,
+            result,
           );
           result.itemsUpdated++;
         } catch (err) {
@@ -253,6 +312,51 @@ export async function syncGarminConnection(
     data: { lastSyncedAt: new Date() },
   });
   return result;
+}
+
+interface GarminPhysiology {
+  /** undefined = provider call failed (preserve any existing value on re-ingest) */
+  performanceCondition?: number | null;
+  trainingStatus?: string | null;
+}
+
+/** Garmin's daily Training Status uses the wearer's local calendar date. */
+function garminLocalDate(row: GarminActivityRow | undefined, fallback?: Date): string {
+  for (const candidate of [row?.startTimeLocal, row?.startTimeGMT]) {
+    const date = candidate?.trim().slice(0, 10);
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  }
+  return (fallback ?? new Date()).toISOString().slice(0, 10);
+}
+
+async function fetchGarminPhysiology(
+  bearer: string,
+  sourceActivityId: string,
+  localDate: string,
+  preferredDeviceId: string | undefined,
+  result?: GarminSyncResult,
+): Promise<GarminPhysiology> {
+  const out: GarminPhysiology = {};
+  try {
+    out.performanceCondition = await getActivityPerformanceCondition(bearer, sourceActivityId);
+  } catch (err) {
+    console.error(`[garmin] performance condition for ${sourceActivityId} failed:`, err);
+    if (result) {
+      result.status = 'PARTIAL';
+      result.failedActivities.push(`performance:${sourceActivityId}`);
+    }
+  }
+  try {
+    const status = await getTrainingStatus(bearer, localDate, preferredDeviceId);
+    out.trainingStatus = status?.trainingStatusFeedbackPhrase ?? null;
+  } catch (err) {
+    console.error(`[garmin] training status for ${sourceActivityId} (${localDate}) failed:`, err);
+    if (result) {
+      result.status = 'PARTIAL';
+      result.failedActivities.push(`training-status:${sourceActivityId}`);
+    }
+  }
+  return out;
 }
 
 /**
@@ -334,8 +438,13 @@ async function ingestActivity(
   row: GarminActivityRow,
   gearId: string | null,
   deviceNames: Map<string, string>,
+  result?: GarminSyncResult,
 ): Promise<void> {
   const id = String(row.activityId);
+  const localDate = garminLocalDate(row);
+  const preferredDeviceId =
+    row.deviceId !== undefined && row.deviceId !== null ? String(row.deviceId) : undefined;
+  const physiology = await fetchGarminPhysiology(bearer, id, localDate, preferredDeviceId, result);
 
   let records: FitRecord[] = [];
   let session: FitSession | null = null;
@@ -382,6 +491,8 @@ async function ingestActivity(
     ? fitToActivity(row, records, { indoor: extraIndoor, session })
     : null;
   if (parsed) {
+    parsed.activity.performanceCondition = physiology.performanceCondition;
+    parsed.activity.trainingStatus = physiology.trainingStatus;
     await upsertActivity(connection, id, parsed.activity, parsed.series, gearId, deviceId);
     return;
   }
@@ -391,7 +502,10 @@ async function ingestActivity(
       `Garmin activity ${id} has neither FIT data nor a start time`,
     );
   }
-  await upsertActivity(connection, id, rowToActivity(row), null, gearId, deviceId);
+  const fallback = rowToActivity(row);
+  fallback.performanceCondition = physiology.performanceCondition;
+  fallback.trainingStatus = physiology.trainingStatus;
+  await upsertActivity(connection, id, fallback, null, gearId, deviceId);
 }
 
 /**
@@ -409,7 +523,21 @@ async function reingestActivity(
   lastUpdate: Date,
   gearByActivityId: Map<string, string>,
   deviceNames: Map<string, string>,
+  result?: GarminSyncResult,
 ): Promise<void> {
+  const localDate = garminLocalDate(detail.row);
+  const preferredDeviceId =
+    detail.device?.deviceId ??
+    (detail.row.deviceId !== undefined && detail.row.deviceId !== null
+      ? String(detail.row.deviceId)
+      : undefined);
+  const physiology = await fetchGarminPhysiology(
+    bearer,
+    sourceActivityId,
+    localDate,
+    preferredDeviceId,
+    result,
+  );
   let parsed: { activity: ActivityInput; series: Series } | null = null;
   let deviceId: string | null = null;
   try {
@@ -480,6 +608,12 @@ async function reingestActivity(
         vo2max: input.vo2max ?? null,
         recoveryMinutes: input.recoveryMinutes ?? null,
         normalizedPowerW: input.normalizedPowerW ?? null,
+        ...(physiology.performanceCondition !== undefined
+          ? { performanceCondition: physiology.performanceCondition }
+          : {}),
+        ...(physiology.trainingStatus !== undefined
+          ? { trainingStatus: physiology.trainingStatus }
+          : {}),
         caloriesKcal: input.caloriesKcal,
         indoor: input.indoor,
         hrZonesMin: (input.hrZonesMin as unknown as Prisma.InputJsonValue) ?? Prisma.JsonNull,
@@ -630,6 +764,8 @@ function toActivityCreate(userId: string, input: ActivityInput, deviceId: string
     vo2max: input.vo2max ?? null,
     recoveryMinutes: input.recoveryMinutes ?? null,
     normalizedPowerW: input.normalizedPowerW ?? null,
+    performanceCondition: input.performanceCondition ?? null,
+    trainingStatus: input.trainingStatus ?? null,
     caloriesKcal: input.caloriesKcal,
     indoor: input.indoor,
     deviceId,

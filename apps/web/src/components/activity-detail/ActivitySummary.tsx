@@ -4,9 +4,11 @@ import {
   fmtKm,
   fmtMin,
   fmtPace,
+  fmtSignedScore,
   fmtSpeed,
   metersPerUnit,
   teMessageHuman,
+  trainingStatusHuman,
 } from '../../lib/format';
 import { t } from '../../lib/i18n/index';
 import { Card } from '../Card';
@@ -117,6 +119,18 @@ export function ActivitySummary({
   }
   if (act.trainingLoad != null) {
     secondaryStats.push({ label: t('detail.trainingLoad'), value: String(act.trainingLoad) });
+  }
+  if (act.performanceCondition != null) {
+    secondaryStats.push({
+      label: t('detail.performanceCondition'),
+      value: fmtSignedScore(act.performanceCondition),
+    });
+  }
+  if (act.trainingStatus) {
+    secondaryStats.push({
+      label: t('detail.trainingStatus'),
+      value: trainingStatusHuman(act.trainingStatus) ?? act.trainingStatus,
+    });
   }
   if (act.sweatLossMl != null) {
     secondaryStats.push({
