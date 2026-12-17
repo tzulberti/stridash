@@ -370,6 +370,7 @@ export const ko: Record<MsgKey, string> = {
   'search.filterField': '필터 항목',
   'search.opBetween': '사이',
   'search.opAnyOf': '중 하나',
+  'search.distance': '거리',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '활동 태그',

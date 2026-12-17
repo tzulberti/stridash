@@ -375,6 +375,7 @@ export const it: Record<MsgKey, string> = {
   'search.filterField': 'Campo filtro',
   'search.opBetween': 'tra',
   'search.opAnyOf': 'uno di',
+  'search.distance': 'Distanza',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Tag attività',

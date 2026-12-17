@@ -376,6 +376,7 @@ export const nl: Record<MsgKey, string> = {
   'search.filterField': 'Filterveld',
   'search.opBetween': 'tussen',
   'search.opAnyOf': 'een van',
+  'search.distance': 'Afstand',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Activiteitstags',

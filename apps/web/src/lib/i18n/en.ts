@@ -434,6 +434,7 @@ export const en = {
   'search.filterField': 'Filter field',
   'search.opBetween': 'between',
   'search.opAnyOf': 'any of',
+  'search.distance': 'Distance',
 } as const;
 
 export type MsgKey = keyof typeof en;

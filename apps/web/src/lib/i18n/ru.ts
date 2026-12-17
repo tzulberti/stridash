@@ -373,6 +373,7 @@ export const ru: Record<MsgKey, string> = {
   'search.filterField': 'Поле фильтра',
   'search.opBetween': 'между',
   'search.opAnyOf': 'любое из',
+  'search.distance': 'Дистанция',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Теги активности',

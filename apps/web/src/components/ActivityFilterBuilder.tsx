@@ -69,7 +69,7 @@ const FILTER_LABEL: Record<SearchFilterId, () => string> = {
   trainingStatus: () => t('detail.trainingStatus'),
   aerobicTe: () => t('detail.aerobicTe'),
   anaerobicTe: () => t('detail.anaerobicTe'),
-  distance: () => t('feed.distance'),
+  distance: () => t('search.distance'),
 };
 
 function isNumericFilter(id: SearchFilterId): id is 'aerobicTe' | 'anaerobicTe' | 'distance' {
@@ -302,7 +302,6 @@ export function ActivityFilterBuilder({
       <select
         className="filter-op-select"
         value={id === 'date' ? 'between' : 'anyOf'}
-        disabled
         aria-label={`${t('search.operator')} ${label}`}
       >
         <option value={id === 'date' ? 'between' : 'anyOf'}>
@@ -525,7 +524,9 @@ export function ActivityFilterBuilder({
                 ))}
               </select>
               {operationSelect(id)}
-              <div className="filter-condition-values">{valueControl(id)}</div>
+              <div className={`filter-condition-values${id === 'date' ? ' date-values' : ''}`}>
+                {valueControl(id)}
+              </div>
               <button
                 type="button"
                 className="btn ghost small filter-remove"

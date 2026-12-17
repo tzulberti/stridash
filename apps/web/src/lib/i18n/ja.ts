@@ -373,6 +373,7 @@ export const ja: Record<MsgKey, string> = {
   'search.filterField': 'フィルター項目',
   'search.opBetween': '範囲',
   'search.opAnyOf': 'いずれか',
+  'search.distance': '距離',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'アクティビティタグ',

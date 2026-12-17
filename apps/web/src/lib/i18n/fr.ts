@@ -375,6 +375,7 @@ export const fr: Record<MsgKey, string> = {
   'search.filterField': 'Champ de filtre',
   'search.opBetween': 'entre',
   'search.opAnyOf': "l'un de",
+  'search.distance': 'Distance',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Étiquettes activité',

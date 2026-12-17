@@ -323,7 +323,7 @@ describe('AdvancedSearchSection', () => {
     ensureFilter('distance');
     expect(screen.getByLabelText('min distance')).toBeTruthy();
     expect(screen.queryByLabelText('max distance')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove filter distance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove filter Distance' }));
     expect(screen.queryByLabelText('min distance')).toBeNull();
   });
 
@@ -400,12 +400,34 @@ describe('AdvancedSearchSection', () => {
     );
   });
 
+  it('uses the active distance unit and converts miles values to meters', async () => {
+    setUnit('mi');
+    render(<AdvancedSearchSection {...baseProps} />);
+    await screen.findByText('1 activities');
+
+    ensureFilter('distance');
+    const condition = screen
+      .getByLabelText('min distance')
+      .closest('.filter-condition') as HTMLElement;
+    expect(within(condition).getAllByText('mi').length).toBe(2);
+    fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '10' } });
+    fireEvent.change(screen.getByLabelText('max distance'), { target: { value: '20' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100, distanceMinM: 16093, distanceMaxM: 32187 },
+      }),
+    );
+  });
+
   it('maps distance comparison operations to query bounds', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
     ensureFilter('distance');
-    fireEvent.change(screen.getByLabelText('Operator distance'), { target: { value: 'lte' } });
+    fireEvent.change(screen.getByLabelText('Operator Distance'), { target: { value: 'lte' } });
     fireEvent.change(screen.getByLabelText('distance'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() =>
@@ -417,7 +439,7 @@ describe('AdvancedSearchSection', () => {
     );
     expect(new URLSearchParams(window.location.search).get('dmaxM')).toBe('10000');
 
-    fireEvent.change(screen.getByLabelText('Operator distance'), { target: { value: 'eq' } });
+    fireEvent.change(screen.getByLabelText('Operator Distance'), { target: { value: 'eq' } });
     fireEvent.change(screen.getByLabelText('distance'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() =>

@@ -370,6 +370,7 @@ export const hi: Record<MsgKey, string> = {
   'search.filterField': 'फ़िल्टर फ़ील्ड',
   'search.opBetween': 'के बीच',
   'search.opAnyOf': 'इनमें से कोई भी',
+  'search.distance': 'दूरी',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'गतिविधि टैग',

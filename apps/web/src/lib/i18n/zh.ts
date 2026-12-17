@@ -365,6 +365,7 @@ export const zh: Record<MsgKey, string> = {
   'search.filterField': '筛选字段',
   'search.opBetween': '介于',
   'search.opAnyOf': '任意一个',
+  'search.distance': '距离',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '活动标签',
