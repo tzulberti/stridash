@@ -1,6 +1,7 @@
 import { useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { fmtDay, fmtVal, monthShort, niceTicks } from '../../lib/chart';
 import { t } from '../../lib/i18n/index';
+import { useSeriesVisibility } from './useSeriesVisibility';
 
 export interface CategoryTimelinePoint {
   timeMs: number;
@@ -60,6 +61,7 @@ export function CategoryBarChart({
     for (const bar of rawBars) for (const category of bar.counts.keys()) unique.add(category);
     return [...unique].sort((a, b) => a.localeCompare(b));
   }, [rawBars]);
+  const visibility = useSeriesVisibility(categories);
 
   if (rawBars.length === 0) return <div className="empty">{t('chart.noData')}</div>;
 
@@ -88,7 +90,14 @@ export function CategoryBarChart({
     Math.min(32, fitWidth * 0.72, Number.isFinite(minGap) ? minGap * 0.65 : 32),
   );
 
-  const maxTotal = Math.max(...rawBars.map((bar) => bar.total), 1);
+  const visibleTotal = (bar: (typeof rawBars)[number]): number => {
+    let total = 0;
+    for (const [category, count] of bar.counts) {
+      if (visibility.isVisible(category)) total += count;
+    }
+    return total;
+  };
+  const maxTotal = Math.max(...rawBars.map(visibleTotal), 1);
   const yTicks =
     maxTotal <= 6
       ? Array.from({ length: maxTotal + 1 }, (_, i) => i)
@@ -101,7 +110,7 @@ export function CategoryBarChart({
   const bars: DayBar[] = rawBars.map((bar) => {
     let yBottom = padT + plotH;
     const segments = categories
-      .filter((category) => bar.counts.has(category))
+      .filter((category) => visibility.isVisible(category) && bar.counts.has(category))
       .map((category) => {
         const count = bar.counts.get(category)!;
         const segHeight = (count / yMax) * plotH;
@@ -136,10 +145,13 @@ export function CategoryBarChart({
     setHover(best);
   };
 
-  const hovered = hover !== null ? bars[hover] : undefined;
-  const hoveredCounts = hovered
-    ? [...hovered.counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const hoveredBar = hover !== null ? bars[hover] : undefined;
+  const hoveredCounts = hoveredBar
+    ? [...hoveredBar.counts.entries()]
+        .filter(([category]) => visibility.isVisible(category))
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     : [];
+  const hovered = hoveredBar && hoveredCounts.length > 0 ? hoveredBar : undefined;
   const tipW = 232;
   const lineH = 14;
   const tipH = 24 + hoveredCounts.length * lineH + 8;
@@ -153,12 +165,21 @@ export function CategoryBarChart({
   return (
     <div className="timeline-chart">
       <div className="timeline-legend">
-        {categories.map((category) => (
-          <span className="timeline-legend-item" key={category}>
-            <span className="timeline-swatch" style={{ background: colorFor(category) }} />
-            {category}
-          </span>
-        ))}
+        {categories.map((category) => {
+          const visible = visibility.isVisible(category);
+          return (
+            <button
+              type="button"
+              key={category}
+              className={`timeline-legend-item ${visible ? '' : 'is-hidden'}`}
+              aria-pressed={visible}
+              onClick={() => visibility.toggle(category)}
+            >
+              <span className="timeline-swatch" style={{ background: colorFor(category) }} />
+              {category}
+            </button>
+          );
+        })}
       </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}

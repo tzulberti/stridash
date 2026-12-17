@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CategoryBarChart } from './CategoryBarChart';
 import { setLang } from '../../lib/i18n/index';
 
@@ -33,6 +33,19 @@ describe('CategoryBarChart', () => {
     const legend = container.querySelector('.timeline-legend') as HTMLElement;
     expect(legend.textContent).toContain('Productive');
     expect(legend.textContent).toContain('Recovery');
+
+    // clicking one legend series isolates it; clicking it again restores all
+    fireEvent.click(screen.getByRole('button', { name: 'Productive' }));
+    expect(screen.getByRole('button', { name: 'Productive' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Recovery' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+    expect(container.querySelectorAll('.timeline-bar-segment')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Productive' }));
+    expect(container.querySelectorAll('.timeline-bar-segment')).toHaveLength(3);
   });
 
   it('shows the no-data message when empty', () => {

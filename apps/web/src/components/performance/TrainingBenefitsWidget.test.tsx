@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { TrainingBenefitsWidget } from './TrainingBenefitsWidget';
 import { setLang } from '../../lib/i18n/index';
 
@@ -46,6 +46,16 @@ describe('TrainingBenefitsWidget', () => {
     expect(anaerobicRows).toHaveLength(2);
     expect(anaerobicRows[0]!.textContent).toContain('No anaerobic benefit');
     expect(anaerobicRows[0]!.textContent).toContain('4');
+
+    // clicking a series isolates it like a Datadog legend; clicking again restores all
+    const recovery = within(aerobicList).getByRole('button', { name: /Recovery/ });
+    const improving = within(aerobicList).getByRole('button', { name: /Improving aerobic base/ });
+    fireEvent.click(recovery);
+    expect(recovery.getAttribute('aria-pressed')).toBe('true');
+    expect(improving.getAttribute('aria-pressed')).toBe('false');
+    expect(improving.className).toContain('is-hidden');
+    fireEvent.click(recovery);
+    expect(improving.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('renders nothing when there are no reported benefits', () => {

@@ -1,6 +1,8 @@
 import type { ActivityBenefitCount, ActivityBenefitCounts } from '@stridash/types';
 import { teMessageHuman } from '../../lib/format';
+import { useMemo } from 'react';
 import { t } from '../../lib/i18n/index';
+import { useSeriesVisibility } from './useSeriesVisibility';
 
 interface BenefitRow {
   label: string;
@@ -30,6 +32,8 @@ function BenefitPanel({
   color: string;
 }) {
   const max = rows[0]?.count ?? 0;
+  const labels = useMemo(() => rows.map((row) => row.label), [rows]);
+  const visibility = useSeriesVisibility(labels);
   return (
     <section className="performance-panel">
       <h4>{title}</h4>
@@ -37,22 +41,32 @@ function BenefitPanel({
         <p className="muted">{t('performance.noBenefits')}</p>
       ) : (
         <div className="performance-bars" role="list" aria-label={title}>
-          {rows.map((row) => (
-            <div className="performance-row" role="listitem" key={row.label}>
-              <div className="performance-row-head">
-                <span>{row.label}</span>
-                <strong>{row.count}</strong>
+          {rows.map((row) => {
+            const visible = visibility.isVisible(row.label);
+            return (
+              <div role="listitem" key={row.label}>
+                <button
+                  type="button"
+                  className={`performance-row performance-row-button ${visible ? '' : 'is-hidden'}`}
+                  aria-pressed={visible}
+                  onClick={() => visibility.toggle(row.label)}
+                >
+                  <div className="performance-row-head">
+                    <span>{row.label}</span>
+                    <strong>{row.count}</strong>
+                  </div>
+                  <div className="performance-bar" aria-hidden="true">
+                    <span
+                      style={{
+                        width: `${max > 0 ? Math.max(2, Math.round((row.count / max) * 100)) : 0}%`,
+                        background: color,
+                      }}
+                    />
+                  </div>
+                </button>
               </div>
-              <div className="performance-bar" aria-hidden="true">
-                <span
-                  style={{
-                    width: `${max > 0 ? Math.max(2, Math.round((row.count / max) * 100)) : 0}%`,
-                    background: color,
-                  }}
-                />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>

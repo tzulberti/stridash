@@ -1721,6 +1721,37 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  border: 0;
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.timeline-legend-item:hover {
+  background: var(--hover);
+}
+.timeline-legend-item.is-hidden {
+  opacity: 0.35;
+}
+.performance-row-button {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.performance-row-button:hover {
+  filter: brightness(1.12);
+}
+.performance-row-button.is-hidden {
+  opacity: 0.35;
 }
 .timeline-swatch {
   display: inline-block;

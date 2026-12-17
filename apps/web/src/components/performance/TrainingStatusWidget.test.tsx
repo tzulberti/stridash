@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { TrainingStatusWidget } from './TrainingStatusWidget';
 import { setLang } from '../../lib/i18n/index';
 
@@ -32,6 +32,15 @@ describe('TrainingStatusWidget', () => {
     expect(rows[1]!.textContent).toContain('4');
     expect(rows[2]!.textContent).toContain('Recovery');
     expect(rows[2]!.textContent).toContain('1');
+
+    const maintaining = within(list).getByRole('button', { name: /Maintaining/ });
+    const productive = within(list).getByRole('button', { name: /Productive/ });
+    fireEvent.click(maintaining);
+    expect(maintaining.getAttribute('aria-pressed')).toBe('true');
+    expect(productive.getAttribute('aria-pressed')).toBe('false');
+    expect(productive.className).toContain('is-hidden');
+    fireEvent.click(maintaining);
+    expect(productive.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('renders nothing when there are no reported statuses', () => {

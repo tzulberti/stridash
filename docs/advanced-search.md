@@ -42,6 +42,9 @@ filtered result set. It also shows two date-stacked bar charts:
 **Benefits by date** (separate aerobic and anaerobic charts, each segment
 colored by benefit) and **Training status by date** (segments colored by
 status). Each bar is one UTC date, with a legend and hover breakdown.
+Legend items and count-list rows are clickable like Datadog series toggles:
+clicking one isolates it, further clicks add/remove categories, and clicking
+the last isolated item restores all series.
 
 Below the summary are two distance charts, also covering the full filtered set:
 
