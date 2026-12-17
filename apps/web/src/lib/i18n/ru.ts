@@ -327,6 +327,7 @@ export const ru: Record<MsgKey, string> = {
   'search.addFilter': 'Добавить фильтр',
   'search.removeFilter': 'Удалить фильтр',
   'search.anyGear': 'Любое снаряжение',
+  'search.clearSelection': 'Очистить выбор',
   'search.noGear': 'Без снаряжения',
   'search.anyAerobicBenefit': 'Любая аэробная польза',
   'search.anyAnaerobicBenefit': 'Любая анаэробная польза',

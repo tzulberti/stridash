@@ -322,6 +322,7 @@ export const zh: Record<MsgKey, string> = {
   'search.addFilter': '添加筛选条件',
   'search.removeFilter': '移除筛选条件',
   'search.anyGear': '所有装备',
+  'search.clearSelection': '清除选择',
   'search.noGear': '无装备',
   'search.anyAerobicBenefit': '任意有氧效果',
   'search.anyAnaerobicBenefit': '任意无氧效果',

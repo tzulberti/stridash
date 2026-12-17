@@ -326,6 +326,7 @@ export const hi: Record<MsgKey, string> = {
   'search.addFilter': 'फ़िल्टर जोड़ें',
   'search.removeFilter': 'फ़िल्टर हटाएँ',
   'search.anyGear': 'कोई भी गियर',
+  'search.clearSelection': 'चयन साफ़ करें',
   'search.noGear': 'कोई गियर नहीं',
   'search.anyAerobicBenefit': 'कोई भी एरोबिक लाभ',
   'search.anyAnaerobicBenefit': 'कोई भी एनएरोबिक लाभ',

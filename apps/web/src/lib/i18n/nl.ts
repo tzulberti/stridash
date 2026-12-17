@@ -330,6 +330,7 @@ export const nl: Record<MsgKey, string> = {
   'search.addFilter': 'Filter toevoegen',
   'search.removeFilter': 'Filter verwijderen',
   'search.anyGear': 'Elke uitrusting',
+  'search.clearSelection': 'Selectie wissen',
   'search.noGear': 'Geen uitrusting',
   'search.anyAerobicBenefit': 'Elk aerobisch voordeel',
   'search.anyAnaerobicBenefit': 'Elk anaerobisch voordeel',

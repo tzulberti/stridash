@@ -327,6 +327,7 @@ export const ko: Record<MsgKey, string> = {
   'search.addFilter': '필터 추가',
   'search.removeFilter': '필터 제거',
   'search.anyGear': '모든 장비',
+  'search.clearSelection': '선택 지우기',
   'search.noGear': '장비 없음',
   'search.anyAerobicBenefit': '모든 유산소 효과',
   'search.anyAnaerobicBenefit': '모든 무산소 효과',

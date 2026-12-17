@@ -18,11 +18,11 @@ export interface ActivityFilters {
   from: string;
   to: string;
   types: ActivityType[];
-  gearId: string;
+  gearIds: string[];
   noGear: boolean;
-  aerobicBenefit: string;
-  anaerobicBenefit: string;
-  trainingStatus: string;
+  aerobicBenefits: string[];
+  anaerobicBenefits: string[];
+  trainingStatuses: string[];
   minDistance: string;
   maxDistance: string;
 }
@@ -36,11 +36,11 @@ export const EMPTY_ACTIVITY_FILTERS: ActivityFilters = {
   from: '',
   to: '',
   types: [],
-  gearId: '',
+  gearIds: [],
   noGear: false,
-  aerobicBenefit: '',
-  anaerobicBenefit: '',
-  trainingStatus: '',
+  aerobicBenefits: [],
+  anaerobicBenefits: [],
+  trainingStatuses: [],
   minDistance: '',
   maxDistance: '',
 };
@@ -155,17 +155,24 @@ export function readActivityFilters(search: string): ActivityFilterState {
   };
   const show = q.get('show');
   const active = show === null ? [...SEARCH_FILTERS] : show.split(',').filter(isSearchFilter);
-  const gearId = q.get('gearId') ?? '';
+  const listParam = (key: string): string[] =>
+    (q.get(key) ?? '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  const gearIdParam = q.get('gearId');
+  const gearIdsParam = listParam('gearIds');
+  const gearIds = gearIdsParam.length ? gearIdsParam : gearIdParam ? [gearIdParam] : [];
   return {
     filters: {
       from: q.get('from') ?? '',
       to: q.get('to') ?? '',
       types,
-      gearId,
-      noGear: q.get('noGear') === '1' && !gearId,
-      aerobicBenefit: q.get('aerobicBenefit') ?? '',
-      anaerobicBenefit: q.get('anaerobicBenefit') ?? '',
-      trainingStatus: q.get('trainingStatus') ?? '',
+      gearIds,
+      noGear: q.get('noGear') === '1' && gearIds.length === 0,
+      aerobicBenefits: listParam('aerobicBenefit'),
+      anaerobicBenefits: listParam('anaerobicBenefit'),
+      trainingStatuses: listParam('trainingStatus'),
       minDistance: toDisplay(q.get('dminM')),
       maxDistance: toDisplay(q.get('dmaxM')),
     },
@@ -183,10 +190,18 @@ export function activityQueryBody(
   if (filters.to) body.to = `${filters.to}T23:59:59.999Z`;
   if (filters.types.length) body.types = filters.types;
   if (filters.noGear) body.noGear = true;
-  else if (filters.gearId) body.gearId = filters.gearId;
-  if (filters.aerobicBenefit) body.aerobicBenefit = filters.aerobicBenefit;
-  if (filters.anaerobicBenefit) body.anaerobicBenefit = filters.anaerobicBenefit;
-  if (filters.trainingStatus) body.trainingStatus = filters.trainingStatus;
+  else if (filters.gearIds.length === 1) body.gearId = filters.gearIds[0];
+  else if (filters.gearIds.length > 1) body.gearIds = filters.gearIds;
+  const addCodeFilter = (
+    key: 'aerobicBenefit' | 'anaerobicBenefit' | 'trainingStatus',
+    values: string[],
+  ): void => {
+    if (values.length === 1) body[key] = values[0];
+    else if (values.length > 1) body[key] = values;
+  };
+  addCodeFilter('aerobicBenefit', filters.aerobicBenefits);
+  addCodeFilter('anaerobicBenefit', filters.anaerobicBenefits);
+  addCodeFilter('trainingStatus', filters.trainingStatuses);
   const min = metersParam(filters.minDistance);
   const max = metersParam(filters.maxDistance);
   if (min !== null) body.distanceMinM = Number(min);
@@ -206,10 +221,12 @@ export function syncActivityFiltersUrl(
   if (filters.to) q.set('to', filters.to);
   if (filters.types.length) q.set('types', filters.types.join(','));
   if (filters.noGear) q.set('noGear', '1');
-  else if (filters.gearId) q.set('gearId', filters.gearId);
-  if (filters.aerobicBenefit) q.set('aerobicBenefit', filters.aerobicBenefit);
-  if (filters.anaerobicBenefit) q.set('anaerobicBenefit', filters.anaerobicBenefit);
-  if (filters.trainingStatus) q.set('trainingStatus', filters.trainingStatus);
+  else if (filters.gearIds.length === 1) q.set('gearId', filters.gearIds[0]!);
+  else if (filters.gearIds.length > 1) q.set('gearIds', filters.gearIds.join(','));
+  if (filters.aerobicBenefits.length) q.set('aerobicBenefit', filters.aerobicBenefits.join(','));
+  if (filters.anaerobicBenefits.length)
+    q.set('anaerobicBenefit', filters.anaerobicBenefits.join(','));
+  if (filters.trainingStatuses.length) q.set('trainingStatus', filters.trainingStatuses.join(','));
   const min = metersParam(filters.minDistance);
   const max = metersParam(filters.maxDistance);
   if (min !== null) q.set('dminM', min);

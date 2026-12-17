@@ -328,6 +328,7 @@ export const ja: Record<MsgKey, string> = {
   'search.addFilter': 'フィルターを追加',
   'search.removeFilter': 'フィルターを削除',
   'search.anyGear': 'すべてのギア',
+  'search.clearSelection': '選択をクリア',
   'search.noGear': 'ギアなし',
   'search.anyAerobicBenefit': 'すべての有酸素効果',
   'search.anyAnaerobicBenefit': 'すべての無酸素効果',

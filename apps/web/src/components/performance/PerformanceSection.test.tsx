@@ -18,6 +18,16 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
+function selectMulti(label: string, options: string | string[]): void {
+  const names = Array.isArray(options) ? options : [options];
+  const trigger = screen.getByLabelText(label);
+  fireEvent.click(trigger);
+  for (const name of names) {
+    fireEvent.click(screen.getByRole('checkbox', { name }));
+  }
+  fireEvent.click(trigger);
+}
+
 describe('PerformanceSection', () => {
   it('loads full-history benefit and Training Status counts', async () => {
     apiMock.mockResolvedValueOnce({
@@ -78,16 +88,10 @@ describe('PerformanceSection', () => {
     await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(1));
 
     fireEvent.click(screen.getByRole('button', { name: /run/i }));
-    fireEvent.change(screen.getByLabelText('Gear'), { target: { value: 'g1' } });
-    fireEvent.change(screen.getByLabelText('Aerobic benefit'), {
-      target: { value: 'IMPROVING_AEROBIC_BASE' },
-    });
-    fireEvent.change(screen.getByLabelText('Anaerobic benefit'), {
-      target: { value: 'NO_ANAEROBIC_BENEFIT' },
-    });
-    fireEvent.change(screen.getByLabelText('Training status'), {
-      target: { value: 'MAINTAINING' },
-    });
+    selectMulti('Gear', 'Road bike');
+    selectMulti('Aerobic benefit', ['Improving aerobic base', 'Recovery']);
+    selectMulti('Anaerobic benefit', 'No anaerobic benefit');
+    selectMulti('Training status', ['Maintaining', 'Productive']);
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
@@ -99,19 +103,20 @@ describe('PerformanceSection', () => {
           limit: 1,
           types: ['RUN'],
           gearId: 'g1',
-          aerobicBenefit: 'IMPROVING_AEROBIC_BASE',
+          aerobicBenefit: ['IMPROVING_AEROBIC_BASE', 'RECOVERY'],
           anaerobicBenefit: 'NO_ANAEROBIC_BENEFIT',
-          trainingStatus: 'MAINTAINING',
+          trainingStatus: ['MAINTAINING', 'PRODUCTIVE'],
           distanceMinM: 5000,
         },
       }),
     );
     expect(window.location.search).toContain('types=RUN');
-    expect(window.location.search).toContain('gearId=g1');
-    expect(window.location.search).toContain('aerobicBenefit=IMPROVING_AEROBIC_BASE');
-    expect(window.location.search).toContain('anaerobicBenefit=NO_ANAEROBIC_BENEFIT');
-    expect(window.location.search).toContain('trainingStatus=MAINTAINING');
-    expect(window.location.search).toContain('dminM=5000');
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get('gearId')).toBe('g1');
+    expect(params.get('aerobicBenefit')).toBe('IMPROVING_AEROBIC_BASE,RECOVERY');
+    expect(params.get('anaerobicBenefit')).toBe('NO_ANAEROBIC_BENEFIT');
+    expect(params.get('trainingStatus')).toBe('MAINTAINING,PRODUCTIVE');
+    expect(params.get('dminM')).toBe('5000');
   });
 
   it('shows an empty state when there is no performance data', async () => {

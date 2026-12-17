@@ -31,27 +31,32 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
     };
     const codeFilter = (
       field: 'aerobicTeMessage' | 'anaerobicTeMessage' | 'trainingStatus',
-      value: string | undefined,
+      values: string[] | undefined,
     ): void => {
-      if (!value) return;
-      const longer = longerCodeBases[value] ?? [];
+      if (!values?.length) return;
+      const selected = new Set(values);
+      const matches: Prisma.ActivityWhereInput[] = [];
+      const exclusions: Prisma.ActivityWhereInput[] = [];
+      for (const value of values) {
+        matches.push({ [field]: value }, { [field]: { startsWith: `${value}_` } });
+        for (const longer of longerCodeBases[value] ?? []) {
+          if (selected.has(longer)) continue;
+          exclusions.push({ [field]: longer }, { [field]: { startsWith: `${longer}_` } });
+        }
+      }
       and.push({
-        OR: [{ [field]: value }, { [field]: { startsWith: `${value}_` } }],
-        ...(longer.length
-          ? {
-              NOT: {
-                OR: longer.flatMap((base) => [
-                  { [field]: base },
-                  { [field]: { startsWith: `${base}_` } },
-                ]),
-              },
-            }
-          : {}),
+        OR: matches,
+        ...(exclusions.length ? { NOT: { OR: exclusions } } : {}),
       });
     };
     codeFilter('aerobicTeMessage', filters.aerobicBenefit);
     codeFilter('anaerobicTeMessage', filters.anaerobicBenefit);
     codeFilter('trainingStatus', filters.trainingStatus);
+    const gearIds = filters.gearIds?.length
+      ? filters.gearIds
+      : filters.gearId
+        ? [filters.gearId]
+        : [];
     return {
       userId,
       ...(filters.from || filters.to
@@ -63,7 +68,7 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
           }
         : {}),
       ...(filters.types ? { type: { in: filters.types } } : {}),
-      ...(filters.gearId ? { gearId: filters.gearId } : {}),
+      ...(gearIds.length ? { gearId: { in: gearIds } } : {}),
       ...(filters.noGear ? { gearId: null } : {}),
       ...(filters.distanceMinM !== undefined || filters.distanceMaxM !== undefined
         ? {

@@ -389,6 +389,7 @@ export const en = {
   'search.addFilter': 'Add filter',
   'search.removeFilter': 'Remove filter',
   'search.anyGear': 'Any gear',
+  'search.clearSelection': 'Clear selection',
   'search.noGear': 'No gear',
   'search.anyAerobicBenefit': 'Any aerobic benefit',
   'search.anyAnaerobicBenefit': 'Any anaerobic benefit',

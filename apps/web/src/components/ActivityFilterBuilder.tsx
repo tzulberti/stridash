@@ -18,9 +18,11 @@ import {
   type ActivityFilters,
   type SearchFilterId,
 } from '../lib/activity-filters';
+import { categoryColorMap } from '../lib/category-colors';
 import { FEED_TYPES, TYPE_EMOJI, unitLabel } from '../lib/format';
 import { t } from '../lib/i18n/index';
 import { DatePicker } from './DatePicker';
+import { MultiSelect, type MultiSelectOption } from './MultiSelect';
 
 export interface GearOption {
   id: string;
@@ -28,6 +30,22 @@ export interface GearOption {
 }
 
 const NO_GEAR_VALUE = '__none__';
+
+const AEROBIC_COLORS = categoryColorMap(AEROBIC_BENEFIT_OPTIONS.map((option) => option.label));
+const AEROBIC_OPTIONS: MultiSelectOption[] = AEROBIC_BENEFIT_OPTIONS.map((option) => ({
+  ...option,
+  color: AEROBIC_COLORS.get(option.label),
+}));
+const ANAEROBIC_COLORS = categoryColorMap(ANAEROBIC_BENEFIT_OPTIONS.map((option) => option.label));
+const ANAEROBIC_OPTIONS: MultiSelectOption[] = ANAEROBIC_BENEFIT_OPTIONS.map((option) => ({
+  ...option,
+  color: ANAEROBIC_COLORS.get(option.label),
+}));
+const STATUS_COLORS = categoryColorMap(TRAINING_STATUS_OPTIONS.map((option) => option.label));
+const STATUS_OPTIONS: MultiSelectOption[] = TRAINING_STATUS_OPTIONS.map((option) => ({
+  ...option,
+  color: STATUS_COLORS.get(option.label),
+}));
 
 function typeLabel(ty: ActivityType): string {
   return ty.toLowerCase().replaceAll('_', ' ');
@@ -98,6 +116,13 @@ export function ActivityFilterBuilder({
     () => datePresetForRange(filters.from, filters.to, SEARCH_DATE_PRESETS),
     [filters.from, filters.to],
   );
+  const gearOptions = useMemo<MultiSelectOption[]>(
+    () => [
+      { value: NO_GEAR_VALUE, label: t('search.noGear') },
+      ...gear.map((item) => ({ value: item.id, label: item.name })),
+    ],
+    [gear],
+  );
   const busy = loading || submitting;
 
   useEffect(() => {
@@ -141,10 +166,10 @@ export function ActivityFilterBuilder({
     setActive((prev) => prev.filter((f) => f !== id));
     if (id === 'date') setFilters((prev) => ({ ...prev, from: '', to: '' }));
     if (id === 'types') setFilters((prev) => ({ ...prev, types: [] }));
-    if (id === 'gear') setFilters((prev) => ({ ...prev, gearId: '', noGear: false }));
-    if (id === 'aerobicBenefit') setFilters((prev) => ({ ...prev, aerobicBenefit: '' }));
-    if (id === 'anaerobicBenefit') setFilters((prev) => ({ ...prev, anaerobicBenefit: '' }));
-    if (id === 'trainingStatus') setFilters((prev) => ({ ...prev, trainingStatus: '' }));
+    if (id === 'gear') setFilters((prev) => ({ ...prev, gearIds: [], noGear: false }));
+    if (id === 'aerobicBenefit') setFilters((prev) => ({ ...prev, aerobicBenefits: [] }));
+    if (id === 'anaerobicBenefit') setFilters((prev) => ({ ...prev, anaerobicBenefits: [] }));
+    if (id === 'trainingStatus') setFilters((prev) => ({ ...prev, trainingStatuses: [] }));
     if (id === 'distance') setFilters((prev) => ({ ...prev, minDistance: '', maxDistance: '' }));
   }
 
@@ -236,77 +261,67 @@ export function ActivityFilterBuilder({
 
       {active.includes('gear') && (
         <FilterRow id="gear" onRemove={remove}>
-          <select
-            value={filters.noGear ? NO_GEAR_VALUE : filters.gearId}
-            onChange={(e) => {
-              const value = e.target.value;
-              setFilters((prev) => ({
-                ...prev,
-                noGear: value === NO_GEAR_VALUE,
-                gearId: value === NO_GEAR_VALUE ? '' : value,
-              }));
+          <MultiSelect
+            options={gearOptions}
+            selected={filters.noGear ? [NO_GEAR_VALUE] : filters.gearIds}
+            placeholder={t('search.anyGear')}
+            ariaLabel={t('nav.gear')}
+            onChange={(next) => {
+              const hadNone = filters.noGear;
+              const hasNone = next.includes(NO_GEAR_VALUE);
+              if (hasNone && hadNone && next.length > 1) {
+                setFilters((prev) => ({
+                  ...prev,
+                  noGear: false,
+                  gearIds: next.filter((value) => value !== NO_GEAR_VALUE),
+                }));
+              } else if (hasNone) {
+                setFilters((prev) => ({ ...prev, noGear: true, gearIds: [] }));
+              } else {
+                setFilters((prev) => ({
+                  ...prev,
+                  noGear: false,
+                  gearIds: next.filter((value) => value !== NO_GEAR_VALUE),
+                }));
+              }
             }}
-            aria-label={t('nav.gear')}
-          >
-            <option value="">{t('search.anyGear')}</option>
-            <option value={NO_GEAR_VALUE}>{t('search.noGear')}</option>
-            {gear.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+          />
         </FilterRow>
       )}
 
       {active.includes('aerobicBenefit') && (
         <FilterRow id="aerobicBenefit" onRemove={remove}>
-          <select
-            value={filters.aerobicBenefit}
-            onChange={(e) => update('aerobicBenefit', e.target.value)}
-            aria-label={t('detail.aerobicBenefit')}
-          >
-            <option value="">{t('search.anyAerobicBenefit')}</option>
-            {AEROBIC_BENEFIT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <MultiSelect
+            options={AEROBIC_OPTIONS}
+            selected={filters.aerobicBenefits}
+            placeholder={t('search.anyAerobicBenefit')}
+            ariaLabel={t('detail.aerobicBenefit')}
+            onChange={(next) => update('aerobicBenefits', next)}
+          />
         </FilterRow>
       )}
 
       {active.includes('anaerobicBenefit') && (
         <FilterRow id="anaerobicBenefit" onRemove={remove}>
-          <select
-            value={filters.anaerobicBenefit}
-            onChange={(e) => update('anaerobicBenefit', e.target.value)}
-            aria-label={t('detail.anaerobicBenefit')}
-          >
-            <option value="">{t('search.anyAnaerobicBenefit')}</option>
-            {ANAEROBIC_BENEFIT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <MultiSelect
+            options={ANAEROBIC_OPTIONS}
+            selected={filters.anaerobicBenefits}
+            placeholder={t('search.anyAnaerobicBenefit')}
+            ariaLabel={t('detail.anaerobicBenefit')}
+            onChange={(next) => update('anaerobicBenefits', next)}
+          />
         </FilterRow>
       )}
 
       {active.includes('trainingStatus') && (
         <FilterRow id="trainingStatus" onRemove={remove}>
-          <select
-            value={filters.trainingStatus}
-            onChange={(e) => update('trainingStatus', e.target.value)}
-            aria-label={t('detail.trainingStatus')}
-          >
-            <option value="">{t('search.anyTrainingStatus')}</option>
-            {TRAINING_STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <MultiSelect
+            options={STATUS_OPTIONS}
+            selected={filters.trainingStatuses}
+            placeholder={t('search.anyTrainingStatus')}
+            ariaLabel={t('detail.trainingStatus')}
+            onChange={(next) => update('trainingStatuses', next)}
+          />
         </FilterRow>
       )}
 

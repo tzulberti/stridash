@@ -12,11 +12,16 @@ both pages.
 |---|---|---|
 | Date range | start date, end date (either side optional), plus 7d / 1m / 1y / all presets | `from`, `to` (ISO datetimes) |
 | Activity types | multi-select chips (RUN, RIDE, VIRTUAL_RIDE, WALK, HIKE, SWIM, WORKOUT, OTHER) | `types: ["RUN", "RIDE"]` |
-| Gear | one gear item, no gear, or any gear | `gearId: "<uuid>"` or `noGear: true` |
-| Aerobic benefit | one humanized Garmin benefit label or any | `aerobicBenefit: "IMPROVING_AEROBIC_BASE"` |
-| Anaerobic benefit | one humanized Garmin benefit label or any | `anaerobicBenefit: "NO_ANAEROBIC_BENEFIT"` |
-| Training status | one humanized Garmin Training Status or any | `trainingStatus: "MAINTAINING"` |
+| Gear | multi-select gear items, no gear, or any gear | `gearId: "<uuid>"`, `gearIds: ["<uuid>", …]` or `noGear: true` |
+| Aerobic benefit | multi-select humanized Garmin benefit labels | `aerobicBenefit: ["IMPROVING_AEROBIC_BASE", "RECOVERY"]` |
+| Anaerobic benefit | multi-select humanized Garmin benefit labels | `anaerobicBenefit: ["NO_ANAEROBIC_BENEFIT"]` |
+| Training status | multi-select humanized Garmin Training Statuses | `trainingStatus: ["MAINTAINING", "PRODUCTIVE"]` |
 | Distance | minimum / maximum in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
+
+The multi-select dropdowns show checked options, selected chips, colored
+swatches for benefit/status categories, and a **Clear selection** action.
+Values inside one filter are combined with **OR**; different filters are still
+combined with **AND**.
 
 The benefit/status filters use the code base without the trailing Garmin
 variant ordinal, so `MAINTAINING` matches `MAINTAINING_2` / `MAINTAINING_3` and
@@ -73,10 +78,11 @@ and Performance.
   runs an unfiltered search.
 - The distance range is validated client-side (minimum cannot exceed maximum)
   and again server-side.
-- The current form is written to the URL as `from`, `to`, `types`, `gearId` or
-  `noGear=1`, `aerobicBenefit`, `anaerobicBenefit`, `trainingStatus`, `dminM`,
-  `dmaxM`, plus `show` when some filter rows are hidden. Search links are
-  therefore shareable and survive a reload.
+- The current form is written to the URL as `from`, `to`, `types`, `gearId` /
+  `gearIds` or `noGear=1`, `aerobicBenefit`, `anaerobicBenefit`,
+  `trainingStatus` (multi values comma-separated), `dminM`, `dmaxM`, plus
+  `show` when some filter rows are hidden. Search links are therefore shareable
+  and survive a reload.
 - `gearId` and `noGear` are mutually exclusive; combining them returns `400`.
 - Distance values are stored in meters in the URL/API; the inputs display the
   user's selected unit.
@@ -104,7 +110,10 @@ Content-Type: application/json
 
 The response is
 `{ items, nextCursor, summary, distancePoints, benefitCounts, trainingStatusCounts, performancePoints }`;
-pass `cursor` in the body to fetch the next page. `summary` contains one
+pass `cursor` in the body to fetch the next page. The filter fields accept either
+a single value or an array (arrays are OR-combined); `GET /api/activities` also
+accepts comma-separated `gearIds`, `aerobicBenefit`, `anaerobicBenefit` and
+`trainingStatus` values. `summary` contains one
 `{ type, count, distanceM, durationS }` row per matching activity type and
 always covers the full filtered set, not only the current page.
 `distancePoints` is the chronological `{ type, startTime, distanceM }` list used

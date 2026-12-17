@@ -329,6 +329,7 @@ export const it: Record<MsgKey, string> = {
   'search.addFilter': 'Aggiungi filtro',
   'search.removeFilter': 'Rimuovi filtro',
   'search.anyGear': 'Qualsiasi attrezzatura',
+  'search.clearSelection': 'Cancella selezione',
   'search.noGear': 'Nessuna attrezzatura',
   'search.anyAerobicBenefit': 'Qualsiasi beneficio aerobico',
   'search.anyAnaerobicBenefit': 'Qualsiasi beneficio anaerobico',

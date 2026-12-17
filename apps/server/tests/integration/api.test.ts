@@ -1230,6 +1230,21 @@ describe('activities list', () => {
       }),
     )) as { items: Json[] };
     expect(noMatch.items).toHaveLength(0);
+
+    const multi = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({
+            aerobicBenefit: ['NO_AEROBIC_BENEFIT', 'IMPROVING_LACTATE_THRESHOLD'],
+            anaerobicBenefit: ['NO_ANAEROBIC_BENEFIT', 'MINOR_ANAEROBIC_BENEFIT'],
+            trainingStatus: ['PRODUCTIVE', 'MAINTAINING'],
+          }),
+        }),
+      }),
+    )) as { items: Json[]; summary: Json[] };
+    expect(multi.items.map((item) => item.headline)).toEqual(['Morning run']);
+    expect(multi.summary).toEqual([{ type: 'RUN', count: 1, distanceM: 5_100, durationS: 1_800 }]);
   });
 });
 

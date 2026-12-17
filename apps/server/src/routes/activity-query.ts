@@ -24,33 +24,54 @@ const activityTypesParam = z.preprocess(
   z.array(z.enum(ACTIVITY_TYPES)).min(1).max(ACTIVITY_TYPES.length).optional(),
 );
 
+const codeListParam = z.preprocess(
+  (value) =>
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : value,
+  z
+    .array(
+      z
+        .string()
+        .regex(/^[A-Z0-9_]+$/)
+        .max(80),
+    )
+    .min(1)
+    .max(50)
+    .optional(),
+);
+
+const gearIdListParam = z.preprocess(
+  (value) =>
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : value,
+  z.array(z.string().uuid()).min(1).max(100).optional(),
+);
+
 const activityFilterFields = {
   /** ISO date lower/upper bound on activities.start_time. */
   from: z.string().datetime().optional(),
   to: z.string().datetime().optional(),
   /** Exact gear id; activities with no gear never match. */
   gearId: z.string().uuid().optional(),
-  /** Only activities with no linked gear. Mutually exclusive with gearId. */
+  /** Multiple gear ids (OR); activities with no gear never match. */
+  gearIds: gearIdListParam,
+  /** Only activities with no linked gear. Mutually exclusive with gear filters. */
   noGear: z
     .union([z.boolean(), z.enum(['true', 'false', '1', '0'])])
     .transform((value) => value === true || value === 'true' || value === '1')
     .optional(),
   /** Garmin benefit/status code bases; ordinal suffix is matched on the server. */
-  aerobicBenefit: z
-    .string()
-    .regex(/^[A-Z0-9_]+$/)
-    .max(80)
-    .optional(),
-  anaerobicBenefit: z
-    .string()
-    .regex(/^[A-Z0-9_]+$/)
-    .max(80)
-    .optional(),
-  trainingStatus: z
-    .string()
-    .regex(/^[A-Z0-9_]+$/)
-    .max(80)
-    .optional(),
+  aerobicBenefit: codeListParam,
+  anaerobicBenefit: codeListParam,
+  trainingStatus: codeListParam,
   /** Distance range in meters; either bound may be omitted. */
   distanceMinM: z.coerce.number().finite().nonnegative().optional(),
   distanceMaxM: z.coerce.number().finite().nonnegative().optional(),
@@ -62,8 +83,8 @@ const validDistanceRange = (q: { distanceMinM?: number; distanceMaxM?: number })
 const validDateRange = (q: { from?: string; to?: string }): boolean =>
   !q.from || !q.to || new Date(q.from) <= new Date(q.to);
 
-const validGearFilter = (q: { gearId?: string; noGear?: boolean }): boolean =>
-  !(q.gearId && q.noGear);
+const validGearFilter = (q: { gearId?: string; gearIds?: string[]; noGear?: boolean }): boolean =>
+  !(q.noGear && (q.gearId || (q.gearIds?.length ?? 0) > 0));
 
 const distanceRangeIssue = {
   message: 'distanceMinM must be <= distanceMaxM',
@@ -149,10 +170,11 @@ export type ActivityFilterValues = {
   to?: string;
   types?: (typeof ACTIVITY_TYPES)[number][];
   gearId?: string;
+  gearIds?: string[];
   noGear?: boolean;
-  aerobicBenefit?: string;
-  anaerobicBenefit?: string;
-  trainingStatus?: string;
+  aerobicBenefit?: string[];
+  anaerobicBenefit?: string[];
+  trainingStatus?: string[];
   distanceMinM?: number;
   distanceMaxM?: number;
 };

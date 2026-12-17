@@ -76,6 +76,16 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
+function selectMulti(label: string, options: string | string[]): void {
+  const names = Array.isArray(options) ? options : [options];
+  const trigger = screen.getByLabelText(label);
+  fireEvent.click(trigger);
+  for (const name of names) {
+    fireEvent.click(screen.getByRole('checkbox', { name }));
+  }
+  fireEvent.click(trigger);
+}
+
 describe('AdvancedSearchSection', () => {
   it('renders the query-builder filters and runs an initial search', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
@@ -178,23 +188,22 @@ describe('AdvancedSearchSection', () => {
     expect(screen.queryByRole('heading', { name: 'Training status' })).toBeNull();
   });
 
-  it('filters by aerobic benefit, anaerobic benefit and training status', async () => {
+  it('multi-selects aerobic benefits, anaerobic benefits and training statuses', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
-    const aerobic = screen.getByLabelText('Aerobic benefit') as HTMLSelectElement;
-    const anaerobic = screen.getByLabelText('Anaerobic benefit') as HTMLSelectElement;
-    const status = screen.getByLabelText('Training status') as HTMLSelectElement;
-    expect(aerobic.options[0]?.textContent).toBe('Any aerobic benefit');
-    expect(anaerobic.options[0]?.textContent).toBe('Any anaerobic benefit');
-    expect(status.options[0]?.textContent).toBe('Any training status');
-    expect(
-      Array.from(aerobic.options).some((option) => option.textContent === 'Improving aerobic base'),
-    ).toBe(true);
+    fireEvent.click(screen.getByLabelText('Aerobic benefit'));
+    const aerobicNames = screen
+      .getAllByRole('checkbox')
+      .map((checkbox) => checkbox.closest('label')?.textContent?.trim());
+    expect(aerobicNames).toContain('Improving aerobic base');
+    expect(aerobicNames).toContain('Recovery');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Improving aerobic base' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Recovery' }));
+    fireEvent.click(screen.getByLabelText('Aerobic benefit'));
 
-    fireEvent.change(aerobic, { target: { value: 'IMPROVING_AEROBIC_BASE' } });
-    fireEvent.change(anaerobic, { target: { value: 'NO_ANAEROBIC_BENEFIT' } });
-    fireEvent.change(status, { target: { value: 'MAINTAINING' } });
+    selectMulti('Anaerobic benefit', ['No anaerobic benefit', 'Minor anaerobic benefit']);
+    selectMulti('Training status', ['Maintaining', 'Productive']);
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
     await waitFor(() =>
@@ -203,15 +212,20 @@ describe('AdvancedSearchSection', () => {
         token: 'tok',
         body: {
           limit: 100,
-          aerobicBenefit: 'IMPROVING_AEROBIC_BASE',
-          anaerobicBenefit: 'NO_ANAEROBIC_BENEFIT',
-          trainingStatus: 'MAINTAINING',
+          aerobicBenefit: ['IMPROVING_AEROBIC_BASE', 'RECOVERY'],
+          anaerobicBenefit: ['NO_ANAEROBIC_BENEFIT', 'MINOR_ANAEROBIC_BENEFIT'],
+          trainingStatus: ['MAINTAINING', 'PRODUCTIVE'],
         },
       }),
     );
-    expect(window.location.search).toContain('aerobicBenefit=IMPROVING_AEROBIC_BASE');
-    expect(window.location.search).toContain('anaerobicBenefit=NO_ANAEROBIC_BENEFIT');
-    expect(window.location.search).toContain('trainingStatus=MAINTAINING');
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get('aerobicBenefit')).toBe('IMPROVING_AEROBIC_BASE,RECOVERY');
+    expect(params.get('anaerobicBenefit')).toBe('NO_ANAEROBIC_BENEFIT,MINOR_ANAEROBIC_BENEFIT');
+    expect(params.get('trainingStatus')).toBe('MAINTAINING,PRODUCTIVE');
+    expect(screen.getByLabelText('Aerobic benefit').textContent).toContain(
+      'Improving aerobic base',
+    );
+    expect(screen.getByLabelText('Aerobic benefit').textContent).toContain('Recovery');
   });
 
   it('hydrates the training benefit and status filters from a deep link', async () => {
@@ -234,12 +248,11 @@ describe('AdvancedSearchSection', () => {
         },
       }),
     );
-    expect(screen.getByLabelText('Aerobic benefit')).toHaveProperty('value', 'RECOVERY');
-    expect(screen.getByLabelText('Anaerobic benefit')).toHaveProperty(
-      'value',
-      'MINOR_ANAEROBIC_BENEFIT',
+    expect(screen.getByLabelText('Aerobic benefit').textContent).toContain('Recovery');
+    expect(screen.getByLabelText('Anaerobic benefit').textContent).toContain(
+      'Minor anaerobic benefit',
     );
-    expect(screen.getByLabelText('Training status')).toHaveProperty('value', 'PRODUCTIVE');
+    expect(screen.getByLabelText('Training status').textContent).toContain('Productive');
   });
 
   it('hydrates every filter from a deep link', async () => {
@@ -332,7 +345,7 @@ describe('AdvancedSearchSection', () => {
     await screen.findByText('1 activities');
 
     fireEvent.click(screen.getByRole('button', { name: /run/i }));
-    fireEvent.change(screen.getByLabelText('Gear'), { target: { value: 'g1' } });
+    selectMulti('Gear', 'Road bike');
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
     fireEvent.change(screen.getByLabelText('max distance'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
@@ -356,7 +369,7 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
-    fireEvent.change(screen.getByLabelText('Gear'), { target: { value: '__none__' } });
+    selectMulti('Gear', 'No gear');
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
     await waitFor(() =>
@@ -380,7 +393,7 @@ describe('AdvancedSearchSection', () => {
         body: { limit: 100, noGear: true },
       }),
     );
-    expect(screen.getByLabelText('Gear')).toHaveProperty('value', '__none__');
+    expect(screen.getByLabelText('Gear').textContent).toContain('No gear');
   });
 
   it('applies the 7d, 1m and 1y date presets', async () => {
