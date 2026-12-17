@@ -106,7 +106,16 @@ function mockApi() {
     if (path === '/gear') return { items: [] };
     if (path === '/shares') return { items: [] };
     if (path === '/activities') return { items: [activity], nextCursor: null };
-    if (path === '/activities/query') return { items: [activity], nextCursor: null };
+    if (path === '/activities/query')
+      return {
+        items: [activity],
+        nextCursor: null,
+        benefitCounts: {
+          aerobic: [{ code: 'IMPROVING_AEROBIC_BASE_8', count: 3 }],
+          anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
+        },
+        trainingStatusCounts: [{ status: 'MAINTAINING_2', count: 5 }],
+      };
     if (path === '/sleeps') return { items: opts?.query?.to ? [] : [sleepRow] };
     if (path === '/wellness') return { items: opts?.query?.to ? [] : [wellnessRow] };
     if (path === '/auth/login') return { accessToken: 'at', refreshToken: 'rt' };
@@ -254,6 +263,28 @@ describe('App auth flow', () => {
     expect(screen.getByRole('link', { name: 'Advanced search' }).getAttribute('aria-current')).toBe(
       'page',
     );
+  });
+
+  it('opens the performance page from the hamburger menu', async () => {
+    readToken.mockReturnValue('tok');
+    render(<App />);
+    await screen.findByText('Latest weight');
+
+    fireEvent.click(screen.getByRole('button', { name: 'menu' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Performance' }));
+
+    expect(await screen.findByRole('heading', { name: 'Performance' })).toBeTruthy();
+    expect(await screen.findByText('Training benefits')).toBeTruthy();
+    expect(screen.getByText('Maintaining')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'menu' }));
+    expect(screen.getByRole('link', { name: 'Performance' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+      method: 'QUERY',
+      token: 'tok',
+      body: { limit: 1 },
+    });
   });
 
   it('opens the shared-links page from the hamburger menu', async () => {

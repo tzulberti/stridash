@@ -320,6 +320,7 @@ export const es: Record<MsgKey, string> = {
 
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': 'Búsqueda avanzada',
+  'nav.performance': 'Rendimiento',
   'search.intro': 'Crea una consulta para encontrar actividades en todo tu historial.',
   'search.builder': 'Constructor de consultas',
   'search.hint': 'Todas las condiciones se combinan con Y.',
@@ -346,10 +347,12 @@ export const es: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ actividades',
   'search.none': 'Ninguna actividad coincide con esta consulta.',
   'search.loadMore': 'Cargar más',
-  'search.benefits': 'Beneficios de entrenamiento',
-  'search.benefitsHint':
-    'Los recuentos usan todas las actividades que coinciden con esta búsqueda, no solo la página cargada.',
-  'search.noBenefits': 'Sin datos de beneficios para estas actividades.',
+  'performance.intro':
+    'Un resumen de tus beneficios de entrenamiento y estado de entrenamiento de todas las actividades.',
+  'performance.hint': 'Los recuentos incluyen todas las actividades de tu historial.',
+  'performance.empty': 'Aún no hay datos de rendimiento.',
+  'performance.benefits': 'Beneficios de entrenamiento',
+  'performance.noBenefits': 'Sin datos de beneficios para estas actividades.',
   'search.invalidDistance': 'La distancia mínima no puede ser mayor que la máxima.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

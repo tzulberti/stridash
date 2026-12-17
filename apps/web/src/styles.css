@@ -1642,42 +1642,58 @@ footer {
 .search-summary .list {
   margin: 0;
 }
-.search-benefits {
+.performance-widget {
   margin-bottom: 14px;
   padding: 14px;
 }
-.search-benefit-grid {
+.performance-widget-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.performance-widget-head h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.performance-widget-head p {
+  margin: 0;
+  font-size: 12px;
+}
+.performance-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
-.search-benefit-panel h4 {
+.performance-panel h4 {
   margin: 0 0 8px;
   font-size: 13px;
 }
-.search-benefit-bars {
+.performance-bars {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.search-benefit-row-head {
+.performance-row-head {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   font-size: 13px;
   margin-bottom: 3px;
 }
-.search-benefit-row-head strong {
+.performance-row-head strong {
   font-variant-numeric: tabular-nums;
 }
-.search-benefit-bar {
+.performance-bar {
   height: 7px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--bg);
   border: 1px solid var(--border);
 }
-.search-benefit-bar span {
+.performance-bar span {
   display: block;
   height: 100%;
   border-radius: 999px;
@@ -1764,7 +1780,7 @@ footer {
   }
   .box-plots,
   .zones-panel,
-  .search-benefit-grid {
+  .performance-grid {
     grid-template-columns: 1fr;
   }
   .benefit-note {

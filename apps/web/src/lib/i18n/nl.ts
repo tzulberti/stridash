@@ -322,6 +322,7 @@ export const nl: Record<MsgKey, string> = {
 
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': 'Geavanceerd zoeken',
+  'nav.performance': 'Prestaties',
   'search.intro': 'Bouw een query om activiteiten in je volledige geschiedenis te vinden.',
   'search.builder': 'Querybouwer',
   'search.hint': 'Alle voorwaarden worden gecombineerd met EN.',
@@ -348,10 +349,12 @@ export const nl: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ activiteiten',
   'search.none': 'Geen activiteiten komen overeen met deze query.',
   'search.loadMore': 'Meer laden',
-  'search.benefits': 'Trainingsvoordelen',
-  'search.benefitsHint':
-    'De tellingen gebruiken alle activiteiten die bij deze zoekopdracht passen, niet alleen de geladen pagina.',
-  'search.noBenefits': 'Geen voordeelgegevens voor deze activiteiten.',
+  'performance.intro':
+    'Een overzicht van je trainingsvoordelen en trainingsstatus over alle activiteiten.',
+  'performance.hint': 'De tellingen omvatten alle activiteiten in je geschiedenis.',
+  'performance.empty': 'Nog geen prestatiegegevens.',
+  'performance.benefits': 'Trainingsvoordelen',
+  'performance.noBenefits': 'Geen voordeelgegevens voor deze activiteiten.',
   'search.invalidDistance': 'De minimumafstand mag niet groter zijn dan de maximumafstand.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

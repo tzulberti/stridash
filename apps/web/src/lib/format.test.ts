@@ -190,6 +190,11 @@ describe('parseRoute (client routing)', () => {
     expect(parseRoute('/search/')).toEqual({ name: 'search' });
   });
 
+  it('routes /performance (with or without trailing slash)', () => {
+    expect(parseRoute('/performance')).toEqual({ name: 'performance' });
+    expect(parseRoute('/performance/')).toEqual({ name: 'performance' });
+  });
+
   it('extracts the public share id', () => {
     expect(parseRoute('/share/01a1c541-b7d4-47d0-b568-5f2bc6078ec0')).toEqual({
       name: 'share',

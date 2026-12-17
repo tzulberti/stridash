@@ -24,6 +24,7 @@ import { ConnectionsSection } from './components/ConnectionsSection';
 import { GearSection } from './components/GearSection';
 import { ActivityDetail } from './components/ActivityDetail';
 import { AdvancedSearchSection } from './components/AdvancedSearchSection';
+import { PerformanceSection } from './components/performance/PerformanceSection';
 import { PublicActivityPage } from './components/PublicActivityPage';
 import { DashboardView } from './components/DashboardView';
 import {
@@ -304,6 +305,11 @@ export default function App() {
     window.history.pushState(null, '', '/search');
     setRoute({ name: 'search' });
   }
+  function openPerformance(): void {
+    if (route.name === 'performance') return;
+    window.history.pushState(null, '', '/performance');
+    setRoute({ name: 'performance' });
+  }
   function openGear(): void {
     window.history.pushState(null, '', '/gear');
     setRoute({ name: 'gear' });
@@ -538,6 +544,7 @@ export default function App() {
       current={route.name}
       goHome={goHome}
       openSearch={openSearch}
+      openPerformance={openPerformance}
       openConnections={openConnections}
       openGear={openGear}
       openShares={openShares}
@@ -560,6 +567,17 @@ export default function App() {
           chartChannels={chartChannels}
         />
         {loading && <p>{t('common.loading')}</p>}
+        {footer}
+      </main>
+    );
+  }
+
+  // the performance summary page is its own URL: /performance
+  if (route.name === 'performance') {
+    return (
+      <main>
+        {header}
+        <PerformanceSection token={token ?? ''} onBack={goHome} />
         {footer}
       </main>
     );

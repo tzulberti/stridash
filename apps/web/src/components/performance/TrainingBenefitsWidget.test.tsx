@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { AdvancedSearchBenefits } from './AdvancedSearchBenefits';
-import { setLang } from '../lib/i18n/index';
+import { TrainingBenefitsWidget } from './TrainingBenefitsWidget';
+import { setLang } from '../../lib/i18n/index';
 
 beforeEach(() => setLang('en'));
 afterEach(() => cleanup());
 
-describe('AdvancedSearchBenefits', () => {
+describe('TrainingBenefitsWidget', () => {
   it('shows aerobic/anaerobic benefit counts as bar lists', () => {
     const { container } = render(
-      <AdvancedSearchBenefits
+      <TrainingBenefitsWidget
         counts={{
           aerobic: [
             { code: 'RECOVERY_5', count: 3 },
@@ -26,9 +26,7 @@ describe('AdvancedSearchBenefits', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Training benefits' })).toBeTruthy();
-    expect(container.textContent).toContain(
-      'Counts use all activities matching this search, not just the loaded page.',
-    );
+    expect(container.textContent).toContain('Counts cover all activities in your history.');
 
     // two raw OVERREACHING_* codes display as the same human label and merge
     expect(screen.getAllByText('Overreaching')).toHaveLength(1);
@@ -52,7 +50,7 @@ describe('AdvancedSearchBenefits', () => {
 
   it('renders nothing when there are no reported benefits', () => {
     const { container } = render(
-      <AdvancedSearchBenefits counts={{ aerobic: [], anaerobic: [] }} />,
+      <TrainingBenefitsWidget counts={{ aerobic: [], anaerobic: [] }} />,
     );
     expect(container.textContent).toBe('');
   });

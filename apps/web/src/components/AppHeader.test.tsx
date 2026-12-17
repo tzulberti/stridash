@@ -7,6 +7,7 @@ const baseProps = {
   current: 'dashboard',
   goHome: vi.fn(),
   openSearch: vi.fn(),
+  openPerformance: vi.fn(),
   openConnections: vi.fn(),
   openGear: vi.fn(),
   openShares: vi.fn(),
@@ -34,6 +35,10 @@ describe('AppHeader', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Advanced search' }));
     expect(baseProps.openSearch).toHaveBeenCalledTimes(1);
     expect(menu.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(menu);
+    fireEvent.click(screen.getByRole('link', { name: 'Performance' }));
+    expect(baseProps.openPerformance).toHaveBeenCalledTimes(1);
 
     fireEvent.click(menu);
     fireEvent.click(screen.getByRole('link', { name: 'Providers Sync' }));
@@ -74,6 +79,11 @@ describe('AppHeader', () => {
 
     rerender(<AppHeader {...baseProps} current="search" />);
     expect(screen.getByRole('link', { name: 'Advanced search' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+
+    rerender(<AppHeader {...baseProps} current="performance" />);
+    expect(screen.getByRole('link', { name: 'Performance' }).getAttribute('aria-current')).toBe(
       'page',
     );
 

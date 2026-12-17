@@ -1,6 +1,6 @@
 import type { ActivityBenefitCount, ActivityBenefitCounts } from '@stridash/types';
-import { teMessageHuman } from '../lib/format';
-import { t } from '../lib/i18n/index';
+import { teMessageHuman } from '../../lib/format';
+import { t } from '../../lib/i18n/index';
 
 interface BenefitRow {
   label: string;
@@ -31,19 +31,19 @@ function BenefitPanel({
 }) {
   const max = rows[0]?.count ?? 0;
   return (
-    <section className="search-benefit-panel">
+    <section className="performance-panel">
       <h4>{title}</h4>
       {rows.length === 0 ? (
-        <p className="muted">{t('search.noBenefits')}</p>
+        <p className="muted">{t('performance.noBenefits')}</p>
       ) : (
-        <div className="search-benefit-bars" role="list" aria-label={title}>
+        <div className="performance-bars" role="list" aria-label={title}>
           {rows.map((row) => (
-            <div className="search-benefit-row" role="listitem" key={row.label}>
-              <div className="search-benefit-row-head">
+            <div className="performance-row" role="listitem" key={row.label}>
+              <div className="performance-row-head">
                 <span>{row.label}</span>
                 <strong>{row.count}</strong>
               </div>
-              <div className="search-benefit-bar" aria-hidden="true">
+              <div className="performance-bar" aria-hidden="true">
                 <span
                   style={{
                     width: `${max > 0 ? Math.max(2, Math.round((row.count / max) * 100)) : 0}%`,
@@ -59,22 +59,22 @@ function BenefitPanel({
   );
 }
 
-/** Full-result widget for Garmin aerobic/anaerobic benefit counts. */
-export function AdvancedSearchBenefits({ counts }: { counts: ActivityBenefitCounts }) {
+/** Full-history widget for Garmin aerobic/anaerobic benefit counts. */
+export function TrainingBenefitsWidget({ counts }: { counts: ActivityBenefitCounts }) {
   const aerobic = benefitRows(counts.aerobic);
   const anaerobic = benefitRows(counts.anaerobic);
   if (aerobic.length === 0 && anaerobic.length === 0) return null;
 
   return (
-    <section className="card search-benefits">
-      <div className="search-charts-head">
+    <section className="card performance-widget">
+      <div className="performance-widget-head">
         <div>
-          <h3>{t('search.benefits')}</h3>
-          <p className="muted">{t('search.benefitsHint')}</p>
+          <h3>{t('performance.benefits')}</h3>
+          <p className="muted">{t('performance.hint')}</p>
         </div>
       </div>
 
-      <div className="search-benefit-grid">
+      <div className="performance-grid">
         <BenefitPanel title={t('detail.aerobicBenefit')} rows={aerobic} color="#3e8ef7" />
         <BenefitPanel title={t('detail.anaerobicBenefit')} rows={anaerobic} color="#d29922" />
       </div>

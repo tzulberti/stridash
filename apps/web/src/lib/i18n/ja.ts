@@ -320,6 +320,7 @@ export const ja: Record<MsgKey, string> = {
 
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': '高度な検索',
+  'nav.performance': 'パフォーマンス',
   'search.intro': 'クエリを組み立てて、すべての履歴からアクティビティを検索します。',
   'search.builder': 'クエリビルダー',
   'search.hint': 'すべての条件は AND で結合されます。',
@@ -346,10 +347,12 @@ export const ja: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ 件のアクティビティ',
   'search.none': 'このクエリに一致するアクティビティはありません。',
   'search.loadMore': 'さらに読み込む',
-  'search.benefits': 'トレーニング効果',
-  'search.benefitsHint':
-    '集計は読み込み済みページだけでなく、この検索に一致するすべてのアクティビティを対象とします。',
-  'search.noBenefits': 'これらのアクティビティの効果データはありません。',
+  'performance.intro':
+    'すべてのアクティビティのトレーニング効果とトレーニングステータスの概要です。',
+  'performance.hint': '集計は履歴内のすべてのアクティビティを対象とします。',
+  'performance.empty': 'パフォーマンスデータはまだありません。',
+  'performance.benefits': 'トレーニング効果',
+  'performance.noBenefits': 'これらのアクティビティの効果データはありません。',
   'search.invalidDistance': '最小距離は最大距離を超えられません。',
 
   // ─── activity route / tags ────────────────────────────────────────────────

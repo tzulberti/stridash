@@ -22,19 +22,12 @@ distance, total duration, average distance and average duration. The server
 computes the totals with a grouped aggregate alongside the first page; the
 averages are derived from those totals in the UI.
 
-Below the summary are two full-result count widgets:
+Full-history **Training benefits** and **Training status** count widgets live
+on the separate **Performance** page (`/performance`) instead of cluttering
+the search results. That page queries the same API with an unfiltered
+full-history request and renders the returned count groups.
 
-- **Training benefits** — activities grouped by their humanized Garmin
-  **Aerobic benefit** and **Anaerobic benefit** messages, as horizontal bar
-  lists per category.
-- **Training status** — activities grouped by their humanized Garmin
-  **Training Status** (`MAINTAINING_2` → Maintaining, `PRODUCTIVE_10` →
-  Productive, …), as a horizontal bar list.
-
-Raw codes that display as the same label are merged, and both widgets count
-all activities matching the search, not just the loaded page.
-
-Below that are two distance charts, also covering the full filtered set:
+Below the summary are two distance charts, also covering the full filtered set:
 
 - **Distance per activity** — one bar per activity on its start date. Bars are
   narrowed automatically when activities fall close together so they do not

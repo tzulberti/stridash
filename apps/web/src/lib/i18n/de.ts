@@ -322,6 +322,7 @@ export const de: Record<MsgKey, string> = {
 
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': 'Erweiterte Suche',
+  'nav.performance': 'Leistung',
   'search.intro': 'Erstelle eine Abfrage, um Aktivitäten in deinem gesamten Verlauf zu finden.',
   'search.builder': 'Abfrage-Generator',
   'search.hint': 'Alle Bedingungen werden mit UND kombiniert.',
@@ -348,10 +349,12 @@ export const de: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ Aktivitäten',
   'search.none': 'Keine Aktivitäten entsprechen dieser Abfrage.',
   'search.loadMore': 'Mehr laden',
-  'search.benefits': 'Trainingsnutzen',
-  'search.benefitsHint':
-    'Die Zählungen umfassen alle zur Suche passenden Aktivitäten, nicht nur die geladene Seite.',
-  'search.noBenefits': 'Keine Nutzendaten für diese Aktivitäten.',
+  'performance.intro':
+    'Eine Übersicht deines Trainingsnutzens und Trainingsstatus über alle Aktivitäten.',
+  'performance.hint': 'Die Zählungen umfassen alle Aktivitäten in deinem Verlauf.',
+  'performance.empty': 'Noch keine Leistungsdaten.',
+  'performance.benefits': 'Trainingsnutzen',
+  'performance.noBenefits': 'Keine Nutzendaten für diese Aktivitäten.',
   'search.invalidDistance': 'Die Mindestdistanz darf nicht größer als die Höchstdistanz sein.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

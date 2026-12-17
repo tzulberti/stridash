@@ -318,6 +318,7 @@ export const hi: Record<MsgKey, string> = {
 
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': 'उन्नत खोज',
+  'nav.performance': 'प्रदर्शन',
   'search.intro': 'अपने पूरे इतिहास में गतिविधियाँ खोजने के लिए क्वेरी बनाएँ।',
   'search.builder': 'क्वेरी बिल्डर',
   'search.hint': 'सभी शर्तें AND के साथ जोड़ी जाती हैं।',
@@ -344,10 +345,11 @@ export const hi: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ गतिविधियाँ',
   'search.none': 'इस क्वेरी से कोई गतिविधि मेल नहीं खाती।',
   'search.loadMore': 'और लोड करें',
-  'search.benefits': 'ट्रेनिंग लाभ',
-  'search.benefitsHint':
-    'गणना में इस खोज से मेल खाने वाली सभी गतिविधियाँ शामिल हैं, केवल लोड किया गया पृष्ठ नहीं।',
-  'search.noBenefits': 'इन गतिविधियों के लिए कोई लाभ डेटा नहीं है।',
+  'performance.intro': 'सभी गतिविधियों में आपके ट्रेनिंग लाभ और ट्रेनिंग स्थिति का सारांश।',
+  'performance.hint': 'गणना आपके इतिहास की सभी गतिविधियों को शामिल करती है।',
+  'performance.empty': 'अभी तक कोई प्रदर्शन डेटा नहीं है।',
+  'performance.benefits': 'ट्रेनिंग लाभ',
+  'performance.noBenefits': 'इन गतिविधियों के लिए कोई लाभ डेटा नहीं है।',
   'search.invalidDistance': 'न्यूनतम दूरी अधिकतम दूरी से बड़ी नहीं हो सकती।',
 
   // ─── activity route / tags ────────────────────────────────────────────────

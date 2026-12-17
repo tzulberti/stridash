@@ -160,7 +160,7 @@ describe('AdvancedSearchSection', () => {
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
   });
 
-  it('shows full-result benefit counts as a widget', async () => {
+  it('does not render the full-result performance widgets in advanced search', async () => {
     apiMock.mockResolvedValueOnce({
       items: [ride],
       nextCursor: null,
@@ -169,29 +169,13 @@ describe('AdvancedSearchSection', () => {
         aerobic: [{ code: 'IMPROVING_AEROBIC_BASE_8', count: 3 }],
         anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
       },
-      trainingStatusCounts: [
-        { status: 'MAINTAINING_1', count: 2 },
-        { status: 'MAINTAINING_2', count: 1 },
-        { status: 'PRODUCTIVE_10', count: 3 },
-      ],
+      trainingStatusCounts: [{ status: 'MAINTAINING_2', count: 1 }],
     });
     render(<AdvancedSearchSection {...baseProps} />);
 
-    expect(await screen.findByRole('heading', { name: 'Training benefits' })).toBeTruthy();
-    const widget = document.querySelector('.search-benefits') as HTMLElement;
-    expect(within(widget).getByText('Improving aerobic base')).toBeTruthy();
-    expect(within(widget).getByText('No anaerobic benefit')).toBeTruthy();
-    expect(within(widget).queryByRole('table')).toBeNull();
-
-    expect(screen.getByRole('heading', { name: 'Training status' })).toBeTruthy();
-    const statusWidget = document.querySelector('.search-training-status') as HTMLElement;
-    const statusList = within(statusWidget).getByRole('list', { name: 'Training status' });
-    const statusRows = within(statusList).getAllByRole('listitem');
-    expect(statusRows).toHaveLength(2);
-    expect(statusRows[0]!.textContent).toContain('Maintaining');
-    expect(statusRows[0]!.textContent).toContain('3');
-    expect(statusRows[1]!.textContent).toContain('Productive');
-    expect(statusRows[1]!.textContent).toContain('3');
+    expect(await screen.findByRole('heading', { name: 'Summary by type' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Training benefits' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Training status' })).toBeNull();
   });
 
   it('hydrates every filter from a deep link', async () => {

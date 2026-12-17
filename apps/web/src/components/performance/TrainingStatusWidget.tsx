@@ -1,6 +1,6 @@
 import type { ActivityTrainingStatusCount } from '@stridash/types';
-import { trainingStatusHuman } from '../lib/format';
-import { t } from '../lib/i18n/index';
+import { trainingStatusHuman } from '../../lib/format';
+import { t } from '../../lib/i18n/index';
 
 interface StatusRow {
   label: string;
@@ -20,8 +20,8 @@ function statusRows(counts: readonly ActivityTrainingStatusCount[]): StatusRow[]
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 
-/** Full-result widget for Garmin Training Status counts. */
-export function AdvancedSearchTrainingStatus({
+/** Full-history widget for Garmin Training Status counts. */
+export function TrainingStatusWidget({
   counts,
 }: {
   counts: readonly ActivityTrainingStatusCount[];
@@ -32,21 +32,21 @@ export function AdvancedSearchTrainingStatus({
   const title = t('detail.trainingStatus');
 
   return (
-    <section className="card search-benefits search-training-status">
-      <div className="search-charts-head">
+    <section className="card performance-widget performance-status-widget">
+      <div className="performance-widget-head">
         <div>
           <h3>{title}</h3>
-          <p className="muted">{t('search.benefitsHint')}</p>
+          <p className="muted">{t('performance.hint')}</p>
         </div>
       </div>
-      <div className="search-benefit-bars" role="list" aria-label={title}>
+      <div className="performance-bars" role="list" aria-label={title}>
         {rows.map((row) => (
-          <div className="search-benefit-row" role="listitem" key={row.label}>
-            <div className="search-benefit-row-head">
+          <div className="performance-row" role="listitem" key={row.label}>
+            <div className="performance-row-head">
               <span>{row.label}</span>
               <strong>{row.count}</strong>
             </div>
-            <div className="search-benefit-bar" aria-hidden="true">
+            <div className="performance-bar" aria-hidden="true">
               <span
                 style={{
                   width: `${max > 0 ? Math.max(2, Math.round((row.count / max) * 100)) : 0}%`,

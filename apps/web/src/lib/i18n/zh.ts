@@ -314,6 +314,7 @@ export const zh: Record<MsgKey, string> = {
 
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': '高级搜索',
+  'nav.performance': '运动表现',
   'search.intro': '构建查询，在全部历史记录中查找活动。',
   'search.builder': '查询构建器',
   'search.hint': '所有条件以 AND 组合。',
@@ -339,9 +340,11 @@ export const zh: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ 项活动',
   'search.none': '没有符合此查询的活动。',
   'search.loadMore': '加载更多',
-  'search.benefits': '训练效果',
-  'search.benefitsHint': '统计涵盖所有符合此搜索的活动，而不仅是已加载的页面。',
-  'search.noBenefits': '这些活动没有效果数据。',
+  'performance.intro': '汇总所有活动的训练效果和训练状态。',
+  'performance.hint': '统计涵盖您历史记录中的所有活动。',
+  'performance.empty': '还没有运动表现数据。',
+  'performance.benefits': '训练效果',
+  'performance.noBenefits': '这些活动没有效果数据。',
   'search.invalidDistance': '最小距离不能大于最大距离。',
 
   // ─── activity route / tags ────────────────────────────────────────────────

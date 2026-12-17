@@ -319,6 +319,7 @@ export const ko: Record<MsgKey, string> = {
 
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': '고급 검색',
+  'nav.performance': '퍼포먼스',
   'search.intro': '전체 기록에서 활동을 찾는 쿼리를 만드세요.',
   'search.builder': '쿼리 빌더',
   'search.hint': '모든 조건은 AND로 결합됩니다.',
@@ -344,10 +345,11 @@ export const ko: Record<MsgKey, string> = {
   'search.resultCountMore': '활동 {n}개 이상',
   'search.none': '이 쿼리와 일치하는 활동이 없습니다.',
   'search.loadMore': '더 불러오기',
-  'search.benefits': '트레이닝 효과',
-  'search.benefitsHint':
-    '집계는 현재 로드된 페이지만이 아니라 이 검색과 일치하는 모든 활동을 기준으로 합니다.',
-  'search.noBenefits': '이 활동들에는 효과 데이터가 없습니다.',
+  'performance.intro': '모든 활동의 트레이닝 효과와 트레이닝 상태 요약입니다.',
+  'performance.hint': '집계는 기록의 모든 활동을 포함합니다.',
+  'performance.empty': '아직 퍼포먼스 데이터가 없습니다.',
+  'performance.benefits': '트레이닝 효과',
+  'performance.noBenefits': '이 활동들에는 효과 데이터가 없습니다.',
   'search.invalidDistance': '최소 거리는 최대 거리보다 클 수 없습니다.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

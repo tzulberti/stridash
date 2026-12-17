@@ -381,6 +381,7 @@ export const en = {
 
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': 'Advanced search',
+  'nav.performance': 'Performance',
   'search.intro': 'Build a query to find activities across your full history.',
   'search.builder': 'Query builder',
   'search.hint': 'All conditions are combined with AND.',
@@ -406,10 +407,12 @@ export const en = {
   'search.resultCountMore': '{n}+ activities',
   'search.none': 'No activities match this query.',
   'search.loadMore': 'Load more',
-  'search.benefits': 'Training benefits',
-  'search.benefitsHint':
-    'Counts use all activities matching this search, not just the loaded page.',
-  'search.noBenefits': 'No benefit data for these activities.',
+  'performance.intro':
+    'A summary of your training benefits and training status across all activities.',
+  'performance.hint': 'Counts cover all activities in your history.',
+  'performance.empty': 'No performance data yet.',
+  'performance.benefits': 'Training benefits',
+  'performance.noBenefits': 'No benefit data for these activities.',
   'search.invalidDistance': 'Minimum distance cannot be greater than maximum distance.',
 } as const;
 

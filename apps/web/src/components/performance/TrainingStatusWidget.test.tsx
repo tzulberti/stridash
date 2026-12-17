@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { AdvancedSearchTrainingStatus } from './AdvancedSearchTrainingStatus';
-import { setLang } from '../lib/i18n/index';
+import { TrainingStatusWidget } from './TrainingStatusWidget';
+import { setLang } from '../../lib/i18n/index';
 
 beforeEach(() => setLang('en'));
 afterEach(() => cleanup());
 
-describe('AdvancedSearchTrainingStatus', () => {
+describe('TrainingStatusWidget', () => {
   it('shows merged Training Status counts as a bar list without a table', () => {
     const { container } = render(
-      <AdvancedSearchTrainingStatus
+      <TrainingStatusWidget
         counts={[
           { status: 'MAINTAINING_1', count: 2 },
           { status: 'MAINTAINING_2', count: 3 },
@@ -20,9 +20,7 @@ describe('AdvancedSearchTrainingStatus', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Training status' })).toBeTruthy();
-    expect(container.textContent).toContain(
-      'Counts use all activities matching this search, not just the loaded page.',
-    );
+    expect(container.textContent).toContain('Counts cover all activities in your history.');
     expect(screen.queryByRole('table')).toBeNull();
 
     const list = screen.getByRole('list', { name: 'Training status' });
@@ -37,7 +35,7 @@ describe('AdvancedSearchTrainingStatus', () => {
   });
 
   it('renders nothing when there are no reported statuses', () => {
-    const { container } = render(<AdvancedSearchTrainingStatus counts={[]} />);
+    const { container } = render(<TrainingStatusWidget counts={[]} />);
     expect(container.textContent).toBe('');
   });
 });
