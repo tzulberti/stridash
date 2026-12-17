@@ -49,6 +49,8 @@ export const de: Record<MsgKey, string> = {
   'dash.weighIns': 'Wiegungen',
 
   'dash.bodyComp': 'Körperzusammensetzung',
+  'dash.latestVo2max': 'Letzter VO2max',
+  'dash.vo2maxFitness': 'VO2max & Fitnessalter',
   'dash.sleep': 'Schlaf',
   'dash.daily': 'Tageswerte',
   'tab.weight': 'Gewicht',
@@ -71,6 +73,7 @@ export const de: Record<MsgKey, string> = {
   'metric.visceralLevel': 'Viszeralfett-Level',
   'metric.skeletalMuscle': 'Skelettmuskulatur',
   'metric.sleepDuration': 'Schlafdauer',
+  'metric.fitnessAge': 'Fitnessalter',
   'metric.sleepScore': 'Schlaf-Score',
   'metric.overnightHrv': 'Nächtliche HRV',
   'metric.avgSleepHr': 'Ø Schlafpuls',

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Activity, Measurement } from '@stridash/types';
+import type { Activity, FitnessAgeReading, Measurement, Vo2MaxReading } from '@stridash/types';
 import { api } from '../lib/api';
 import type { ConnectionRow } from '../components/ConnectionsSection';
 import type { DailyWellnessRow, GearSummary, SleepRow } from '../components/DashboardView';
@@ -19,6 +19,8 @@ export function useDashboardData(token: string | null, onUnauthorized: () => voi
   const [sleep, setSleep] = useState<SleepRow[]>([]);
   const [wellness, setWellness] = useState<DailyWellnessRow[]>([]);
   const [gear, setGear] = useState<GearSummary[]>([]);
+  const [vo2max, setVo2max] = useState<Vo2MaxReading[]>([]);
+  const [fitnessAge, setFitnessAge] = useState<FitnessAgeReading[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -73,12 +75,22 @@ export function useDashboardData(token: string | null, onUnauthorized: () => voi
           }
           return out.reverse(); // charts want oldest-first
         };
-        const [sRows, wRows] = await Promise.all([
+        const [sRows, wRows, fRows, vRes] = await Promise.all([
           fetchDateKeyedAll<SleepRow>('/sleeps'),
           fetchDateKeyedAll<DailyWellnessRow>('/wellness'),
+          fetchDateKeyedAll<FitnessAgeReading>('/fitness-age'),
+          api<{ items: Vo2MaxReading[] }>('/vo2max', {
+            token: tok,
+            query: { limit: '2000' },
+          }),
         ]);
+        const vRows = [...(vRes.items ?? [])].sort(
+          (a, b) => a.dateKey.localeCompare(b.dateKey) || a.sport.localeCompare(b.sport),
+        );
         setSleep(sRows);
         setWellness(wRows);
+        setVo2max(vRows);
+        setFitnessAge(fRows);
       } catch (e) {
         setError(String(e));
         if (String(e).includes('401') || String(e).includes('Unauthorized')) {
@@ -102,6 +114,8 @@ export function useDashboardData(token: string | null, onUnauthorized: () => voi
     sleep,
     wellness,
     gear,
+    vo2max,
+    fitnessAge,
     error,
     setError,
     loading,

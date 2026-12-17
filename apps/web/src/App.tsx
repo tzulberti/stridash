@@ -95,6 +95,8 @@ export default function App() {
     sleep,
     wellness,
     gear,
+    vo2max,
+    fitnessAge,
     error,
     setError,
     loading,
@@ -404,6 +406,14 @@ export default function App() {
   const wellnessIn = useMemo(
     () => wellness.filter((w) => inRange(`${w.dateKey}T00:00:00.000Z`)),
     [wellness, inRange],
+  );
+  const vo2maxIn = useMemo(
+    () => vo2max.filter((v) => inRange(`${v.dateKey}T00:00:00.000Z`)),
+    [vo2max, inRange],
+  );
+  const fitnessAgeIn = useMemo(
+    () => fitnessAge.filter((f) => inRange(`${f.dateKey}T00:00:00.000Z`)),
+    [fitnessAge, inRange],
   );
   const activitiesIn = useMemo(
     () => activities.filter((a) => inRange(a.startTime)),
@@ -716,6 +726,8 @@ export default function App() {
       weighInsIn={weighInsIn}
       sleepIn={sleepIn}
       wellnessIn={wellnessIn}
+      vo2maxIn={vo2maxIn}
+      fitnessAgeIn={fitnessAgeIn}
       feedType={feedType}
       setFeedType={setFeedType}
       feedProv={feedProv}
@@ -726,7 +738,6 @@ export default function App() {
       openActivity={openActivity}
       loading={loading}
       connections={connections}
-      gear={gear}
     />
   );
 }

@@ -48,6 +48,8 @@ export const ja: Record<MsgKey, string> = {
   'dash.weighIns': '測定回数',
 
   'dash.bodyComp': '身体組成',
+  'dash.latestVo2max': '最新のVO2max',
+  'dash.vo2maxFitness': 'VO2maxとフィットネス年齢',
   'dash.sleep': '睡眠',
   'dash.daily': '日常の指標',
   'tab.weight': '体重',
@@ -70,6 +72,7 @@ export const ja: Record<MsgKey, string> = {
   'metric.visceralLevel': '内臓脂肪レベル',
   'metric.skeletalMuscle': '骨格筋',
   'metric.sleepDuration': '睡眠時間',
+  'metric.fitnessAge': 'フィットネス年齢',
   'metric.sleepScore': '睡眠スコア',
   'metric.overnightHrv': '夜間 HRV',
   'metric.avgSleepHr': '睡眠中心拍 (平均)',

@@ -48,6 +48,8 @@ export const zh: Record<MsgKey, string> = {
   'dash.weighIns': '称重次数',
 
   'dash.bodyComp': '身体成分',
+  'dash.latestVo2max': '最新最大摄氧量',
+  'dash.vo2maxFitness': '最大摄氧量与体能年龄',
   'dash.sleep': '睡眠',
   'dash.daily': '每日指标',
   'tab.weight': '体重',
@@ -70,6 +72,7 @@ export const zh: Record<MsgKey, string> = {
   'metric.visceralLevel': '内脏脂肪等级',
   'metric.skeletalMuscle': '骨骼肌',
   'metric.sleepDuration': '睡眠时长',
+  'metric.fitnessAge': '体能年龄',
   'metric.sleepScore': '睡眠得分',
   'metric.overnightHrv': '夜间 HRV',
   'metric.avgSleepHr': '睡眠平均心率',

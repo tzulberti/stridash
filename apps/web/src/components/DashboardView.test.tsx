@@ -1,12 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import type { Activity, Measurement } from '@stridash/types';
-import {
-  DashboardView,
-  type DailyWellnessRow,
-  type GearSummary,
-  type SleepRow,
-} from './DashboardView';
+import type { Activity, FitnessAgeReading, Measurement, Vo2MaxReading } from '@stridash/types';
+import { DashboardView, type DailyWellnessRow, type SleepRow } from './DashboardView';
 import type { ConnectionRow } from './ConnectionsSection';
 import { setLang } from '../lib/i18n/index';
 import { setLocale, setUnit } from '../lib/format';
@@ -65,6 +60,70 @@ const wellness: DailyWellnessRow = {
   batteryLatest: 70,
 };
 
+const vo2maxIn: Vo2MaxReading[] = [
+  {
+    id: 'v1',
+    userId: 'u1',
+    dateKey: '2026-11-20',
+    sport: 'RUNNING',
+    subSport: 'GENERIC',
+    vo2maxPrecise: 49.2,
+    vo2max: 49,
+    fitnessAge: null,
+    fitnessAgeDescription: null,
+    maxMetCategory: 0,
+    provider: 'GARMIN',
+    createdAt: '2026-11-20T00:00:00.000Z',
+    updatedAt: '2026-11-20T00:00:00.000Z',
+  },
+  {
+    id: 'v2',
+    userId: 'u1',
+    dateKey: '2026-11-26',
+    sport: 'RUNNING',
+    subSport: 'GENERIC',
+    vo2maxPrecise: 49.6,
+    vo2max: 50,
+    fitnessAge: null,
+    fitnessAgeDescription: null,
+    maxMetCategory: 0,
+    provider: 'GARMIN',
+    createdAt: '2026-11-26T00:00:00.000Z',
+    updatedAt: '2026-11-26T00:00:00.000Z',
+  },
+];
+
+const fitnessAgeIn: FitnessAgeReading[] = [
+  {
+    id: 'f1',
+    userId: 'u1',
+    dateKey: '2026-11-25',
+    chronologicalAge: 43,
+    fitnessAge: 37.5,
+    achievableFitnessAge: 37.1,
+    previousFitnessAge: 37.5,
+    lastUpdatedAt: '2026-11-25T00:00:00.000Z',
+    components: null,
+    provider: 'GARMIN',
+    createdAt: '2026-11-25T00:00:00.000Z',
+    updatedAt: '2026-11-25T00:00:00.000Z',
+  },
+  {
+    id: 'f2',
+    userId: 'u1',
+    dateKey: '2026-11-26',
+    chronologicalAge: 43,
+    fitnessAge: 37.4,
+    achievableFitnessAge: 37.1,
+    previousFitnessAge: 37.4,
+    lastUpdatedAt: '2026-11-26T00:00:00.000Z',
+    components: null,
+    provider: 'GARMIN',
+    createdAt: '2026-11-26T00:00:00.000Z',
+    updatedAt: '2026-11-26T00:00:00.000Z',
+  },
+];
+
 const activities = [
   {
     id: 'a1',
@@ -105,6 +164,8 @@ const baseProps = {
   weighInsIn: [latest],
   sleepIn: [sleep],
   wellnessIn: [wellness],
+  vo2maxIn,
+  fitnessAgeIn,
   feedType: '',
   setFeedType: vi.fn(),
   feedProv: '',
@@ -115,7 +176,6 @@ const baseProps = {
   openActivity: vi.fn(),
   loading: false,
   connections: [] as ConnectionRow[],
-  gear: [] as GearSummary[],
 };
 
 function renderDashboard(over: Partial<typeof baseProps> = {}) {
@@ -154,6 +214,14 @@ describe('DashboardView', () => {
     expect(screen.getByText(/8\.0 h · score 85/)).toBeTruthy();
     expect(screen.getByText('10,000')).toBeTruthy();
     expect(screen.getByText('52 bpm')).toBeTruthy();
+    expect(screen.getByText('Latest VO2 max')).toBeTruthy();
+    expect(screen.getByText('49.6 mL/kg/min')).toBeTruthy();
+    expect(screen.getAllByText('Fitness age').length).toBeGreaterThan(0);
+    expect(screen.getByText('37.4 yr')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'VO2 max & fitness age' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Vo2 max' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Fitness age' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Gear' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Body composition' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Sleep' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Daily metrics' })).toBeTruthy();
@@ -229,21 +297,11 @@ describe('DashboardView', () => {
     expect(baseProps.setFeedProv).toHaveBeenCalledWith('GARMIN');
   });
 
-  it('shows training load, gear wear and connection health', () => {
+  it('shows training load and connection health without the Gear section', () => {
     const withLoad = [
       { ...activities[0]!, id: 'a1', trainingLoad: 50, startTime: '2026-11-20T08:00:00.000Z' },
       { ...activities[0]!, id: 'a2', trainingLoad: 70, startTime: '2026-11-21T08:00:00.000Z' },
     ] as unknown as Activity[];
-    const gear: GearSummary[] = [
-      {
-        id: 'g1',
-        name: 'Race bike',
-        kind: 'BIKE',
-        thresholdM: 10_000,
-        retiredAt: null,
-        usage: { distanceM: 5_000, durationS: 3_600, count: 2 },
-      },
-    ];
     const connections: ConnectionRow[] = [
       {
         id: 'c1',
@@ -253,12 +311,11 @@ describe('DashboardView', () => {
         lastSyncedAt: '2026-11-27T08:00:00.000Z',
       },
     ];
-    renderDashboard({ activitiesIn: withLoad, activitiesFeed: withLoad, gear, connections });
+    renderDashboard({ activitiesIn: withLoad, activitiesFeed: withLoad, connections });
 
     expect(screen.getByRole('heading', { name: 'Training load' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Gear' })).toBeTruthy();
-    expect(screen.getByText('Race bike')).toBeTruthy();
-    expect(screen.getByText(/limit 50%/)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Gear' })).toBeNull();
+    expect(screen.queryByText('Race bike')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Connections' })).toBeTruthy();
     expect(screen.getAllByText('garmin').length).toBeGreaterThan(0);
     expect(screen.getByText('active')).toBeTruthy();
@@ -281,6 +338,8 @@ describe('DashboardView', () => {
       weighInsIn: [],
       sleepIn: [],
       wellnessIn: [],
+      vo2maxIn: [],
+      fitnessAgeIn: [],
       activitiesFeed: [],
       feedTypeOptions: [],
       feedProvOptions: [],

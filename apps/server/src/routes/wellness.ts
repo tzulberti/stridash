@@ -13,7 +13,7 @@ const rangeQuerySchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}/, 'YYYY-MM-DD')
     .optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(60),
+  limit: z.coerce.number().int().min(1).max(2000).default(60),
 });
 
 /** dateKey-based rows sorted newest-first; from/to key off date_key, not a

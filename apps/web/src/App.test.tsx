@@ -127,6 +127,8 @@ function mockApi() {
       };
     if (path === '/sleeps') return { items: opts?.query?.to ? [] : [sleepRow] };
     if (path === '/wellness') return { items: opts?.query?.to ? [] : [wellnessRow] };
+    if (path === '/vo2max') return { items: [] };
+    if (path === '/fitness-age') return { items: opts?.query?.to ? [] : [] };
     if (path === '/auth/login') return { accessToken: 'at', refreshToken: 'rt' };
     if (path === '/auth/register') return { accessToken: 'at', refreshToken: 'rt' };
     return {};

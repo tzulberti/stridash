@@ -48,6 +48,8 @@ export const pt: Record<MsgKey, string> = {
   'dash.weighIns': 'Pesagens',
 
   'dash.bodyComp': 'Composição corporal',
+  'dash.latestVo2max': 'VO2 máx mais recente',
+  'dash.vo2maxFitness': 'VO2 máx e idade física',
   'dash.sleep': 'Sono',
   'dash.daily': 'Métricas diárias',
   'tab.weight': 'Peso',
@@ -70,6 +72,7 @@ export const pt: Record<MsgKey, string> = {
   'metric.visceralLevel': 'Nível de gordura visceral',
   'metric.skeletalMuscle': 'Músculo esquelético',
   'metric.sleepDuration': 'Duração do sono',
+  'metric.fitnessAge': 'Idade física',
   'metric.sleepScore': 'Pontuação do sono',
   'metric.overnightHrv': 'VFC noturna',
   'metric.avgSleepHr': 'FC média durante o sono',

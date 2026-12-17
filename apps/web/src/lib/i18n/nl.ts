@@ -48,6 +48,8 @@ export const nl: Record<MsgKey, string> = {
   'dash.weighIns': 'Wegingen',
 
   'dash.bodyComp': 'Lichaamssamenstelling',
+  'dash.latestVo2max': 'Laatste VO2 max',
+  'dash.vo2maxFitness': 'VO2 max & fitheidsleeftijd',
   'dash.sleep': 'Slaap',
   'dash.daily': 'Dagelijkse meetwaarden',
   'tab.weight': 'Gewicht',
@@ -70,6 +72,7 @@ export const nl: Record<MsgKey, string> = {
   'metric.visceralLevel': 'Niveau visceraal vet',
   'metric.skeletalMuscle': 'Skeletspieren',
   'metric.sleepDuration': 'Slaapduur',
+  'metric.fitnessAge': 'Fitheidsleeftijd',
   'metric.sleepScore': 'Slaapscore',
   'metric.overnightHrv': 'Nachtelijke HRV',
   'metric.avgSleepHr': 'Gem. hartslag in slaap',

@@ -56,6 +56,8 @@ export const en = {
 
   // ─── dashboard: chart sections + metric tabs ──────────────────────────────
   'dash.bodyComp': 'Body composition',
+  'dash.latestVo2max': 'Latest VO2 max',
+  'dash.vo2maxFitness': 'VO2 max & fitness age',
   'dash.sleep': 'Sleep',
   'dash.daily': 'Daily metrics',
   'tab.weight': 'Weight',
@@ -78,6 +80,7 @@ export const en = {
   'metric.visceralLevel': 'Visceral fat level',
   'metric.skeletalMuscle': 'Skeletal muscle',
   'metric.sleepDuration': 'Sleep duration',
+  'metric.fitnessAge': 'Fitness age',
   'metric.sleepScore': 'Sleep score',
   'metric.overnightHrv': 'Overnight HRV',
   'metric.avgSleepHr': 'Avg sleep HR',

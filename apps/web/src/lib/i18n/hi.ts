@@ -48,6 +48,8 @@ export const hi: Record<MsgKey, string> = {
   'dash.weighIns': 'तौल',
 
   'dash.bodyComp': 'शरीर की संरचना',
+  'dash.latestVo2max': 'नवीनतम VO2 अधिकतम',
+  'dash.vo2maxFitness': 'VO2 अधिकतम और फिटनेस आयु',
   'dash.sleep': 'नींद',
   'dash.daily': 'दैनिक माप',
   'tab.weight': 'वज़न',
@@ -70,6 +72,7 @@ export const hi: Record<MsgKey, string> = {
   'metric.visceralLevel': 'आंतरिक चर्बी स्तर',
   'metric.skeletalMuscle': 'कंकाल मांसपेशी',
   'metric.sleepDuration': 'नींद की अवधि',
+  'metric.fitnessAge': 'फिटनेस आयु',
   'metric.sleepScore': 'नींद स्कोर',
   'metric.overnightHrv': 'रात्रि HRV',
   'metric.avgSleepHr': 'नींद में औसत हृदय गति',

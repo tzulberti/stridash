@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Activity, Measurement } from '@stridash/types';
+import type { Activity, FitnessAgeReading, Measurement, Vo2MaxReading } from '@stridash/types';
 import { t } from '../lib/i18n/index';
 import { DASHBOARD_DATE_PRESETS, type DatePresetId } from '../lib/date-presets';
 import {
@@ -18,15 +18,7 @@ import {
   type ActivitySortState,
 } from '../lib/activity-sort';
 import { SortableTh } from './SortableTh';
-import {
-  TYPE_EMOJI,
-  fmtDate,
-  fmtKm,
-  fmtMin,
-  fmtSpeed,
-  metersPerUnit,
-  unitLabel,
-} from '../lib/format';
+import { TYPE_EMOJI, fmtDate, fmtKm, fmtMin, fmtSpeed } from '../lib/format';
 import { Card } from './Card';
 import { DatePicker } from './DatePicker';
 import { LineChart } from './LineChart';
@@ -113,6 +105,8 @@ export function DashboardView(props: {
   weighInsIn: Measurement[];
   sleepIn: SleepRow[];
   wellnessIn: DailyWellnessRow[];
+  vo2maxIn: Vo2MaxReading[];
+  fitnessAgeIn: FitnessAgeReading[];
   feedType: string;
   setFeedType: (v: string) => void;
   feedProv: string;
@@ -123,7 +117,6 @@ export function DashboardView(props: {
   openActivity: (id: string) => void;
   loading: boolean;
   connections: ConnectionRow[];
-  gear: GearSummary[];
 }) {
   const {
     header,
@@ -149,6 +142,8 @@ export function DashboardView(props: {
     weighInsIn,
     sleepIn,
     wellnessIn,
+    vo2maxIn,
+    fitnessAgeIn,
     feedType,
     setFeedType,
     feedProv,
@@ -159,7 +154,6 @@ export function DashboardView(props: {
     openActivity,
     loading,
     connections,
-    gear,
   } = props;
   const [activitySort, setActivitySort] = useState<ActivitySortState>(DEFAULT_ACTIVITY_SORT);
   const sortedActivities = useMemo(
@@ -168,6 +162,39 @@ export function DashboardView(props: {
   );
   const toggleSort = (key: ActivitySortState['key']): void =>
     setActivitySort((current) => nextActivitySort(current, key));
+  const vo2maxPoints = useMemo(
+    () =>
+      vo2maxIn
+        .map((row) => ({
+          x: Date.parse(`${row.dateKey}T00:00:00.000Z`),
+          y: row.vo2maxPrecise ?? row.vo2max,
+        }))
+        .filter((point): point is { x: number; y: number } => point.y !== null)
+        .sort((a, b) => a.x - b.x),
+    [vo2maxIn],
+  );
+  const fitnessAgePoints = useMemo(
+    () =>
+      fitnessAgeIn
+        .map((row) => ({
+          x: Date.parse(`${row.dateKey}T00:00:00.000Z`),
+          y: row.fitnessAge,
+        }))
+        .filter((point): point is { x: number; y: number } => point.y !== null)
+        .sort((a, b) => a.x - b.x),
+    [fitnessAgeIn],
+  );
+  const latestVo2max = [...vo2maxIn]
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey))
+    .reverse()
+    .find((row) => (row.vo2maxPrecise ?? row.vo2max) !== null);
+  const latestVo2maxValue = latestVo2max
+    ? (latestVo2max.vo2maxPrecise ?? latestVo2max.vo2max)!
+    : null;
+  const latestFitnessAge = [...fitnessAgeIn]
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey))
+    .reverse()
+    .find((row) => row.fitnessAge !== null);
 
   return (
     <main>
@@ -243,6 +270,18 @@ export function DashboardView(props: {
           label={t('dash.restingHr')}
           value={latestRestingHr?.restingHr != null ? `${latestRestingHr.restingHr} bpm` : '—'}
         />
+        <Card
+          label={t('dash.latestVo2max')}
+          value={latestVo2maxValue !== null ? `${latestVo2maxValue.toFixed(1)} mL/kg/min` : '—'}
+        />
+        <Card
+          label={t('metric.fitnessAge')}
+          value={
+            latestFitnessAge?.fitnessAge != null
+              ? `${latestFitnessAge.fitnessAge.toFixed(1)} yr`
+              : '—'
+          }
+        />
         <Card label={t('dash.activities')} value={activitiesIn.length} />
         <Card label={t('dash.weighIns')} value={measurementsIn.length} />
       </div>
@@ -255,6 +294,28 @@ export function DashboardView(props: {
             .map((a) => ({ x: new Date(a.startTime).getTime(), y: a.trainingLoad! }))}
           color="#d29922"
         />
+      </section>
+
+      <section>
+        <h2>{t('dash.vo2maxFitness')}</h2>
+        <div className="dashboard-subchart">
+          <h3>{t('detail.vo2max')}</h3>
+          <LineChart
+            points={vo2maxPoints}
+            color="#30a46c"
+            label={t('detail.vo2max')}
+            unit=" mL/kg/min"
+          />
+        </div>
+        <div className="dashboard-subchart">
+          <h3>{t('metric.fitnessAge')}</h3>
+          <LineChart
+            points={fitnessAgePoints}
+            color="#9c6ade"
+            label={t('metric.fitnessAge')}
+            unit=" yr"
+          />
+        </div>
       </section>
 
       <section>
@@ -352,30 +413,6 @@ export function DashboardView(props: {
           unit={DAILY_METRIC[dailyMetric].unit}
           label={t(DAILY_METRIC[dailyMetric].label)}
         />
-      </section>
-
-      <section>
-        <h2>{t('gear.heading')}</h2>
-        {gear.length === 0 ? (
-          <p className="muted">{t('gear.none')}</p>
-        ) : (
-          gear.map((g) => {
-            const pct =
-              g.thresholdM && g.thresholdM > 0
-                ? Math.round((g.usage.distanceM / g.thresholdM) * 100)
-                : null;
-            return (
-              <div key={g.id} className={`card gear-card ${g.retiredAt ? 'revoked' : ''}`}>
-                <strong>{g.name}</strong> <span className="pill">{g.kind.toLowerCase()}</span>
-                <p className="muted">
-                  {Math.round(g.usage.distanceM / metersPerUnit()).toLocaleString()} {unitLabel()}
-                  {pct !== null ? ` · ${t('gear.limit', { value: `${pct}%` })}` : ''}
-                  {g.retiredAt ? ` · ${t('gear.retired')}` : ''}
-                </p>
-              </div>
-            );
-          })
-        )}
       </section>
 
       <section>

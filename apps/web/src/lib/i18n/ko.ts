@@ -48,6 +48,8 @@ export const ko: Record<MsgKey, string> = {
   'dash.weighIns': '체중 측정',
 
   'dash.bodyComp': '신체 구성',
+  'dash.latestVo2max': '최신 VO2 max',
+  'dash.vo2maxFitness': 'VO2 max & 피트니스 나이',
   'dash.sleep': '수면',
   'dash.daily': '일일 지표',
   'tab.weight': '체중',
@@ -70,6 +72,7 @@ export const ko: Record<MsgKey, string> = {
   'metric.visceralLevel': '내장지방 수준',
   'metric.skeletalMuscle': '골격근',
   'metric.sleepDuration': '수면 시간',
+  'metric.fitnessAge': '피트니스 나이',
   'metric.sleepScore': '수면 점수',
   'metric.overnightHrv': '야간 HRV',
   'metric.avgSleepHr': '수면 평균 심박',
