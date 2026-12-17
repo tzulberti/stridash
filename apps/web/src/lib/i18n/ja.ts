@@ -356,6 +356,10 @@ export const ja: Record<MsgKey, string> = {
   'performance.empty': 'これらのフィルターに一致するパフォーマンスデータはありません。',
   'performance.benefits': 'トレーニング効果',
   'performance.noBenefits': 'これらのアクティビティの効果データはありません。',
+  'performance.benefitsTimeline': '日付別の効果',
+  'performance.statusTimeline': '日付別のトレーニングステータス',
+  'performance.timelineHint': '各バーはその日のアクティビティをカテゴリ別の色で積み上げます。',
+  'performance.byDate': '日付別',
   'search.invalidDistance': '最小距離は最大距離を超えられません。',
 
   // ─── activity route / tags ────────────────────────────────────────────────

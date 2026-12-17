@@ -38,7 +38,10 @@ The **Training benefits** and **Training status** count widgets live on the
 separate **Performance** page (`/performance`) instead of cluttering the
 search results. That page uses the shared filter builder and queries the same
 API with `limit: 1`, using the full-result count groups returned for the
-filtered result set.
+filtered result set. It also shows two date-stacked bar charts:
+**Benefits by date** (separate aerobic and anaerobic charts, each segment
+colored by benefit) and **Training status by date** (segments colored by
+status). Each bar is one UTC date, with a legend and hover breakdown.
 
 Below the summary are two distance charts, also covering the full filtered set:
 
@@ -97,7 +100,7 @@ Content-Type: application/json
 ```
 
 The response is
-`{ items, nextCursor, summary, distancePoints, benefitCounts, trainingStatusCounts }`;
+`{ items, nextCursor, summary, distancePoints, benefitCounts, trainingStatusCounts, performancePoints }`;
 pass `cursor` in the body to fetch the next page. `summary` contains one
 `{ type, count, distanceM, durationS }` row per matching activity type and
 always covers the full filtered set, not only the current page.
@@ -106,7 +109,10 @@ by the two distance charts. `benefitCounts` is
 `{ aerobic: [{ code, count }], anaerobic: [{ code, count }] }`, with counts
 taken across the full filtered result set and raw codes sorted by count.
 `trainingStatusCounts` is `[{ status, count }]`, using raw Training Status
-phrases across the same full result set. Invalid types/ids/ranges return `400`. Filters are always scoped to the
+phrases across the same full result set. `performancePoints` is the
+chronological
+`[{ type, startTime, aerobicTeMessage, anaerobicTeMessage, trainingStatus }]`
+list used by the Performance page's date-stacked charts. Invalid types/ids/ranges return `400`. Filters are always scoped to the
 authenticated user, so a foreign `gearId` simply returns no activities.
 
 The browser client sends `fetch(..., { method: 'QUERY' })` (uppercase; Fetch

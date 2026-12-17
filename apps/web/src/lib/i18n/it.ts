@@ -357,6 +357,11 @@ export const it: Record<MsgKey, string> = {
   'performance.empty': 'Nessun dato sulle prestazioni corrisponde a questi filtri.',
   'performance.benefits': 'Benefici dell’allenamento',
   'performance.noBenefits': 'Nessun dato sui benefici per queste attività.',
+  'performance.benefitsTimeline': 'Benefici per data',
+  'performance.statusTimeline': 'Stato di allenamento per data',
+  'performance.timelineHint':
+    'Ogni barra impila le attività di quella data, colorate per categoria.',
+  'performance.byDate': 'per data',
   'search.invalidDistance': 'La distanza minima non può superare quella massima.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

@@ -358,6 +358,11 @@ export const nl: Record<MsgKey, string> = {
   'performance.empty': 'Geen prestatiegegevens gevonden voor deze filters.',
   'performance.benefits': 'Trainingsvoordelen',
   'performance.noBenefits': 'Geen voordeelgegevens voor deze activiteiten.',
+  'performance.benefitsTimeline': 'Voordelen per datum',
+  'performance.statusTimeline': 'Trainingsstatus per datum',
+  'performance.timelineHint':
+    'Elke balk stapelt de activiteiten van die datum, gekleurd per categorie.',
+  'performance.byDate': 'per datum',
   'search.invalidDistance': 'De minimumafstand mag niet groter zijn dan de maximumafstand.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

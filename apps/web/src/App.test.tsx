@@ -115,6 +115,15 @@ function mockApi() {
           anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
         },
         trainingStatusCounts: [{ status: 'MAINTAINING_2', count: 5 }],
+        performancePoints: [
+          {
+            type: 'RIDE',
+            startTime: '2026-12-01T08:00:00.000Z',
+            aerobicTeMessage: 'IMPROVING_AEROBIC_BASE_8',
+            anaerobicTeMessage: 'NO_ANAEROBIC_BENEFIT_0',
+            trainingStatus: 'MAINTAINING_2',
+          },
+        ],
       };
     if (path === '/sleeps') return { items: opts?.query?.to ? [] : [sleepRow] };
     if (path === '/wellness') return { items: opts?.query?.to ? [] : [wellnessRow] };
@@ -276,6 +285,7 @@ describe('App auth flow', () => {
     expect(await screen.findByRole('heading', { name: 'Performance' })).toBeTruthy();
     expect(await screen.findByText('Training benefits')).toBeTruthy();
     expect(screen.getAllByText('Maintaining').length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Benefits by date' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'menu' }));
     expect(screen.getByRole('link', { name: 'Performance' }).getAttribute('aria-current')).toBe(
       'page',

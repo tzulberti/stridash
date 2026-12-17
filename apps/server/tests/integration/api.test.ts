@@ -1182,12 +1182,25 @@ describe('activities list', () => {
           body: JSON.stringify({ types: ['RUN'], distanceMinM: 1000, distanceMaxM: 6000 }),
         }),
       }),
-    )) as { benefitCounts: unknown; trainingStatusCounts: unknown };
+    )) as {
+      benefitCounts: unknown;
+      trainingStatusCounts: unknown;
+      performancePoints: unknown;
+    };
     expect(query.benefitCounts).toEqual({
       aerobic: [{ code: 'IMPROVING_LACTATE_THRESHOLD_12', count: 1 }],
       anaerobic: [{ code: 'MINOR_ANAEROBIC_BENEFIT_15', count: 1 }],
     });
     expect(query.trainingStatusCounts).toEqual([{ status: 'MAINTAINING_2', count: 1 }]);
+    expect(query.performancePoints).toEqual([
+      {
+        type: 'RUN',
+        startTime: '2026-11-01T07:00:00.000Z',
+        aerobicTeMessage: 'IMPROVING_LACTATE_THRESHOLD_12',
+        anaerobicTeMessage: 'MINOR_ANAEROBIC_BENEFIT_15',
+        trainingStatus: 'MAINTAINING_2',
+      },
+    ]);
 
     const filtered = (await json(
       await app.request('/api/activities/query', {

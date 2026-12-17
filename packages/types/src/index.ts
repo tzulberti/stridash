@@ -296,6 +296,15 @@ export interface ActivityDistancePoint {
   distanceM: number | null;
 }
 
+/** One activity's date/type and Garmin training categories for timeline charts. */
+export interface ActivityPerformancePoint {
+  type: ActivityType;
+  startTime: string;
+  aerobicTeMessage: string | null;
+  anaerobicTeMessage: string | null;
+  trainingStatus: string | null;
+}
+
 /** One Garmin training-effect benefit code and how many matching activities carry it. */
 export interface ActivityBenefitCount {
   /** raw benefit code as-received, e.g. IMPROVING_LACTATE_THRESHOLD_12 */
@@ -328,6 +337,8 @@ export interface ActivityPage {
   benefitCounts?: ActivityBenefitCounts;
   /** Present on advanced-search responses; Training Status counts across all matching rows. */
   trainingStatusCounts?: ActivityTrainingStatusCount[];
+  /** Present on advanced-search responses; chronological benefit/status rows. */
+  performancePoints?: ActivityPerformancePoint[];
 }
 
 /** Recording device — the physical hardware that produced activities

@@ -416,6 +416,10 @@ export const en = {
   'performance.empty': 'No performance data matches these filters.',
   'performance.benefits': 'Training benefits',
   'performance.noBenefits': 'No benefit data for these activities.',
+  'performance.benefitsTimeline': 'Benefits by date',
+  'performance.statusTimeline': 'Training status by date',
+  'performance.timelineHint': 'Each bar stacks the activities from that date, colored by category.',
+  'performance.byDate': 'by date',
   'search.invalidDistance': 'Minimum distance cannot be greater than maximum distance.',
 } as const;
 

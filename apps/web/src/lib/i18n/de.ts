@@ -358,6 +358,11 @@ export const de: Record<MsgKey, string> = {
   'performance.empty': 'Keine Leistungsdaten entsprechen diesen Filtern.',
   'performance.benefits': 'Trainingsnutzen',
   'performance.noBenefits': 'Keine Nutzendaten für diese Aktivitäten.',
+  'performance.benefitsTimeline': 'Nutzen nach Datum',
+  'performance.statusTimeline': 'Trainingsstatus nach Datum',
+  'performance.timelineHint':
+    'Jeder Balken stapelt die Aktivitäten dieses Datums, nach Kategorie eingefärbt.',
+  'performance.byDate': 'nach Datum',
   'search.invalidDistance': 'Die Mindestdistanz darf nicht größer als die Höchstdistanz sein.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

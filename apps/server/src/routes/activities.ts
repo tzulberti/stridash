@@ -161,6 +161,13 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
             })),
             benefitCounts: countActivityBenefits(distanceRows),
             trainingStatusCounts: countTrainingStatuses(distanceRows),
+            performancePoints: distanceRows.map((row) => ({
+              type: row.type,
+              startTime: row.startTime.toISOString(),
+              aerobicTeMessage: row.aerobicTeMessage,
+              anaerobicTeMessage: row.anaerobicTeMessage,
+              trainingStatus: row.trainingStatus,
+            })),
           }
         : {}),
     };

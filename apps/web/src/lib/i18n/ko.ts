@@ -353,6 +353,10 @@ export const ko: Record<MsgKey, string> = {
   'performance.empty': '이 필터와 일치하는 퍼포먼스 데이터가 없습니다.',
   'performance.benefits': '트레이닝 효과',
   'performance.noBenefits': '이 활동들에는 효과 데이터가 없습니다.',
+  'performance.benefitsTimeline': '날짜별 효과',
+  'performance.statusTimeline': '날짜별 트레이닝 상태',
+  'performance.timelineHint': '각 막대는 해당 날짜의 활동을 카테고리별 색상으로 쌓아 보여줍니다.',
+  'performance.byDate': '날짜별',
   'search.invalidDistance': '최소 거리는 최대 거리보다 클 수 없습니다.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

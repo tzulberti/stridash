@@ -28,6 +28,22 @@ describe('PerformanceSection', () => {
         anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
       },
       trainingStatusCounts: [{ status: 'MAINTAINING_2', count: 5 }],
+      performancePoints: [
+        {
+          type: 'RUN',
+          startTime: '2026-12-01T08:00:00.000Z',
+          aerobicTeMessage: 'IMPROVING_AEROBIC_BASE_8',
+          anaerobicTeMessage: 'NO_ANAEROBIC_BENEFIT_0',
+          trainingStatus: 'MAINTAINING_2',
+        },
+        {
+          type: 'RUN',
+          startTime: '2026-12-03T08:00:00.000Z',
+          aerobicTeMessage: 'RECOVERY_5',
+          anaerobicTeMessage: 'MINOR_ANAEROBIC_BENEFIT_15',
+          trainingStatus: 'PRODUCTIVE_6',
+        },
+      ],
     });
     render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
 
@@ -37,6 +53,11 @@ describe('PerformanceSection', () => {
     expect(screen.getAllByText('No anaerobic benefit').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Training status').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Maintaining').length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Benefits by date' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Training status by date' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Aerobic benefit by date' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Anaerobic benefit by date' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Training status by date' })).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',

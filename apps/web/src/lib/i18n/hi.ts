@@ -353,6 +353,10 @@ export const hi: Record<MsgKey, string> = {
   'performance.empty': 'इन फ़िल्टर से मेल खाता कोई प्रदर्शन डेटा नहीं है।',
   'performance.benefits': 'ट्रेनिंग लाभ',
   'performance.noBenefits': 'इन गतिविधियों के लिए कोई लाभ डेटा नहीं है।',
+  'performance.benefitsTimeline': 'तारीख के अनुसार लाभ',
+  'performance.statusTimeline': 'तारीख के अनुसार ट्रेनिंग स्थिति',
+  'performance.timelineHint': 'हर बार उस तारीख की गतिविधियों को श्रेणी के अनुसार रंग में दिखाता है।',
+  'performance.byDate': 'तारीख के अनुसार',
   'search.invalidDistance': 'न्यूनतम दूरी अधिकतम दूरी से बड़ी नहीं हो सकती।',
 
   // ─── activity route / tags ────────────────────────────────────────────────

@@ -355,6 +355,11 @@ export const ru: Record<MsgKey, string> = {
   'performance.empty': 'Нет данных об эффективности, соответствующих этим фильтрам.',
   'performance.benefits': 'Тренировочная польза',
   'performance.noBenefits': 'Нет данных о пользе для этих активностей.',
+  'performance.benefitsTimeline': 'Польза по датам',
+  'performance.statusTimeline': 'Статус тренировок по датам',
+  'performance.timelineHint':
+    'Каждый столбец показывает активности за эту дату, окрашенные по категориям.',
+  'performance.byDate': 'по датам',
   'search.invalidDistance': 'Минимальная дистанция не может превышать максимальную.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

@@ -2,13 +2,16 @@ import { useCallback, useRef, useState } from 'react';
 import type {
   ActivityBenefitCounts,
   ActivityPage,
+  ActivityPerformancePoint,
   ActivityTrainingStatusCount,
 } from '@stridash/types';
 import { api } from '../../lib/api';
 import { ActivityFilterBuilder, type GearOption } from '../ActivityFilterBuilder';
 import { activityQueryBody, type ActivityFilters } from '../../lib/activity-filters';
 import { t } from '../../lib/i18n/index';
+import { BenefitTimelineWidget } from './BenefitTimelineWidget';
 import { TrainingBenefitsWidget } from './TrainingBenefitsWidget';
+import { TrainingStatusTimelineWidget } from './TrainingStatusTimelineWidget';
 import { TrainingStatusWidget } from './TrainingStatusWidget';
 
 /** Standalone Performance page: filtered training benefit/status widgets. */
@@ -25,6 +28,7 @@ export function PerformanceSection({
   const [trainingStatusCounts, setTrainingStatusCounts] = useState<ActivityTrainingStatusCount[]>(
     [],
   );
+  const [performancePoints, setPerformancePoints] = useState<ActivityPerformancePoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestSeq = useRef(0);
@@ -43,6 +47,7 @@ export function PerformanceSection({
         if (seq !== requestSeq.current) return false;
         setBenefitCounts(res.benefitCounts ?? null);
         setTrainingStatusCounts(res.trainingStatusCounts ?? []);
+        setPerformancePoints(res.performancePoints ?? []);
         return true;
       } catch (err) {
         if (seq !== requestSeq.current) return false;
@@ -76,6 +81,12 @@ export function PerformanceSection({
       {loading && <p>{t('common.loading')}</p>}
       {!loading && !error && benefitCounts && <TrainingBenefitsWidget counts={benefitCounts} />}
       {!loading && !error && <TrainingStatusWidget counts={trainingStatusCounts} />}
+      {!loading && !error && performancePoints.length > 0 && (
+        <>
+          <BenefitTimelineWidget points={performancePoints} />
+          <TrainingStatusTimelineWidget points={performancePoints} />
+        </>
+      )}
       {!loading && !error && !hasBenefits && !hasStatuses && (
         <p className="empty">{t('performance.empty')}</p>
       )}

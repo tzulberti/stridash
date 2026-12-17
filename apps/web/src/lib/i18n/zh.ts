@@ -348,6 +348,10 @@ export const zh: Record<MsgKey, string> = {
   'performance.empty': '没有符合这些筛选条件的运动表现数据。',
   'performance.benefits': '训练效果',
   'performance.noBenefits': '这些活动没有效果数据。',
+  'performance.benefitsTimeline': '按日期查看效果',
+  'performance.statusTimeline': '按日期查看训练状态',
+  'performance.timelineHint': '每根柱子按类别着色并堆叠当天的活动。',
+  'performance.byDate': '按日期',
   'search.invalidDistance': '最小距离不能大于最大距离。',
 
   // ─── activity route / tags ────────────────────────────────────────────────
