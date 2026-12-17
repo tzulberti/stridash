@@ -77,7 +77,7 @@ export function ActivityDetail({
 
   return (
     <div>
-      <button className="btn" onClick={onBack}>
+      <button type="button" className="btn ghost" onClick={onBack}>
         {t('nav.backDetail')}
       </button>
       <ActivitySummary

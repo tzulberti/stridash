@@ -133,7 +133,7 @@ export function GearSection(props: { token: string; onBack: () => void }) {
 
   return (
     <section className="connections-page">
-      <button type="button" className="btn ghost small" onClick={onBack}>
+      <button type="button" className="btn ghost" onClick={onBack}>
         {t('nav.backDashboard')}
       </button>
       <h2>{t('gear.heading')}</h2>

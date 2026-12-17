@@ -66,7 +66,7 @@ export function PerformanceSection({
 
   return (
     <section className="connections-page performance-page">
-      <button type="button" className="btn ghost small" onClick={onBack}>
+      <button type="button" className="btn ghost" onClick={onBack}>
         {t('nav.backDashboard')}
       </button>
       <h2>{t('nav.performance')}</h2>

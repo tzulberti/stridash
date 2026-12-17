@@ -155,7 +155,7 @@ export function SettingsSection(props: {
 
   return (
     <section className="connections-page">
-      <button type="button" className="btn ghost small" onClick={onBack}>
+      <button type="button" className="btn ghost" onClick={onBack}>
         {t('nav.backDashboard')}
       </button>
       <h2>{t('settings.heading')}</h2>

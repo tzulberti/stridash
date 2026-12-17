@@ -626,7 +626,7 @@ export default function App() {
       <main>
         {header}
         <section className="connections-page">
-          <button type="button" className="btn ghost small" onClick={goHome}>
+          <button type="button" className="btn ghost" onClick={goHome}>
             {t('nav.backDashboard')}
           </button>
           <h2>{t('nav.shares')}</h2>
