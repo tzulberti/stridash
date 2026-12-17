@@ -76,7 +76,7 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
-function selectMulti(label: string, options: string | string[]): void {
+function selectMulti(label: string, options: string | RegExp | Array<string | RegExp>): void {
   const names = Array.isArray(options) ? options : [options];
   const trigger = screen.getByLabelText(label);
   fireEvent.click(trigger);
@@ -91,7 +91,7 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
 
     expect(screen.getByText('Date range')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /run/i })).toBeTruthy();
+    expect(screen.getByLabelText('Activity Type')).toBeTruthy();
     expect(screen.getByLabelText('Gear')).toBeTruthy();
     expect(screen.getByLabelText('min distance')).toBeTruthy();
 
@@ -164,7 +164,7 @@ describe('AdvancedSearchSection', () => {
     expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
 
-    const chartType = screen.getByRole('combobox', { name: 'type' });
+    const chartType = screen.getByRole('combobox', { name: 'Activity Type' });
     fireEvent.change(chartType, { target: { value: 'RUN' } });
     expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
@@ -290,8 +290,8 @@ describe('AdvancedSearchSection', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove filter Date range' }));
     expect(screen.queryByText('from date')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove filter type' }));
-    expect(screen.queryByRole('button', { name: /run/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove filter Activity Type' }));
+    expect(screen.queryByLabelText('Activity Type')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Remove filter Gear' }));
     expect(screen.queryByLabelText('Gear')).toBeNull();
 
@@ -306,8 +306,12 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
-    fireEvent.click(screen.getByRole('button', { name: /run/i }));
-    fireEvent.click(screen.getByRole('button', { name: /run/i })); // selected → deselected
+    const typeTrigger = screen.getByLabelText('Activity Type');
+    fireEvent.click(typeTrigger);
+    const runCheckbox = screen.getByRole('checkbox', { name: /run/i });
+    fireEvent.click(runCheckbox);
+    fireEvent.click(runCheckbox); // selected → deselected
+    fireEvent.click(typeTrigger);
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() =>
@@ -344,7 +348,7 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
-    fireEvent.click(screen.getByRole('button', { name: /run/i }));
+    selectMulti('Activity Type', /run/i);
     selectMulti('Gear', 'Road bike');
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
     fireEvent.change(screen.getByLabelText('max distance'), { target: { value: '10' } });

@@ -11,14 +11,15 @@ both pages.
 | Filter | UI | JSON body field |
 |---|---|---|
 | Date range | start date, end date (either side optional), plus 7d / 1m / 1y / all presets | `from`, `to` (ISO datetimes) |
-| Activity types | multi-select chips (RUN, RIDE, VIRTUAL_RIDE, WALK, HIKE, SWIM, WORKOUT, OTHER) | `types: ["RUN", "RIDE"]` |
+| Activity Type | multi-select activity types with emoji labels (RUN, RIDE, VIRTUAL_RIDE, WALK, HIKE, SWIM, WORKOUT, OTHER) | `types: ["RUN", "RIDE"]` |
 | Gear | multi-select gear items, no gear, or any gear | `gearId: "<uuid>"`, `gearIds: ["<uuid>", …]` or `noGear: true` |
 | Aerobic benefit | multi-select humanized Garmin benefit labels | `aerobicBenefit: ["IMPROVING_AEROBIC_BASE", "RECOVERY"]` |
 | Anaerobic benefit | multi-select humanized Garmin benefit labels | `anaerobicBenefit: ["NO_ANAEROBIC_BENEFIT"]` |
 | Training status | multi-select humanized Garmin Training Statuses | `trainingStatus: ["MAINTAINING", "PRODUCTIVE"]` |
 | Distance | minimum / maximum in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
 
-The multi-select dropdowns show checked options, selected chips, colored
+The multi-select dropdowns (Activity Type, Gear, Aerobic benefit, Anaerobic
+benefit, Training status) show checked options, selected chips, colored
 swatches for benefit/status categories, and a **Clear selection** action.
 Values inside one filter are combined with **OR**; different filters are still
 combined with **AND**.

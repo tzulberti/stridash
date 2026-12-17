@@ -51,6 +51,11 @@ function typeLabel(ty: ActivityType): string {
   return ty.toLowerCase().replaceAll('_', ' ');
 }
 
+const TYPE_OPTIONS: MultiSelectOption[] = FEED_TYPES.map((ty) => ({
+  value: ty,
+  label: `${TYPE_EMOJI[ty] ?? '⌚'} ${typeLabel(ty)}`,
+}));
+
 const FILTER_LABEL: Record<SearchFilterId, () => string> = {
   date: () => t('search.date'),
   types: () => t('feed.type'),
@@ -155,13 +160,6 @@ export function ActivityFilterBuilder({
     setFilters((prev) => ({ ...prev, from: next.from, to: next.to }));
   }
 
-  function toggleType(ty: ActivityType): void {
-    update(
-      'types',
-      filters.types.includes(ty) ? filters.types.filter((x) => x !== ty) : [...filters.types, ty],
-    );
-  }
-
   function remove(id: SearchFilterId): void {
     setActive((prev) => prev.filter((f) => f !== id));
     if (id === 'date') setFilters((prev) => ({ ...prev, from: '', to: '' }));
@@ -235,27 +233,13 @@ export function ActivityFilterBuilder({
 
       {active.includes('types') && (
         <FilterRow id="types" onRemove={remove}>
-          <div className="type-chips">
-            <button
-              type="button"
-              className={`btn ghost small ${filters.types.length === 0 ? 'active' : ''}`}
-              aria-pressed={filters.types.length === 0}
-              onClick={() => update('types', [])}
-            >
-              {t('dash.allTypes')}
-            </button>
-            {FEED_TYPES.map((ty) => (
-              <button
-                key={ty}
-                type="button"
-                className={`btn ghost small ${filters.types.includes(ty) ? 'active' : ''}`}
-                aria-pressed={filters.types.includes(ty)}
-                onClick={() => toggleType(ty)}
-              >
-                {TYPE_EMOJI[ty] ?? '⌚'} {typeLabel(ty)}
-              </button>
-            ))}
-          </div>
+          <MultiSelect
+            options={TYPE_OPTIONS}
+            selected={filters.types}
+            placeholder={t('search.anyActivityType')}
+            ariaLabel={t('feed.type')}
+            onChange={(next) => update('types', next as ActivityType[])}
+          />
         </FilterRow>
       )}
 

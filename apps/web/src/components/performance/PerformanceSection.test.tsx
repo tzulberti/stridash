@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
-function selectMulti(label: string, options: string | string[]): void {
+function selectMulti(label: string, options: string | RegExp | Array<string | RegExp>): void {
   const names = Array.isArray(options) ? options : [options];
   const trigger = screen.getByLabelText(label);
   fireEvent.click(trigger);
@@ -87,7 +87,7 @@ describe('PerformanceSection', () => {
     await screen.findByRole('heading', { name: 'Query builder' });
     await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(1));
 
-    fireEvent.click(screen.getByRole('button', { name: /run/i }));
+    selectMulti('Activity Type', /run/i);
     selectMulti('Gear', 'Road bike');
     selectMulti('Aerobic benefit', ['Improving aerobic base', 'Recovery']);
     selectMulti('Anaerobic benefit', 'No anaerobic benefit');
