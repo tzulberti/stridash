@@ -102,6 +102,7 @@ describe('PerformanceSection', () => {
     ensureFilter('trainingStatus');
     ensureFilter('aerobicTe');
     ensureFilter('anaerobicTe');
+    ensureFilter('duration');
     ensureFilter('distance');
     selectMulti('Activity Type', /run/i);
     selectMulti('Gear', 'Road bike');
@@ -113,6 +114,8 @@ describe('PerformanceSection', () => {
       target: { value: 'eq' },
     });
     fireEvent.change(screen.getByLabelText('Anaerobic TE'), { target: { value: '1.2' } });
+    fireEvent.change(screen.getByLabelText('min Duration'), { target: { value: '15:00' } });
+    fireEvent.change(screen.getByLabelText('max Duration'), { target: { value: '30:00' } });
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
@@ -129,6 +132,8 @@ describe('PerformanceSection', () => {
           trainingStatus: ['MAINTAINING', 'PRODUCTIVE'],
           aerobicTeGte: 3,
           anaerobicTeEq: 1.2,
+          durationMinS: 900,
+          durationMaxS: 1800,
           distanceMinM: 5000,
         },
       }),
@@ -141,6 +146,8 @@ describe('PerformanceSection', () => {
     expect(params.get('trainingStatus')).toBe('MAINTAINING,PRODUCTIVE');
     expect(params.get('aerobicTeGte')).toBe('3');
     expect(params.get('anaerobicTeEq')).toBe('1.2');
+    expect(params.get('durationMinS')).toBe('900');
+    expect(params.get('durationMaxS')).toBe('1800');
     expect(params.get('dminM')).toBe('5000');
   });
 

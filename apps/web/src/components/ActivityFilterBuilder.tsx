@@ -15,6 +15,7 @@ import {
   TRAINING_STATUS_OPTIONS,
   activityFiltersError,
   distanceFiltersError,
+  durationFiltersError,
   readActivityFilters,
   syncActivityFiltersUrl,
   trainingEffectError,
@@ -69,11 +70,14 @@ const FILTER_LABEL: Record<SearchFilterId, () => string> = {
   trainingStatus: () => t('detail.trainingStatus'),
   aerobicTe: () => t('detail.aerobicTe'),
   anaerobicTe: () => t('detail.anaerobicTe'),
+  duration: () => t('detail.duration'),
   distance: () => t('search.distance'),
 };
 
-function isNumericFilter(id: SearchFilterId): id is 'aerobicTe' | 'anaerobicTe' | 'distance' {
-  return id === 'aerobicTe' || id === 'anaerobicTe' || id === 'distance';
+type NumericFilter = 'aerobicTe' | 'anaerobicTe' | 'duration' | 'distance';
+
+function isNumericFilter(id: SearchFilterId): id is NumericFilter {
+  return id === 'aerobicTe' || id === 'anaerobicTe' || id === 'duration' || id === 'distance';
 }
 
 function clearFilterValues(filters: ActivityFilters, id: SearchFilterId): ActivityFilters {
@@ -103,6 +107,13 @@ function clearFilterValues(filters: ActivityFilters, id: SearchFilterId): Activi
         anaerobicTeOp: 'gte',
         anaerobicTeValue: '',
         anaerobicTeValue2: '',
+      };
+    case 'duration':
+      return {
+        ...filters,
+        durationOp: 'between',
+        durationValue: '',
+        durationValue2: '',
       };
     case 'distance':
       return {
@@ -201,7 +212,7 @@ export function ActivityFilterBuilder({
     setActive((prev) => [...prev, available[0]!]);
   }
 
-  function setNumericOp(field: 'aerobicTe' | 'anaerobicTe' | 'distance', op: NumericOp): void {
+  function setNumericOp(field: NumericFilter, op: NumericOp): void {
     setFilters((prev) => {
       if (field === 'aerobicTe') {
         return {
@@ -217,6 +228,13 @@ export function ActivityFilterBuilder({
           ...(op === 'between' ? {} : { anaerobicTeValue2: '' }),
         };
       }
+      if (field === 'duration') {
+        return {
+          ...prev,
+          durationOp: op,
+          ...(op === 'between' ? {} : { durationValue2: '' }),
+        };
+      }
       return {
         ...prev,
         distanceOp: op,
@@ -225,11 +243,7 @@ export function ActivityFilterBuilder({
     });
   }
 
-  function setNumericValue(
-    field: 'aerobicTe' | 'anaerobicTe' | 'distance',
-    which: 1 | 2,
-    value: string,
-  ): void {
+  function setNumericValue(field: NumericFilter, which: 1 | 2, value: string): void {
     setFilters((prev) => {
       if (field === 'aerobicTe') {
         return which === 1
@@ -240,6 +254,9 @@ export function ActivityFilterBuilder({
         return which === 1
           ? { ...prev, anaerobicTeValue: value }
           : { ...prev, anaerobicTeValue2: value };
+      }
+      if (field === 'duration') {
+        return which === 1 ? { ...prev, durationValue: value } : { ...prev, durationValue2: value };
       }
       return which === 1 ? { ...prev, distanceValue: value } : { ...prev, distanceValue2: value };
     });
@@ -271,6 +288,7 @@ export function ActivityFilterBuilder({
         filters.anaerobicTeValue2,
       );
     }
+    if (id === 'duration') return durationFiltersError(filters);
     if (id === 'distance') return distanceFiltersError(filters);
     return null;
   }
@@ -283,7 +301,9 @@ export function ActivityFilterBuilder({
           ? filters.aerobicTeOp
           : id === 'anaerobicTe'
             ? filters.anaerobicTeOp
-            : filters.distanceOp;
+            : id === 'duration'
+              ? filters.durationOp
+              : filters.distanceOp;
       return (
         <select
           className="filter-op-select"
@@ -309,6 +329,32 @@ export function ActivityFilterBuilder({
         </option>
       </select>
     );
+  }
+
+  function durationControl(): ReactNode {
+    const label = t('detail.duration');
+    const input = (which: 1 | 2, current: string, ariaLabel: string) => (
+      <input
+        type="text"
+        className="duration-input"
+        autoComplete="off"
+        spellCheck={false}
+        value={current}
+        onChange={(e) => setNumericValue('duration', which, e.target.value)}
+        placeholder="h:mm:ss"
+        aria-label={ariaLabel}
+      />
+    );
+    if (filters.durationOp === 'between') {
+      return (
+        <div className="filter-value-pair">
+          {input(1, filters.durationValue, `${t('search.min')} ${label}`)}
+          <span className="range-sep">→</span>
+          {input(2, filters.durationValue2, `${t('search.max')} ${label}`)}
+        </div>
+      );
+    }
+    return <div className="filter-value-pair">{input(1, filters.durationValue, label)}</div>;
   }
 
   function numericControl(
@@ -482,6 +528,8 @@ export function ActivityFilterBuilder({
           '5',
           '0.1',
         );
+      case 'duration':
+        return durationControl();
       case 'distance':
         return numericControl(
           'distance',

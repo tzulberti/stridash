@@ -13,10 +13,12 @@ The builder is compact and dynamic: each condition is a single row with a
 changes with the field. Only one row (Date range) is shown initially; use
 **+ Add filter** to add another field. Available operations depend on the field:
 
-- Numeric fields (Aerobic TE, Anaerobic TE, Distance): `>=`, `==`, `<=`, or
-  `between` (two values).
+- Numeric fields (Aerobic TE, Anaerobic TE, Distance) and Duration: `>=`,
+  `==`, `<=`, or `between` (two values).
 - Date range: `between` (start and end, either side optional), with the 7d /
   1m / 1y / all presets.
+- Duration takes time values (`h:mm:ss` or `mm:ss`, for example `1:30:00` or
+  `45:00`) and converts them to whole seconds for the query.
 - Multi-select fields (Activity Type, Gear, benefits, Training status): `any of`
   with a searchable multi-select value picker.
 
@@ -30,6 +32,7 @@ changes with the field. Only one row (Date range) is shown initially; use
 | Training status | multi-select humanized Garmin Training Statuses | `trainingStatus: ["MAINTAINING", "PRODUCTIVE"]` |
 | Aerobic TE | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) `0`–`5` | `aerobicTeGte`, `aerobicTeEq`, `aerobicTeLte` |
 | Anaerobic TE | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) `0`–`5` | `anaerobicTeGte`, `anaerobicTeEq`, `anaerobicTeLte` |
+| Duration | comparison operator (`>=`, `==`, `<=`, `between`) plus time value(s) (`h:mm:ss` or `mm:ss`) | `durationMinS`, `durationMaxS` (seconds) |
 | Distance | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
 
 The multi-select dropdowns (Activity Type, Gear, Aerobic benefit, Anaerobic
@@ -50,6 +53,12 @@ numbers (`0`–`5`) using `>=` (`gte`), `==` (`eq`), `<=` (`lte`) or `between`
 rejected client- and server-side. Equality uses a small tolerance because
 Garmin float readings can arrive with binary precision artifacts (for example
 `3.79999995`), so `== 3.8` still matches the displayed one-decimal value.
+
+**Duration** is a time filter. Inputs accept `h:mm:ss` or `mm:ss` and use the
+same four comparison operations. `>=` sends `durationMinS`, `<=` sends
+`durationMaxS`, `==` sends equal minimum/maximum bounds, and `between` sends
+both bounds. Values are stored as seconds in the query and URL. Invalid time
+text and inverted ranges are rejected client- and server-side.
 
 **Distance** uses the same four comparison operations. `>=` sends
 `distanceMinM`, `<=` sends `distanceMaxM`, `==` sends equal minimum/maximum
@@ -111,13 +120,15 @@ and Performance.
   search.
 - Numeric ranges are validated client-side (the minimum cannot exceed the
   maximum) and again server-side. Training Effect values must be between `0`
-  and `5`.
+  and `5`. Duration values must be valid times and their range cannot be
+  inverted.
 - The current form is written to the URL as `from`, `to`, `types`, `gearId` /
   `gearIds` or `noGear=1`, `aerobicBenefit`, `anaerobicBenefit`,
   `trainingStatus` (multi values comma-separated), `aerobicTeGte` /
   `aerobicTeEq` / `aerobicTeLte`, `anaerobicTeGte` / `anaerobicTeEq` /
-  `anaerobicTeLte`, `dminM`, `dmaxM`, plus `show` when some filter rows are
-  hidden. Search links are therefore shareable and survive a reload.
+  `anaerobicTeLte`, `durationMinS`, `durationMaxS`, `dminM`, `dmaxM`, plus
+  `show` when some filter rows are hidden. Search links are therefore
+  shareable and survive a reload.
 - `gearId` and `noGear` are mutually exclusive; combining them returns `400`.
 - Distance values are stored in meters in the URL/API; the inputs display the
   user's selected unit.
@@ -139,6 +150,8 @@ Content-Type: application/json
   "noGear": true,
   "aerobicTeGte": 3.5,
   "anaerobicTeEq": 1.2,
+  "durationMinS": 1800,
+  "durationMaxS": 5400,
   "distanceMinM": 5000,
   "distanceMaxM": 25000,
   "limit": 100
@@ -173,9 +186,9 @@ rejecting it as unknown.
 `GET /api/activities` remains available with the original query-string
 parameters (`limit`, `cursor`, `from`, `to`, `types`, `gearId`, `noGear`,
 `aerobicTeGte`, `aerobicTeEq`, `aerobicTeLte`, `anaerobicTeGte`,
-`anaerobicTeEq`, `anaerobicTeLte`, `distanceMinM`, `distanceMaxM`) for the
-dashboard, MCP server and clients that cannot send `QUERY`. Both routes share
-the same filtering and cursor logic.
+`anaerobicTeEq`, `anaerobicTeLte`, `durationMinS`, `durationMaxS`,
+`distanceMinM`, `distanceMaxM`) for the dashboard, MCP server and clients that
+cannot send `QUERY`. Both routes share the same filtering and cursor logic.
 
 ## Extending the builder
 

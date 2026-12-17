@@ -368,6 +368,8 @@ export const fr: Record<MsgKey, string> = {
     'Chaque barre empile les activités de cette date, colorées par catégorie.',
   'performance.byDate': 'par date',
   'search.invalidDistance': 'La distance minimale ne peut pas dépasser la distance maximale.',
+  'search.invalidDuration': 'La durée doit être un temps valide (par exemple 1:30:00 ou 45:00).',
+  'search.invalidDurationRange': 'La durée minimale ne peut pas dépasser la durée maximale.',
   'search.operator': 'Opérateur',
   'search.value': 'Valeur',
   'search.invalidTe': "L'effet d'entraînement doit être compris entre 0 et 5.",

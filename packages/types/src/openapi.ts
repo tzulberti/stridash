@@ -1241,6 +1241,22 @@ export interface paths {
                     gearId?: string;
                     /** @description Only activities with no linked gear; cannot be combined with gearId */
                     noGear?: boolean;
+                    /** @description Minimum aerobic Training Effect (inclusive), 0-5 */
+                    aerobicTeGte?: number;
+                    /** @description Aerobic Training Effect equality match, 0-5 */
+                    aerobicTeEq?: number;
+                    /** @description Maximum aerobic Training Effect (inclusive), 0-5 */
+                    aerobicTeLte?: number;
+                    /** @description Minimum anaerobic Training Effect (inclusive), 0-5 */
+                    anaerobicTeGte?: number;
+                    /** @description Anaerobic Training Effect equality match, 0-5 */
+                    anaerobicTeEq?: number;
+                    /** @description Maximum anaerobic Training Effect (inclusive), 0-5 */
+                    anaerobicTeLte?: number;
+                    /** @description Minimum activity duration in seconds */
+                    durationMinS?: number;
+                    /** @description Maximum activity duration in seconds */
+                    durationMaxS?: number;
                     /** @description Minimum distance in meters */
                     distanceMinM?: number;
                     /** @description Maximum distance in meters */
@@ -2590,6 +2606,14 @@ export interface components {
             gearId?: string;
             /** @description Only activities with no linked gear; excludes gearId */
             noGear?: boolean;
+            aerobicTeGte?: number;
+            aerobicTeEq?: number;
+            aerobicTeLte?: number;
+            anaerobicTeGte?: number;
+            anaerobicTeEq?: number;
+            anaerobicTeLte?: number;
+            durationMinS?: number;
+            durationMaxS?: number;
             distanceMinM?: number;
             distanceMaxM?: number;
             /** @default 50 */

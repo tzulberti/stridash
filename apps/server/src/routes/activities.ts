@@ -95,6 +95,14 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
       ...(filters.types ? { type: { in: filters.types } } : {}),
       ...(gearIds.length ? { gearId: { in: gearIds } } : {}),
       ...(filters.noGear ? { gearId: null } : {}),
+      ...(filters.durationMinS !== undefined || filters.durationMaxS !== undefined
+        ? {
+            durationS: {
+              ...(filters.durationMinS !== undefined ? { gte: filters.durationMinS } : {}),
+              ...(filters.durationMaxS !== undefined ? { lte: filters.durationMaxS } : {}),
+            },
+          }
+        : {}),
       ...(filters.distanceMinM !== undefined || filters.distanceMaxM !== undefined
         ? {
             distanceM: {

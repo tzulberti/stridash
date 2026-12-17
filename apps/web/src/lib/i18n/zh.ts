@@ -358,6 +358,8 @@ export const zh: Record<MsgKey, string> = {
   'performance.timelineHint': '每根柱子按类别着色并堆叠当天的活动。',
   'performance.byDate': '按日期',
   'search.invalidDistance': '最小距离不能大于最大距离。',
+  'search.invalidDuration': '时长必须是有效的时间（例如 1:30:00 或 45:00）。',
+  'search.invalidDurationRange': '最小时长不能大于最大时长。',
   'search.operator': '运算符',
   'search.value': '值',
   'search.invalidTe': '训练效果必须在 0 到 5 之间。',

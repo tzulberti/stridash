@@ -134,6 +134,46 @@
             "type": "boolean",
             "description": "Only activities with no linked gear; excludes gearId"
           },
+          "aerobicTeGte": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "aerobicTeEq": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "aerobicTeLte": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "anaerobicTeGte": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "anaerobicTeEq": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "anaerobicTeLte": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "durationMinS": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "durationMaxS": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
           "distanceMinM": {
             "type": "number",
             "minimum": 0
@@ -1606,6 +1646,86 @@
             "description": "Only activities with no linked gear; cannot be combined with gearId",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "aerobicTeGte",
+            "in": "query",
+            "description": "Minimum aerobic Training Effect (inclusive), 0-5",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "aerobicTeEq",
+            "in": "query",
+            "description": "Aerobic Training Effect equality match, 0-5",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "aerobicTeLte",
+            "in": "query",
+            "description": "Maximum aerobic Training Effect (inclusive), 0-5",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "anaerobicTeGte",
+            "in": "query",
+            "description": "Minimum anaerobic Training Effect (inclusive), 0-5",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "anaerobicTeEq",
+            "in": "query",
+            "description": "Anaerobic Training Effect equality match, 0-5",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "anaerobicTeLte",
+            "in": "query",
+            "description": "Maximum anaerobic Training Effect (inclusive), 0-5",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            }
+          },
+          {
+            "name": "durationMinS",
+            "in": "query",
+            "description": "Minimum activity duration in seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          {
+            "name": "durationMaxS",
+            "in": "query",
+            "description": "Maximum activity duration in seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
             }
           },
           {

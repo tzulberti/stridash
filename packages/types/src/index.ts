@@ -284,6 +284,9 @@ export interface ActivityQueryRequest {
   anaerobicTeGte?: number;
   anaerobicTeEq?: number;
   anaerobicTeLte?: number;
+  /** Activity duration bounds in seconds. */
+  durationMinS?: number;
+  durationMaxS?: number;
   distanceMinM?: number;
   distanceMaxM?: number;
   limit?: number;

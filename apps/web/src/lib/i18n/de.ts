@@ -369,6 +369,8 @@ export const de: Record<MsgKey, string> = {
     'Jeder Balken stapelt die Aktivitäten dieses Datums, nach Kategorie eingefärbt.',
   'performance.byDate': 'nach Datum',
   'search.invalidDistance': 'Die Mindestdistanz darf nicht größer als die Höchstdistanz sein.',
+  'search.invalidDuration': 'Die Dauer muss eine gültige Zeit sein (z. B. 1:30:00 oder 45:00).',
+  'search.invalidDurationRange': 'Die Mindestdauer darf nicht größer als die Höchstdauer sein.',
   'search.operator': 'Operator',
   'search.value': 'Wert',
   'search.invalidTe': 'Der Trainingseffekt muss zwischen 0 und 5 liegen.',

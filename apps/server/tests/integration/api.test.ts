@@ -121,6 +121,7 @@ describe('health', () => {
     expect((body.paths as Json)['/api/measurements']).toBeTruthy();
     expect((body.paths as Json)['/api/export/csv']).toBeTruthy();
     expect(JSON.stringify((body.paths as Json)['/api/activities'])).toContain('distanceMinM');
+    expect(JSON.stringify((body.paths as Json)['/api/activities'])).toContain('durationMinS');
     expect((body.paths as Json)['/api/activities/query']).toHaveProperty('query');
     expect((body.paths as Json)['/api/activities/{id}/weather']).toBeTruthy();
   });
@@ -1032,6 +1033,43 @@ describe('activities list', () => {
     expect(long.items.map((i) => i.headline)).toEqual(['Zwift - Half an Hour of Relaxation']);
   });
 
+  it('filters by duration comparisons in seconds', async () => {
+    await prisma.activity.update({ where: { id: virtualId }, data: { durationS: 5400 } });
+    try {
+      const long = (await json(
+        await app.request('/api/activities?durationMinS=3600', authed(aliceToken)),
+      )) as { items: Json[] };
+      expect(long.items.map((i) => i.headline)).toEqual(['Zwift - Half an Hour of Relaxation']);
+
+      const short = (await json(
+        await app.request('/api/activities?durationMaxS=1800', authed(aliceToken)),
+      )) as { items: Json[] };
+      expect(short.items.map((i) => i.headline)).toEqual(['Morning run']);
+
+      const equal = (await json(
+        await app.request('/api/activities/query', {
+          ...authed(aliceToken, {
+            method: 'QUERY',
+            body: JSON.stringify({ durationMinS: 5400, durationMaxS: 5400 }),
+          }),
+        }),
+      )) as { items: Json[] };
+      expect(equal.items.map((i) => i.headline)).toEqual(['Zwift - Half an Hour of Relaxation']);
+
+      const between = (await json(
+        await app.request('/api/activities/query', {
+          ...authed(aliceToken, {
+            method: 'QUERY',
+            body: JSON.stringify({ durationMinS: 1000, durationMaxS: 2000 }),
+          }),
+        }),
+      )) as { items: Json[] };
+      expect(between.items.map((i) => i.headline)).toEqual(['Morning run']);
+    } finally {
+      await prisma.activity.update({ where: { id: virtualId }, data: { durationS: 1800 } });
+    }
+  });
+
   it('rejects malformed advanced-search filters', async () => {
     expect((await app.request('/api/activities?types=BOGUS', authed(aliceToken))).status).toBe(400);
     expect((await app.request('/api/activities?types=', authed(aliceToken))).status).toBe(400);
@@ -1051,6 +1089,20 @@ describe('activities list', () => {
     );
     expect(
       (await app.request('/api/activities?anaerobicTeLte=-1', authed(aliceToken))).status,
+    ).toBe(400);
+    expect((await app.request('/api/activities?durationMinS=-1', authed(aliceToken))).status).toBe(
+      400,
+    );
+    expect((await app.request('/api/activities?durationMinS=1.5', authed(aliceToken))).status).toBe(
+      400,
+    );
+    expect(
+      (
+        await app.request(
+          '/api/activities?durationMinS=10000&durationMaxS=1000',
+          authed(aliceToken),
+        )
+      ).status,
     ).toBe(400);
     expect(
       (
@@ -1122,6 +1174,14 @@ describe('activities list', () => {
       }),
     });
     expect(badTe.status).toBe(400);
+
+    const badDuration = await app.request('/api/activities/query', {
+      ...authed(aliceToken, {
+        method: 'QUERY',
+        body: JSON.stringify({ durationMinS: 100, durationMaxS: 50 }),
+      }),
+    });
+    expect(badDuration.status).toBe(400);
 
     const noAuth = await app.request('/api/activities/query', {
       method: 'QUERY',

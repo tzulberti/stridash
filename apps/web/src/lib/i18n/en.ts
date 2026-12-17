@@ -426,6 +426,8 @@ export const en = {
   'performance.timelineHint': 'Each bar stacks the activities from that date, colored by category.',
   'performance.byDate': 'by date',
   'search.invalidDistance': 'Minimum distance cannot be greater than maximum distance.',
+  'search.invalidDuration': 'Duration must be a valid time (for example 1:30:00 or 45:00).',
+  'search.invalidDurationRange': 'Minimum duration cannot be greater than maximum duration.',
   'search.operator': 'Operator',
   'search.value': 'Value',
   'search.invalidTe': 'Training effect must be between 0 and 5.',

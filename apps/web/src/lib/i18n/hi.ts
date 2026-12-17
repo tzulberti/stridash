@@ -363,6 +363,8 @@ export const hi: Record<MsgKey, string> = {
   'performance.timelineHint': 'हर बार उस तारीख की गतिविधियों को श्रेणी के अनुसार रंग में दिखाता है।',
   'performance.byDate': 'तारीख के अनुसार',
   'search.invalidDistance': 'न्यूनतम दूरी अधिकतम दूरी से बड़ी नहीं हो सकती।',
+  'search.invalidDuration': 'अवधि एक मान्य समय होनी चाहिए (उदाहरण 1:30:00 या 45:00)।',
+  'search.invalidDurationRange': 'न्यूनतम अवधि अधिकतम अवधि से बड़ी नहीं हो सकती।',
   'search.operator': 'ऑपरेटर',
   'search.value': 'मान',
   'search.invalidTe': 'प्रशिक्षण प्रभाव 0 और 5 के बीच होना चाहिए।',

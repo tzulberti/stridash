@@ -79,6 +79,9 @@ const activityFilterFields = {
   anaerobicTeGte: z.coerce.number().finite().min(0).max(5).optional(),
   anaerobicTeEq: z.coerce.number().finite().min(0).max(5).optional(),
   anaerobicTeLte: z.coerce.number().finite().min(0).max(5).optional(),
+  /** Activity duration bounds in seconds; either bound may be omitted. */
+  durationMinS: z.coerce.number().int().min(0).max(2_147_483_647).optional(),
+  durationMaxS: z.coerce.number().int().min(0).max(2_147_483_647).optional(),
   /** Distance range in meters; either bound may be omitted. */
   distanceMinM: z.coerce.number().finite().nonnegative().optional(),
   distanceMaxM: z.coerce.number().finite().nonnegative().optional(),
@@ -86,6 +89,9 @@ const activityFilterFields = {
 
 const validDistanceRange = (q: { distanceMinM?: number; distanceMaxM?: number }): boolean =>
   q.distanceMinM === undefined || q.distanceMaxM === undefined || q.distanceMinM <= q.distanceMaxM;
+
+const validDurationRange = (q: { durationMinS?: number; durationMaxS?: number }): boolean =>
+  q.durationMinS === undefined || q.durationMaxS === undefined || q.durationMinS <= q.durationMaxS;
 
 const validDateRange = (q: { from?: string; to?: string }): boolean =>
   !q.from || !q.to || new Date(q.from) <= new Date(q.to);
@@ -96,6 +102,10 @@ const validGearFilter = (q: { gearId?: string; gearIds?: string[]; noGear?: bool
 const distanceRangeIssue = {
   message: 'distanceMinM must be <= distanceMaxM',
   path: ['distanceMinM'],
+};
+const durationRangeIssue = {
+  message: 'durationMinS must be <= durationMaxS',
+  path: ['durationMinS'],
 };
 
 const dateRangeIssue = { message: 'from must be <= to', path: ['from'] };
@@ -113,6 +123,7 @@ export const listQuerySchema = z
     cursor: z.string().uuid().optional(),
   })
   .refine(validDistanceRange, distanceRangeIssue)
+  .refine(validDurationRange, durationRangeIssue)
   .refine(validDateRange, dateRangeIssue)
   .refine(validGearFilter, gearFilterIssue);
 
@@ -125,6 +136,7 @@ export const activityQuerySchema = z
     cursor: z.string().uuid().optional(),
   })
   .refine(validDistanceRange, distanceRangeIssue)
+  .refine(validDurationRange, durationRangeIssue)
   .refine(validDateRange, dateRangeIssue)
   .refine(validGearFilter, gearFilterIssue);
 
@@ -188,6 +200,8 @@ export type ActivityFilterValues = {
   anaerobicTeGte?: number;
   anaerobicTeEq?: number;
   anaerobicTeLte?: number;
+  durationMinS?: number;
+  durationMaxS?: number;
   distanceMinM?: number;
   distanceMaxM?: number;
 };

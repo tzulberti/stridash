@@ -1778,7 +1778,8 @@ footer {
 .filter-condition-values.date-values {
   flex-wrap: nowrap;
 }
-.filter-condition-values input[type='number'] {
+.filter-condition-values input[type='number'],
+.filter-condition-values .duration-input {
   width: 96px;
   min-height: 36px;
   padding: 6px 10px;
@@ -1788,7 +1789,11 @@ footer {
   border-radius: 9px;
   font: inherit;
 }
-.filter-condition-values input[type='number']:hover {
+.filter-condition-values .duration-input {
+  width: 112px;
+}
+.filter-condition-values input[type='number']:hover,
+.filter-condition-values .duration-input:hover {
   border-color: var(--accent);
 }
 .filter-condition-values .date-presets {

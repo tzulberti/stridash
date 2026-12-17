@@ -369,6 +369,8 @@ export const nl: Record<MsgKey, string> = {
     'Elke balk stapelt de activiteiten van die datum, gekleurd per categorie.',
   'performance.byDate': 'per datum',
   'search.invalidDistance': 'De minimumafstand mag niet groter zijn dan de maximumafstand.',
+  'search.invalidDuration': 'Duur moet een geldige tijd zijn (bijvoorbeeld 1:30:00 of 45:00).',
+  'search.invalidDurationRange': 'Minimale duur mag niet groter zijn dan maximale duur.',
   'search.operator': 'Operator',
   'search.value': 'Waarde',
   'search.invalidTe': 'TrainingsEffect moet tussen 0 en 5 liggen.',

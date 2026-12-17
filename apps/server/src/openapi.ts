@@ -111,6 +111,18 @@ const activityListParams = [
     schema: { type: 'number', minimum: 0, maximum: 5 },
   },
   {
+    name: 'durationMinS',
+    in: 'query',
+    description: 'Minimum activity duration in seconds',
+    schema: { type: 'integer', minimum: 0, maximum: 2147483647 },
+  },
+  {
+    name: 'durationMaxS',
+    in: 'query',
+    description: 'Maximum activity duration in seconds',
+    schema: { type: 'integer', minimum: 0, maximum: 2147483647 },
+  },
+  {
     name: 'distanceMinM',
     in: 'query',
     description: 'Minimum distance in meters',
@@ -339,6 +351,8 @@ export function openapiDocument(version = '0.1.0') {
             anaerobicTeGte: { type: 'number', minimum: 0, maximum: 5 },
             anaerobicTeEq: { type: 'number', minimum: 0, maximum: 5 },
             anaerobicTeLte: { type: 'number', minimum: 0, maximum: 5 },
+            durationMinS: { type: 'integer', minimum: 0, maximum: 2147483647 },
+            durationMaxS: { type: 'integer', minimum: 0, maximum: 2147483647 },
             distanceMinM: { type: 'number', minimum: 0 },
             distanceMaxM: { type: 'number', minimum: 0 },
             limit: { type: 'integer', minimum: 1, maximum: 100, default: 50 },

@@ -368,6 +368,8 @@ export const it: Record<MsgKey, string> = {
     'Ogni barra impila le attività di quella data, colorate per categoria.',
   'performance.byDate': 'per data',
   'search.invalidDistance': 'La distanza minima non può superare quella massima.',
+  'search.invalidDuration': 'La durata deve essere un tempo valido (ad esempio 1:30:00 o 45:00).',
+  'search.invalidDurationRange': 'La durata minima non può superare quella massima.',
   'search.operator': 'Operatore',
   'search.value': 'Valore',
   'search.invalidTe': 'Il Training Effect deve essere compreso tra 0 e 5.',
