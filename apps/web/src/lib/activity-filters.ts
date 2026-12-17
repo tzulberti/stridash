@@ -10,9 +10,13 @@ export const SEARCH_FILTERS = [
   'aerobicBenefit',
   'anaerobicBenefit',
   'trainingStatus',
+  'aerobicTe',
+  'anaerobicTe',
   'distance',
 ] as const;
 export type SearchFilterId = (typeof SEARCH_FILTERS)[number];
+
+export type TeOperator = 'gte' | 'eq' | 'lte';
 
 export interface ActivityFilters {
   from: string;
@@ -23,6 +27,10 @@ export interface ActivityFilters {
   aerobicBenefits: string[];
   anaerobicBenefits: string[];
   trainingStatuses: string[];
+  aerobicTeOp: TeOperator;
+  aerobicTeValue: string;
+  anaerobicTeOp: TeOperator;
+  anaerobicTeValue: string;
   minDistance: string;
   maxDistance: string;
 }
@@ -41,6 +49,10 @@ export const EMPTY_ACTIVITY_FILTERS: ActivityFilters = {
   aerobicBenefits: [],
   anaerobicBenefits: [],
   trainingStatuses: [],
+  aerobicTeOp: 'gte',
+  aerobicTeValue: '',
+  anaerobicTeOp: 'gte',
+  anaerobicTeValue: '',
   minDistance: '',
   maxDistance: '',
 };
@@ -130,13 +142,30 @@ function parseDistance(value: string): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
-export function activityFiltersError(filters: ActivityFilters): string | null {
+export function distanceFiltersError(
+  filters: Pick<ActivityFilters, 'minDistance' | 'maxDistance'>,
+): string | null {
   const min = parseDistance(filters.minDistance);
   const max = parseDistance(filters.maxDistance);
   if (filters.minDistance.trim() && min === null) return t('search.invalidDistance');
   if (filters.maxDistance.trim() && max === null) return t('search.invalidDistance');
   if (min !== null && max !== null && min > max) return t('search.invalidDistance');
   return null;
+}
+
+export function trainingEffectError(value: string): string | null {
+  if (!value.trim()) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 && n <= 5 ? null : t('search.invalidTe');
+}
+
+export function activityFiltersError(filters: ActivityFilters): string | null {
+  return (
+    distanceFiltersError(filters) ??
+    trainingEffectError(filters.aerobicTeValue) ??
+    trainingEffectError(filters.anaerobicTeValue) ??
+    null
+  );
 }
 
 export function metersParam(value: string): string | null {
@@ -163,6 +192,19 @@ export function readActivityFilters(search: string): ActivityFilterState {
   const gearIdParam = q.get('gearId');
   const gearIdsParam = listParam('gearIds');
   const gearIds = gearIdsParam.length ? gearIdsParam : gearIdParam ? [gearIdParam] : [];
+  const readTe = (base: 'aerobicTe' | 'anaerobicTe'): { op: TeOperator; value: string } => {
+    for (const [suffix, op] of [
+      ['Gte', 'gte'],
+      ['Eq', 'eq'],
+      ['Lte', 'lte'],
+    ] as const) {
+      const value = q.get(`${base}${suffix}`);
+      if (value !== null && value.trim() !== '') return { op, value };
+    }
+    return { op: 'gte', value: '' };
+  };
+  const aerobicTe = readTe('aerobicTe');
+  const anaerobicTe = readTe('anaerobicTe');
   return {
     filters: {
       from: q.get('from') ?? '',
@@ -173,6 +215,10 @@ export function readActivityFilters(search: string): ActivityFilterState {
       aerobicBenefits: listParam('aerobicBenefit'),
       anaerobicBenefits: listParam('anaerobicBenefit'),
       trainingStatuses: listParam('trainingStatus'),
+      aerobicTeOp: aerobicTe.op,
+      aerobicTeValue: aerobicTe.value,
+      anaerobicTeOp: anaerobicTe.op,
+      anaerobicTeValue: anaerobicTe.value,
       minDistance: toDisplay(q.get('dminM')),
       maxDistance: toDisplay(q.get('dmaxM')),
     },
@@ -202,6 +248,20 @@ export function activityQueryBody(
   addCodeFilter('aerobicBenefit', filters.aerobicBenefits);
   addCodeFilter('anaerobicBenefit', filters.anaerobicBenefits);
   addCodeFilter('trainingStatus', filters.trainingStatuses);
+  const addTeFilter = (base: 'aerobicTe' | 'anaerobicTe', op: TeOperator, value: string): void => {
+    if (!value.trim()) return;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return;
+    if (base === 'aerobicTe') {
+      if (op === 'gte') body.aerobicTeGte = n;
+      else if (op === 'eq') body.aerobicTeEq = n;
+      else body.aerobicTeLte = n;
+    } else if (op === 'gte') body.anaerobicTeGte = n;
+    else if (op === 'eq') body.anaerobicTeEq = n;
+    else body.anaerobicTeLte = n;
+  };
+  addTeFilter('aerobicTe', filters.aerobicTeOp, filters.aerobicTeValue);
+  addTeFilter('anaerobicTe', filters.anaerobicTeOp, filters.anaerobicTeValue);
   const min = metersParam(filters.minDistance);
   const max = metersParam(filters.maxDistance);
   if (min !== null) body.distanceMinM = Number(min);
@@ -227,6 +287,15 @@ export function syncActivityFiltersUrl(
   if (filters.anaerobicBenefits.length)
     q.set('anaerobicBenefit', filters.anaerobicBenefits.join(','));
   if (filters.trainingStatuses.length) q.set('trainingStatus', filters.trainingStatuses.join(','));
+  const setTeFilter = (base: 'aerobicTe' | 'anaerobicTe', op: TeOperator, value: string): void => {
+    if (!value.trim()) return;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return;
+    const suffix = op === 'gte' ? 'Gte' : op === 'eq' ? 'Eq' : 'Lte';
+    q.set(`${base}${suffix}`, String(n));
+  };
+  setTeFilter('aerobicTe', filters.aerobicTeOp, filters.aerobicTeValue);
+  setTeFilter('anaerobicTe', filters.anaerobicTeOp, filters.anaerobicTeValue);
   const min = metersParam(filters.minDistance);
   const max = metersParam(filters.maxDistance);
   if (min !== null) q.set('dminM', min);

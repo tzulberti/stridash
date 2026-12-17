@@ -426,6 +426,9 @@ export const en = {
   'performance.timelineHint': 'Each bar stacks the activities from that date, colored by category.',
   'performance.byDate': 'by date',
   'search.invalidDistance': 'Minimum distance cannot be greater than maximum distance.',
+  'search.operator': 'Operator',
+  'search.value': 'Value',
+  'search.invalidTe': 'Training effect must be between 0 and 5.',
 } as const;
 
 export type MsgKey = keyof typeof en;

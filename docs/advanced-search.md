@@ -16,6 +16,8 @@ both pages.
 | Aerobic benefit | multi-select humanized Garmin benefit labels | `aerobicBenefit: ["IMPROVING_AEROBIC_BASE", "RECOVERY"]` |
 | Anaerobic benefit | multi-select humanized Garmin benefit labels | `anaerobicBenefit: ["NO_ANAEROBIC_BENEFIT"]` |
 | Training status | multi-select humanized Garmin Training Statuses | `trainingStatus: ["MAINTAINING", "PRODUCTIVE"]` |
+| Aerobic TE | comparison operator (`>=`, `==`, `<=`) plus value `0`–`5` | `aerobicTeGte`, `aerobicTeEq`, `aerobicTeLte` |
+| Anaerobic TE | comparison operator (`>=`, `==`, `<=`) plus value `0`–`5` | `anaerobicTeGte`, `anaerobicTeEq`, `anaerobicTeLte` |
 | Distance | minimum / maximum in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
 
 The multi-select dropdowns (Activity Type, Gear, Aerobic benefit, Anaerobic
@@ -29,6 +31,13 @@ variant ordinal, so `MAINTAINING` matches `MAINTAINING_2` / `MAINTAINING_3` and
 `IMPROVING_AEROBIC_BASE` matches `IMPROVING_AEROBIC_BASE_8`. Longer bases that
 share a prefix (for example `OVERREACHING_TEMPO` vs `OVERREACHING`) are matched
 separately.
+
+The **Aerobic TE** and **Anaerobic TE** filters compare Garmin Training Effect
+numbers (`0`–`5`) using `>=` (`gte`), `==` (`eq`) or `<=` (`lte`). Values outside
+`0`–`5` are rejected client- and server-side. Equality uses a small tolerance
+because Garmin float readings can arrive with binary precision artifacts (for
+example `3.79999995`), so `== 3.8` still matches the displayed one-decimal
+value.
 
 The result table is paginated 100 rows at a time; **Load more** passes the
 previous `nextCursor` back to the same query. Any data column header can be
@@ -78,12 +87,13 @@ and Performance.
 - **Search** applies the current form. **Clear filters** resets all values and
   runs an unfiltered search.
 - The distance range is validated client-side (minimum cannot exceed maximum)
-  and again server-side.
+  and again server-side. Training Effect values must be between `0` and `5`.
 - The current form is written to the URL as `from`, `to`, `types`, `gearId` /
   `gearIds` or `noGear=1`, `aerobicBenefit`, `anaerobicBenefit`,
-  `trainingStatus` (multi values comma-separated), `dminM`, `dmaxM`, plus
-  `show` when some filter rows are hidden. Search links are therefore shareable
-  and survive a reload.
+  `trainingStatus` (multi values comma-separated), `aerobicTeGte` /
+  `aerobicTeEq` / `aerobicTeLte`, `anaerobicTeGte` / `anaerobicTeEq` /
+  `anaerobicTeLte`, `dminM`, `dmaxM`, plus `show` when some filter rows are
+  hidden. Search links are therefore shareable and survive a reload.
 - `gearId` and `noGear` are mutually exclusive; combining them returns `400`.
 - Distance values are stored in meters in the URL/API; the inputs display the
   user's selected unit.
@@ -103,6 +113,8 @@ Content-Type: application/json
   "to": "2026-11-30T23:59:59.999Z",
   "types": ["RUN", "RIDE"],
   "noGear": true,
+  "aerobicTeGte": 3.5,
+  "anaerobicTeEq": 1.2,
   "distanceMinM": 5000,
   "distanceMaxM": 25000,
   "limit": 100
@@ -136,8 +148,10 @@ rejecting it as unknown.
 
 `GET /api/activities` remains available with the original query-string
 parameters (`limit`, `cursor`, `from`, `to`, `types`, `gearId`, `noGear`,
-`distanceMinM`, `distanceMaxM`) for the dashboard, MCP server and clients that
-cannot send `QUERY`. Both routes share the same filtering and cursor logic.
+`aerobicTeGte`, `aerobicTeEq`, `aerobicTeLte`, `anaerobicTeGte`,
+`anaerobicTeEq`, `anaerobicTeLte`, `distanceMinM`, `distanceMaxM`) for the
+dashboard, MCP server and clients that cannot send `QUERY`. Both routes share
+the same filtering and cursor logic.
 
 ## Extending the builder
 

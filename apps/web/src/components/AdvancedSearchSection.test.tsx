@@ -369,6 +369,68 @@ describe('AdvancedSearchSection', () => {
     );
   });
 
+  it('filters by aerobic and anaerobic TE comparisons and keeps them in the URL', async () => {
+    render(<AdvancedSearchSection {...baseProps} />);
+    await screen.findByText('1 activities');
+
+    fireEvent.change(screen.getByLabelText('Aerobic TE'), { target: { value: '3.5' } });
+    fireEvent.change(screen.getByLabelText('Operator Anaerobic TE'), {
+      target: { value: 'lte' },
+    });
+    fireEvent.change(screen.getByLabelText('Anaerobic TE'), { target: { value: '1.2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100, aerobicTeGte: 3.5, anaerobicTeLte: 1.2 },
+      }),
+    );
+    let params = new URLSearchParams(window.location.search);
+    expect(params.get('aerobicTeGte')).toBe('3.5');
+    expect(params.get('anaerobicTeLte')).toBe('1.2');
+
+    fireEvent.change(screen.getByLabelText('Operator Aerobic TE'), {
+      target: { value: 'eq' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100, aerobicTeEq: 3.5, anaerobicTeLte: 1.2 },
+      }),
+    );
+    params = new URLSearchParams(window.location.search);
+    expect(params.get('aerobicTeEq')).toBe('3.5');
+    expect(params.get('aerobicTeGte')).toBeNull();
+  });
+
+  it('hydrates TE comparisons from a deep link and rejects out-of-range TE values', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/search?aerobicTeEq=3.6&anaerobicTeGte=1.2&show=aerobicTe,anaerobicTe',
+    );
+    render(<AdvancedSearchSection {...baseProps} />);
+
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100, aerobicTeEq: 3.6, anaerobicTeGte: 1.2 },
+      }),
+    );
+    expect(screen.getByLabelText('Aerobic TE')).toHaveProperty('value', '3.6');
+    expect(screen.getByLabelText('Operator Aerobic TE')).toHaveProperty('value', 'eq');
+    expect(screen.getByLabelText('Anaerobic TE')).toHaveProperty('value', '1.2');
+
+    fireEvent.change(screen.getByLabelText('Aerobic TE'), { target: { value: '5.1' } });
+    expect(screen.getByText(/Training effect must be between 0 and 5/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Search' }).hasAttribute('disabled')).toBe(true);
+  });
+
   it('filters activities with no gear and keeps it in the URL', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');

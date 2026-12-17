@@ -52,6 +52,31 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
     codeFilter('aerobicTeMessage', filters.aerobicBenefit);
     codeFilter('anaerobicTeMessage', filters.anaerobicBenefit);
     codeFilter('trainingStatus', filters.trainingStatus);
+    const addTeFilter = (
+      field: 'aerobicTe' | 'anaerobicTe',
+      gte: number | undefined,
+      eq: number | undefined,
+      lte: number | undefined,
+    ): void => {
+      if (gte === undefined && eq === undefined && lte === undefined) return;
+      const range: Prisma.FloatNullableFilter = {};
+      if (gte !== undefined) range.gte = gte;
+      if (lte !== undefined) range.lte = lte;
+      if (eq !== undefined) {
+        // Colored/float values arrive with binary precision artifacts; equality
+        // matches the canonical Garmin half-step window around the value.
+        range.gte = Math.max(range.gte ?? -Infinity, eq - 0.05);
+        range.lte = Math.min(range.lte ?? Infinity, eq + 0.05);
+      }
+      and.push(field === 'aerobicTe' ? { aerobicTe: range } : { anaerobicTe: range });
+    };
+    addTeFilter('aerobicTe', filters.aerobicTeGte, filters.aerobicTeEq, filters.aerobicTeLte);
+    addTeFilter(
+      'anaerobicTe',
+      filters.anaerobicTeGte,
+      filters.anaerobicTeEq,
+      filters.anaerobicTeLte,
+    );
     const gearIds = filters.gearIds?.length
       ? filters.gearIds
       : filters.gearId

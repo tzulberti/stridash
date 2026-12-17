@@ -92,6 +92,11 @@ describe('PerformanceSection', () => {
     selectMulti('Aerobic benefit', ['Improving aerobic base', 'Recovery']);
     selectMulti('Anaerobic benefit', 'No anaerobic benefit');
     selectMulti('Training status', ['Maintaining', 'Productive']);
+    fireEvent.change(screen.getByLabelText('Aerobic TE'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Operator Anaerobic TE'), {
+      target: { value: 'eq' },
+    });
+    fireEvent.change(screen.getByLabelText('Anaerobic TE'), { target: { value: '1.2' } });
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
@@ -106,6 +111,8 @@ describe('PerformanceSection', () => {
           aerobicBenefit: ['IMPROVING_AEROBIC_BASE', 'RECOVERY'],
           anaerobicBenefit: 'NO_ANAEROBIC_BENEFIT',
           trainingStatus: ['MAINTAINING', 'PRODUCTIVE'],
+          aerobicTeGte: 3,
+          anaerobicTeEq: 1.2,
           distanceMinM: 5000,
         },
       }),
@@ -116,6 +123,8 @@ describe('PerformanceSection', () => {
     expect(params.get('aerobicBenefit')).toBe('IMPROVING_AEROBIC_BASE,RECOVERY');
     expect(params.get('anaerobicBenefit')).toBe('NO_ANAEROBIC_BENEFIT');
     expect(params.get('trainingStatus')).toBe('MAINTAINING,PRODUCTIVE');
+    expect(params.get('aerobicTeGte')).toBe('3');
+    expect(params.get('anaerobicTeEq')).toBe('1.2');
     expect(params.get('dminM')).toBe('5000');
   });
 

@@ -366,6 +366,9 @@ export const ja: Record<MsgKey, string> = {
   'performance.timelineHint': '各バーはその日のアクティビティをカテゴリ別の色で積み上げます。',
   'performance.byDate': '日付別',
   'search.invalidDistance': '最小距離は最大距離を超えられません。',
+  'search.operator': '演算子',
+  'search.value': '値',
+  'search.invalidTe': 'トレーニング効果は0から5の間である必要があります。',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'アクティビティタグ',

@@ -1046,6 +1046,12 @@ describe('activities list', () => {
     expect(
       (await app.request('/api/activities?gearId=not-a-uuid', authed(aliceToken))).status,
     ).toBe(400);
+    expect((await app.request('/api/activities?aerobicTeGte=6', authed(aliceToken))).status).toBe(
+      400,
+    );
+    expect(
+      (await app.request('/api/activities?anaerobicTeLte=-1', authed(aliceToken))).status,
+    ).toBe(400);
     expect(
       (
         await app.request(
@@ -1108,6 +1114,14 @@ describe('activities list', () => {
       }),
     });
     expect(badBenefit.status).toBe(400);
+
+    const badTe = await app.request('/api/activities/query', {
+      ...authed(aliceToken, {
+        method: 'QUERY',
+        body: JSON.stringify({ aerobicTeEq: 5.1 }),
+      }),
+    });
+    expect(badTe.status).toBe(400);
 
     const noAuth = await app.request('/api/activities/query', {
       method: 'QUERY',
@@ -1220,6 +1234,60 @@ describe('activities list', () => {
       { type: 'RUN', count: 1, distanceM: 5_100, durationS: 1_800 },
     ]);
     expect(filtered.trainingStatusCounts).toEqual([{ status: 'MAINTAINING_2', count: 1 }]);
+
+    const teGteEq = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({ aerobicTeGte: 3.5, anaerobicTeEq: 1.2 }),
+        }),
+      }),
+    )) as { items: Json[] };
+    expect(teGteEq.items.map((item) => item.headline)).toEqual(['Morning run']);
+
+    const teEqGte = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({ aerobicTeEq: 3.6, anaerobicTeGte: 1.2 }),
+        }),
+      }),
+    )) as { items: Json[] };
+    expect(teEqGte.items.map((item) => item.headline)).toEqual(['Morning run']);
+
+    const teLte = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({ aerobicTeLte: 3.6, anaerobicTeLte: 1.2 }),
+        }),
+      }),
+    )) as { items: Json[] };
+    expect(teLte.items.map((item) => item.headline)).toEqual(['Morning run']);
+
+    const teMiss = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({ aerobicTeLte: 3.5 }),
+        }),
+      }),
+    )) as { items: Json[] };
+    expect(teMiss.items).toHaveLength(0);
+
+    await prisma.activity.update({
+      where: { id: runId },
+      data: { aerobicTe: 3.799999952316284 },
+    });
+    const teTolerance = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({ aerobicTeEq: 3.8 }),
+        }),
+      }),
+    )) as { items: Json[] };
+    expect(teTolerance.items.map((item) => item.headline)).toEqual(['Morning run']);
 
     const noMatch = (await json(
       await app.request('/api/activities/query', {

@@ -277,6 +277,13 @@ export interface ActivityQueryRequest {
   anaerobicBenefit?: string | string[];
   /** Garmin Training Status code bases (e.g. MAINTAINING; suffix ignored). */
   trainingStatus?: string | string[];
+  /** Garmin Training Effect comparisons (0–5); equality uses float tolerance. */
+  aerobicTeGte?: number;
+  aerobicTeEq?: number;
+  aerobicTeLte?: number;
+  anaerobicTeGte?: number;
+  anaerobicTeEq?: number;
+  anaerobicTeLte?: number;
   distanceMinM?: number;
   distanceMaxM?: number;
   limit?: number;

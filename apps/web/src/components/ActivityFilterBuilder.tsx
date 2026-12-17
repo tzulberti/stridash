@@ -13,10 +13,13 @@ import {
   SEARCH_FILTERS,
   TRAINING_STATUS_OPTIONS,
   activityFiltersError,
+  distanceFiltersError,
   readActivityFilters,
   syncActivityFiltersUrl,
+  trainingEffectError,
   type ActivityFilters,
   type SearchFilterId,
+  type TeOperator,
 } from '../lib/activity-filters';
 import { categoryColorMap } from '../lib/category-colors';
 import { FEED_TYPES, TYPE_EMOJI, unitLabel } from '../lib/format';
@@ -63,6 +66,8 @@ const FILTER_LABEL: Record<SearchFilterId, () => string> = {
   aerobicBenefit: () => t('detail.aerobicBenefit'),
   anaerobicBenefit: () => t('detail.anaerobicBenefit'),
   trainingStatus: () => t('detail.trainingStatus'),
+  aerobicTe: () => t('detail.aerobicTe'),
+  anaerobicTe: () => t('detail.anaerobicTe'),
   distance: () => t('feed.distance'),
 };
 
@@ -115,7 +120,10 @@ export function ActivityFilterBuilder({
   const [submitting, setSubmitting] = useState(false);
   const searchedInitial = useRef(false);
 
-  const invalidDistance = activityFiltersError(filters);
+  const invalid = activityFiltersError(filters);
+  const invalidDistance = distanceFiltersError(filters);
+  const invalidAerobicTe = trainingEffectError(filters.aerobicTeValue);
+  const invalidAnaerobicTe = trainingEffectError(filters.anaerobicTeValue);
   const available = useMemo(() => SEARCH_FILTERS.filter((f) => !active.includes(f)), [active]);
   const activeDatePreset = useMemo(
     () => datePresetForRange(filters.from, filters.to, SEARCH_DATE_PRESETS),
@@ -168,6 +176,10 @@ export function ActivityFilterBuilder({
     if (id === 'aerobicBenefit') setFilters((prev) => ({ ...prev, aerobicBenefits: [] }));
     if (id === 'anaerobicBenefit') setFilters((prev) => ({ ...prev, anaerobicBenefits: [] }));
     if (id === 'trainingStatus') setFilters((prev) => ({ ...prev, trainingStatuses: [] }));
+    if (id === 'aerobicTe')
+      setFilters((prev) => ({ ...prev, aerobicTeOp: 'gte', aerobicTeValue: '' }));
+    if (id === 'anaerobicTe')
+      setFilters((prev) => ({ ...prev, anaerobicTeOp: 'gte', anaerobicTeValue: '' }));
     if (id === 'distance') setFilters((prev) => ({ ...prev, minDistance: '', maxDistance: '' }));
   }
 
@@ -309,6 +321,60 @@ export function ActivityFilterBuilder({
         </FilterRow>
       )}
 
+      {active.includes('aerobicTe') && (
+        <FilterRow id="aerobicTe" onRemove={remove}>
+          <div className="te-filter">
+            <select
+              value={filters.aerobicTeOp}
+              onChange={(e) => update('aerobicTeOp', e.target.value as TeOperator)}
+              aria-label={`${t('search.operator')} ${t('detail.aerobicTe')}`}
+            >
+              <option value="gte">&gt;=</option>
+              <option value="eq">==</option>
+              <option value="lte">&lt;=</option>
+            </select>
+            <input
+              type="number"
+              min="0"
+              max="5"
+              step="0.1"
+              value={filters.aerobicTeValue}
+              onChange={(e) => update('aerobicTeValue', e.target.value)}
+              placeholder={t('search.value')}
+              aria-label={t('detail.aerobicTe')}
+            />
+          </div>
+          {invalidAerobicTe && <p className="error">{invalidAerobicTe}</p>}
+        </FilterRow>
+      )}
+
+      {active.includes('anaerobicTe') && (
+        <FilterRow id="anaerobicTe" onRemove={remove}>
+          <div className="te-filter">
+            <select
+              value={filters.anaerobicTeOp}
+              onChange={(e) => update('anaerobicTeOp', e.target.value as TeOperator)}
+              aria-label={`${t('search.operator')} ${t('detail.anaerobicTe')}`}
+            >
+              <option value="gte">&gt;=</option>
+              <option value="eq">==</option>
+              <option value="lte">&lt;=</option>
+            </select>
+            <input
+              type="number"
+              min="0"
+              max="5"
+              step="0.1"
+              value={filters.anaerobicTeValue}
+              onChange={(e) => update('anaerobicTeValue', e.target.value)}
+              placeholder={t('search.value')}
+              aria-label={t('detail.anaerobicTe')}
+            />
+          </div>
+          {invalidAnaerobicTe && <p className="error">{invalidAnaerobicTe}</p>}
+        </FilterRow>
+      )}
+
       {active.includes('distance') && (
         <FilterRow id="distance" onRemove={remove}>
           <div className="distance-range">
@@ -363,7 +429,7 @@ export function ActivityFilterBuilder({
       )}
 
       <div className="search-actions">
-        <button type="button" className="btn" onClick={run} disabled={busy || !!invalidDistance}>
+        <button type="button" className="btn" onClick={run} disabled={busy || !!invalid}>
           {t('search.run')}
         </button>
         <button type="button" className="btn ghost" onClick={clear} disabled={busy}>

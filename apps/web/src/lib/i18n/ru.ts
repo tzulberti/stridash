@@ -366,6 +366,9 @@ export const ru: Record<MsgKey, string> = {
     'Каждый столбец показывает активности за эту дату, окрашенные по категориям.',
   'performance.byDate': 'по датам',
   'search.invalidDistance': 'Минимальная дистанция не может превышать максимальную.',
+  'search.operator': 'Оператор',
+  'search.value': 'Значение',
+  'search.invalidTe': 'Эффект тренировки должен быть от 0 до 5.',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Теги активности',

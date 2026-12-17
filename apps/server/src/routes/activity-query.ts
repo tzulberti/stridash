@@ -72,6 +72,13 @@ const activityFilterFields = {
   aerobicBenefit: codeListParam,
   anaerobicBenefit: codeListParam,
   trainingStatus: codeListParam,
+  /** Garmin aerobic/anaerobic Training Effect comparisons (0–5). */
+  aerobicTeGte: z.coerce.number().finite().min(0).max(5).optional(),
+  aerobicTeEq: z.coerce.number().finite().min(0).max(5).optional(),
+  aerobicTeLte: z.coerce.number().finite().min(0).max(5).optional(),
+  anaerobicTeGte: z.coerce.number().finite().min(0).max(5).optional(),
+  anaerobicTeEq: z.coerce.number().finite().min(0).max(5).optional(),
+  anaerobicTeLte: z.coerce.number().finite().min(0).max(5).optional(),
   /** Distance range in meters; either bound may be omitted. */
   distanceMinM: z.coerce.number().finite().nonnegative().optional(),
   distanceMaxM: z.coerce.number().finite().nonnegative().optional(),
@@ -175,6 +182,12 @@ export type ActivityFilterValues = {
   aerobicBenefit?: string[];
   anaerobicBenefit?: string[];
   trainingStatus?: string[];
+  aerobicTeGte?: number;
+  aerobicTeEq?: number;
+  aerobicTeLte?: number;
+  anaerobicTeGte?: number;
+  anaerobicTeEq?: number;
+  anaerobicTeLte?: number;
   distanceMinM?: number;
   distanceMaxM?: number;
 };

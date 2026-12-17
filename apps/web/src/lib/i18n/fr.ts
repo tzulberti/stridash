@@ -368,6 +368,9 @@ export const fr: Record<MsgKey, string> = {
     'Chaque barre empile les activités de cette date, colorées par catégorie.',
   'performance.byDate': 'par date',
   'search.invalidDistance': 'La distance minimale ne peut pas dépasser la distance maximale.',
+  'search.operator': 'Opérateur',
+  'search.value': 'Valeur',
+  'search.invalidTe': "L'effet d'entraînement doit être compris entre 0 et 5.",
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Étiquettes activité',
