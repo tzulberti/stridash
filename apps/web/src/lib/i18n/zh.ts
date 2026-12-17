@@ -361,6 +361,10 @@ export const zh: Record<MsgKey, string> = {
   'search.operator': '运算符',
   'search.value': '值',
   'search.invalidTe': '训练效果必须在 0 到 5 之间。',
+  'search.invalidTeRange': '最小训练效果不能大于最大训练效果。',
+  'search.filterField': '筛选字段',
+  'search.opBetween': '介于',
+  'search.opAnyOf': '任意一个',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '活动标签',

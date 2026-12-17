@@ -366,6 +366,10 @@ export const hi: Record<MsgKey, string> = {
   'search.operator': 'ऑपरेटर',
   'search.value': 'मान',
   'search.invalidTe': 'प्रशिक्षण प्रभाव 0 और 5 के बीच होना चाहिए।',
+  'search.invalidTeRange': 'न्यूनतम प्रशिक्षण प्रभाव अधिकतम से बड़ा नहीं हो सकता।',
+  'search.filterField': 'फ़िल्टर फ़ील्ड',
+  'search.opBetween': 'के बीच',
+  'search.opAnyOf': 'इनमें से कोई भी',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'गतिविधि टैग',

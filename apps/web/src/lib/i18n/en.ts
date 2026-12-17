@@ -429,6 +429,11 @@ export const en = {
   'search.operator': 'Operator',
   'search.value': 'Value',
   'search.invalidTe': 'Training effect must be between 0 and 5.',
+  'search.invalidTeRange':
+    'Minimum training effect cannot be greater than maximum training effect.',
+  'search.filterField': 'Filter field',
+  'search.opBetween': 'between',
+  'search.opAnyOf': 'any of',
 } as const;
 
 export type MsgKey = keyof typeof en;

@@ -366,6 +366,10 @@ export const ko: Record<MsgKey, string> = {
   'search.operator': '연산자',
   'search.value': '값',
   'search.invalidTe': '트레이닝 효과는 0에서 5 사이여야 합니다.',
+  'search.invalidTeRange': '최소 트레이닝 효과는 최대 트레이닝 효과보다 클 수 없습니다.',
+  'search.filterField': '필터 항목',
+  'search.opBetween': '사이',
+  'search.opAnyOf': '중 하나',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '활동 태그',

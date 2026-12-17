@@ -9,6 +9,7 @@ import {
 import {
   AEROBIC_BENEFIT_OPTIONS,
   ANAEROBIC_BENEFIT_OPTIONS,
+  DEFAULT_ACTIVE_FILTERS,
   EMPTY_ACTIVITY_FILTERS,
   SEARCH_FILTERS,
   TRAINING_STATUS_OPTIONS,
@@ -18,8 +19,8 @@ import {
   syncActivityFiltersUrl,
   trainingEffectError,
   type ActivityFilters,
+  type NumericOp,
   type SearchFilterId,
-  type TeOperator,
 } from '../lib/activity-filters';
 import { categoryColorMap } from '../lib/category-colors';
 import { FEED_TYPES, TYPE_EMOJI, unitLabel } from '../lib/format';
@@ -71,36 +72,53 @@ const FILTER_LABEL: Record<SearchFilterId, () => string> = {
   distance: () => t('feed.distance'),
 };
 
-function FilterRow({
-  id,
-  onRemove,
-  children,
-}: {
-  id: SearchFilterId;
-  onRemove: (id: SearchFilterId) => void;
-  children: ReactNode;
-}) {
-  const label = FILTER_LABEL[id]();
-  return (
-    <div className="filter-row">
-      <div className="filter-row-head">
-        <strong>{label}</strong>
-        <button
-          type="button"
-          className="btn ghost small filter-remove"
-          aria-label={`${t('search.removeFilter')} ${label}`}
-          title={t('search.removeFilter')}
-          onClick={() => onRemove(id)}
-        >
-          ×
-        </button>
-      </div>
-      <div className="filter-row-body">{children}</div>
-    </div>
-  );
+function isNumericFilter(id: SearchFilterId): id is 'aerobicTe' | 'anaerobicTe' | 'distance' {
+  return id === 'aerobicTe' || id === 'anaerobicTe' || id === 'distance';
 }
 
-/** Shared query builder for Advanced Search and Performance. */
+function clearFilterValues(filters: ActivityFilters, id: SearchFilterId): ActivityFilters {
+  switch (id) {
+    case 'date':
+      return { ...filters, from: '', to: '' };
+    case 'types':
+      return { ...filters, types: [] };
+    case 'gear':
+      return { ...filters, gearIds: [], noGear: false };
+    case 'aerobicBenefit':
+      return { ...filters, aerobicBenefits: [] };
+    case 'anaerobicBenefit':
+      return { ...filters, anaerobicBenefits: [] };
+    case 'trainingStatus':
+      return { ...filters, trainingStatuses: [] };
+    case 'aerobicTe':
+      return {
+        ...filters,
+        aerobicTeOp: 'gte',
+        aerobicTeValue: '',
+        aerobicTeValue2: '',
+      };
+    case 'anaerobicTe':
+      return {
+        ...filters,
+        anaerobicTeOp: 'gte',
+        anaerobicTeValue: '',
+        anaerobicTeValue2: '',
+      };
+    case 'distance':
+      return {
+        ...filters,
+        distanceOp: 'between',
+        distanceValue: '',
+        distanceValue2: '',
+      };
+  }
+}
+
+function ErrorMessage({ children }: { children: ReactNode }) {
+  return <p className="error">{children}</p>;
+}
+
+/** Shared dynamic query builder for Advanced Search and Performance. */
 export function ActivityFilterBuilder({
   basePath,
   gear,
@@ -116,15 +134,10 @@ export function ActivityFilterBuilder({
   const [initial] = useState(() => readActivityFilters(window.location.search));
   const [filters, setFilters] = useState<ActivityFilters>(initial.filters);
   const [active, setActive] = useState<SearchFilterId[]>(initial.active);
-  const [addFilter, setAddFilter] = useState<SearchFilterId | ''>('');
   const [submitting, setSubmitting] = useState(false);
   const searchedInitial = useRef(false);
 
   const invalid = activityFiltersError(filters);
-  const invalidDistance = distanceFiltersError(filters);
-  const invalidAerobicTe = trainingEffectError(filters.aerobicTeValue);
-  const invalidAnaerobicTe = trainingEffectError(filters.anaerobicTeValue);
-  const available = useMemo(() => SEARCH_FILTERS.filter((f) => !active.includes(f)), [active]);
   const activeDatePreset = useMemo(
     () => datePresetForRange(filters.from, filters.to, SEARCH_DATE_PRESETS),
     [filters.from, filters.to],
@@ -136,6 +149,7 @@ export function ActivityFilterBuilder({
     ],
     [gear],
   );
+  const available = SEARCH_FILTERS.filter((id) => !active.includes(id));
   const busy = loading || submitting;
 
   useEffect(() => {
@@ -144,12 +158,15 @@ export function ActivityFilterBuilder({
     void onSearch(initial.filters);
   }, [initial.filters, onSearch]);
 
-  async function submit(nextFilters: ActivityFilters): Promise<void> {
+  async function submit(
+    nextFilters: ActivityFilters,
+    nextActive: SearchFilterId[] = active,
+  ): Promise<void> {
     if (activityFiltersError(nextFilters)) return;
     setSubmitting(true);
     try {
       const ok = await onSearch(nextFilters);
-      if (ok) syncActivityFiltersUrl(basePath, nextFilters, active);
+      if (ok) syncActivityFiltersUrl(basePath, nextFilters, nextActive);
     } finally {
       setSubmitting(false);
     }
@@ -170,81 +187,214 @@ export function ActivityFilterBuilder({
 
   function remove(id: SearchFilterId): void {
     setActive((prev) => prev.filter((f) => f !== id));
-    if (id === 'date') setFilters((prev) => ({ ...prev, from: '', to: '' }));
-    if (id === 'types') setFilters((prev) => ({ ...prev, types: [] }));
-    if (id === 'gear') setFilters((prev) => ({ ...prev, gearIds: [], noGear: false }));
-    if (id === 'aerobicBenefit') setFilters((prev) => ({ ...prev, aerobicBenefits: [] }));
-    if (id === 'anaerobicBenefit') setFilters((prev) => ({ ...prev, anaerobicBenefits: [] }));
-    if (id === 'trainingStatus') setFilters((prev) => ({ ...prev, trainingStatuses: [] }));
-    if (id === 'aerobicTe')
-      setFilters((prev) => ({ ...prev, aerobicTeOp: 'gte', aerobicTeValue: '' }));
-    if (id === 'anaerobicTe')
-      setFilters((prev) => ({ ...prev, anaerobicTeOp: 'gte', anaerobicTeValue: '' }));
-    if (id === 'distance') setFilters((prev) => ({ ...prev, minDistance: '', maxDistance: '' }));
+    setFilters((prev) => clearFilterValues(prev, id));
+  }
+
+  function changeField(oldId: SearchFilterId, newId: SearchFilterId): void {
+    if (oldId === newId) return;
+    setActive((prev) => prev.map((id) => (id === oldId ? newId : id)));
+    setFilters((prev) => clearFilterValues(prev, oldId));
   }
 
   function add(): void {
-    if (!addFilter) return;
-    const id = addFilter;
-    setActive((prev) => SEARCH_FILTERS.filter((f) => prev.includes(f) || f === id));
-    setAddFilter('');
+    if (available.length === 0) return;
+    setActive((prev) => [...prev, available[0]!]);
+  }
+
+  function setNumericOp(field: 'aerobicTe' | 'anaerobicTe' | 'distance', op: NumericOp): void {
+    setFilters((prev) => {
+      if (field === 'aerobicTe') {
+        return {
+          ...prev,
+          aerobicTeOp: op,
+          ...(op === 'between' ? {} : { aerobicTeValue2: '' }),
+        };
+      }
+      if (field === 'anaerobicTe') {
+        return {
+          ...prev,
+          anaerobicTeOp: op,
+          ...(op === 'between' ? {} : { anaerobicTeValue2: '' }),
+        };
+      }
+      return {
+        ...prev,
+        distanceOp: op,
+        ...(op === 'between' ? {} : { distanceValue2: '' }),
+      };
+    });
+  }
+
+  function setNumericValue(
+    field: 'aerobicTe' | 'anaerobicTe' | 'distance',
+    which: 1 | 2,
+    value: string,
+  ): void {
+    setFilters((prev) => {
+      if (field === 'aerobicTe') {
+        return which === 1
+          ? { ...prev, aerobicTeValue: value }
+          : { ...prev, aerobicTeValue2: value };
+      }
+      if (field === 'anaerobicTe') {
+        return which === 1
+          ? { ...prev, anaerobicTeValue: value }
+          : { ...prev, anaerobicTeValue2: value };
+      }
+      return which === 1 ? { ...prev, distanceValue: value } : { ...prev, distanceValue2: value };
+    });
   }
 
   function run(): void {
-    void submit(filters);
+    void submit(filters, active);
   }
 
   function clear(): void {
+    const nextActive = [...DEFAULT_ACTIVE_FILTERS];
     setFilters(EMPTY_ACTIVITY_FILTERS);
-    void submit(EMPTY_ACTIVITY_FILTERS);
+    setActive(nextActive);
+    void submit(EMPTY_ACTIVITY_FILTERS, nextActive);
   }
 
-  return (
-    <div className="card query-builder">
-      <div className="query-builder-head">
-        <h3>{t('search.builder')}</h3>
-        <span className="muted">{t('search.hint')}</span>
-      </div>
+  function errorFor(id: SearchFilterId): string | null {
+    if (id === 'aerobicTe') {
+      return trainingEffectError(
+        filters.aerobicTeOp,
+        filters.aerobicTeValue,
+        filters.aerobicTeValue2,
+      );
+    }
+    if (id === 'anaerobicTe') {
+      return trainingEffectError(
+        filters.anaerobicTeOp,
+        filters.anaerobicTeValue,
+        filters.anaerobicTeValue2,
+      );
+    }
+    if (id === 'distance') return distanceFiltersError(filters);
+    return null;
+  }
 
-      {active.includes('date') && (
-        <FilterRow id="date" onRemove={remove}>
-          <div className="date-presets">
-            {SEARCH_DATE_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                className={`btn ghost small ${activeDatePreset === preset ? 'active' : ''}`}
-                onClick={() => applyDatePreset(preset)}
-              >
-                {preset}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`btn ghost small ${activeDatePreset === null ? 'active' : ''}`}
-              onClick={() => applyDatePreset(null)}
-            >
-              {t('dash.all')}
-            </button>
-          </div>
-          <DatePicker
-            value={filters.from}
-            onChange={(v) => update('from', v)}
-            placeholder={t('dash.fromDate')}
-            max={filters.to || undefined}
-          />
+  function operationSelect(id: SearchFilterId): ReactNode {
+    const label = FILTER_LABEL[id]();
+    if (isNumericFilter(id)) {
+      const op =
+        id === 'aerobicTe'
+          ? filters.aerobicTeOp
+          : id === 'anaerobicTe'
+            ? filters.anaerobicTeOp
+            : filters.distanceOp;
+      return (
+        <select
+          className="filter-op-select"
+          value={op}
+          onChange={(e) => setNumericOp(id, e.target.value as NumericOp)}
+          aria-label={`${t('search.operator')} ${label}`}
+        >
+          <option value="gte">{'>='}</option>
+          <option value="eq">{'=='}</option>
+          <option value="lte">{'<='}</option>
+          <option value="between">{t('search.opBetween')}</option>
+        </select>
+      );
+    }
+    return (
+      <select
+        className="filter-op-select"
+        value={id === 'date' ? 'between' : 'anyOf'}
+        disabled
+        aria-label={`${t('search.operator')} ${label}`}
+      >
+        <option value={id === 'date' ? 'between' : 'anyOf'}>
+          {id === 'date' ? t('search.opBetween') : t('search.opAnyOf')}
+        </option>
+      </select>
+    );
+  }
+
+  function numericControl(
+    field: 'aerobicTe' | 'anaerobicTe' | 'distance',
+    op: NumericOp,
+    value: string,
+    value2: string,
+    label: string,
+    min: string,
+    max: string | undefined,
+    step: string,
+    unit?: string,
+  ): ReactNode {
+    const input = (which: 1 | 2, current: string, ariaLabel: string) => (
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        value={current}
+        onChange={(e) => setNumericValue(field, which, e.target.value)}
+        placeholder={which === 1 ? t('search.value') : t('search.max')}
+        aria-label={ariaLabel}
+      />
+    );
+    if (op === 'between') {
+      return (
+        <div className="filter-value-pair">
+          {input(1, value, `${t('search.min')} ${label}`)}
+          {unit && <span className="unit-suffix">{unit}</span>}
           <span className="range-sep">→</span>
-          <DatePicker
-            value={filters.to}
-            onChange={(v) => update('to', v)}
-            placeholder={t('dash.toDate')}
-            min={filters.from || undefined}
-          />
-        </FilterRow>
-      )}
+          {input(2, value2, `${t('search.max')} ${label}`)}
+          {unit && <span className="unit-suffix">{unit}</span>}
+        </div>
+      );
+    }
+    return (
+      <div className="filter-value-pair">
+        {input(1, value, label)}
+        {unit && <span className="unit-suffix">{unit}</span>}
+      </div>
+    );
+  }
 
-      {active.includes('types') && (
-        <FilterRow id="types" onRemove={remove}>
+  function valueControl(id: SearchFilterId): ReactNode {
+    switch (id) {
+      case 'date':
+        return (
+          <>
+            <div className="date-presets">
+              {SEARCH_DATE_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className={`btn ghost small ${activeDatePreset === preset ? 'active' : ''}`}
+                  onClick={() => applyDatePreset(preset)}
+                >
+                  {preset}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`btn ghost small ${activeDatePreset === null ? 'active' : ''}`}
+                onClick={() => applyDatePreset(null)}
+              >
+                {t('dash.all')}
+              </button>
+            </div>
+            <DatePicker
+              value={filters.from}
+              onChange={(v) => update('from', v)}
+              placeholder={t('dash.fromDate')}
+              max={filters.to || undefined}
+            />
+            <span className="range-sep">→</span>
+            <DatePicker
+              value={filters.to}
+              onChange={(v) => update('to', v)}
+              placeholder={t('dash.toDate')}
+              min={filters.from || undefined}
+            />
+          </>
+        );
+      case 'types':
+        return (
           <MultiSelect
             options={TYPE_OPTIONS}
             selected={filters.types}
@@ -252,11 +402,9 @@ export function ActivityFilterBuilder({
             ariaLabel={t('feed.type')}
             onChange={(next) => update('types', next as ActivityType[])}
           />
-        </FilterRow>
-      )}
-
-      {active.includes('gear') && (
-        <FilterRow id="gear" onRemove={remove}>
+        );
+      case 'gear':
+        return (
           <MultiSelect
             options={gearOptions}
             selected={filters.noGear ? [NO_GEAR_VALUE] : filters.gearIds}
@@ -282,11 +430,9 @@ export function ActivityFilterBuilder({
               }
             }}
           />
-        </FilterRow>
-      )}
-
-      {active.includes('aerobicBenefit') && (
-        <FilterRow id="aerobicBenefit" onRemove={remove}>
+        );
+      case 'aerobicBenefit':
+        return (
           <MultiSelect
             options={AEROBIC_OPTIONS}
             selected={filters.aerobicBenefits}
@@ -294,11 +440,9 @@ export function ActivityFilterBuilder({
             ariaLabel={t('detail.aerobicBenefit')}
             onChange={(next) => update('aerobicBenefits', next)}
           />
-        </FilterRow>
-      )}
-
-      {active.includes('anaerobicBenefit') && (
-        <FilterRow id="anaerobicBenefit" onRemove={remove}>
+        );
+      case 'anaerobicBenefit':
+        return (
           <MultiSelect
             options={ANAEROBIC_OPTIONS}
             selected={filters.anaerobicBenefits}
@@ -306,11 +450,9 @@ export function ActivityFilterBuilder({
             ariaLabel={t('detail.anaerobicBenefit')}
             onChange={(next) => update('anaerobicBenefits', next)}
           />
-        </FilterRow>
-      )}
-
-      {active.includes('trainingStatus') && (
-        <FilterRow id="trainingStatus" onRemove={remove}>
+        );
+      case 'trainingStatus':
+        return (
           <MultiSelect
             options={STATUS_OPTIONS}
             selected={filters.trainingStatuses}
@@ -318,112 +460,91 @@ export function ActivityFilterBuilder({
             ariaLabel={t('detail.trainingStatus')}
             onChange={(next) => update('trainingStatuses', next)}
           />
-        </FilterRow>
-      )}
+        );
+      case 'aerobicTe':
+        return numericControl(
+          'aerobicTe',
+          filters.aerobicTeOp,
+          filters.aerobicTeValue,
+          filters.aerobicTeValue2,
+          t('detail.aerobicTe'),
+          '0',
+          '5',
+          '0.1',
+        );
+      case 'anaerobicTe':
+        return numericControl(
+          'anaerobicTe',
+          filters.anaerobicTeOp,
+          filters.anaerobicTeValue,
+          filters.anaerobicTeValue2,
+          t('detail.anaerobicTe'),
+          '0',
+          '5',
+          '0.1',
+        );
+      case 'distance':
+        return numericControl(
+          'distance',
+          filters.distanceOp,
+          filters.distanceValue,
+          filters.distanceValue2,
+          t('feed.distance'),
+          '0',
+          undefined,
+          'any',
+          unitLabel(),
+        );
+    }
+  }
 
-      {active.includes('aerobicTe') && (
-        <FilterRow id="aerobicTe" onRemove={remove}>
-          <div className="te-filter">
-            <select
-              value={filters.aerobicTeOp}
-              onChange={(e) => update('aerobicTeOp', e.target.value as TeOperator)}
-              aria-label={`${t('search.operator')} ${t('detail.aerobicTe')}`}
-            >
-              <option value="gte">&gt;=</option>
-              <option value="eq">==</option>
-              <option value="lte">&lt;=</option>
-            </select>
-            <input
-              type="number"
-              min="0"
-              max="5"
-              step="0.1"
-              value={filters.aerobicTeValue}
-              onChange={(e) => update('aerobicTeValue', e.target.value)}
-              placeholder={t('search.value')}
-              aria-label={t('detail.aerobicTe')}
-            />
-          </div>
-          {invalidAerobicTe && <p className="error">{invalidAerobicTe}</p>}
-        </FilterRow>
-      )}
+  return (
+    <div className="card query-builder">
+      <div className="query-builder-head">
+        <h3>{t('search.builder')}</h3>
+        <span className="muted">{t('search.hint')}</span>
+      </div>
 
-      {active.includes('anaerobicTe') && (
-        <FilterRow id="anaerobicTe" onRemove={remove}>
-          <div className="te-filter">
-            <select
-              value={filters.anaerobicTeOp}
-              onChange={(e) => update('anaerobicTeOp', e.target.value as TeOperator)}
-              aria-label={`${t('search.operator')} ${t('detail.anaerobicTe')}`}
-            >
-              <option value="gte">&gt;=</option>
-              <option value="eq">==</option>
-              <option value="lte">&lt;=</option>
-            </select>
-            <input
-              type="number"
-              min="0"
-              max="5"
-              step="0.1"
-              value={filters.anaerobicTeValue}
-              onChange={(e) => update('anaerobicTeValue', e.target.value)}
-              placeholder={t('search.value')}
-              aria-label={t('detail.anaerobicTe')}
-            />
+      {active.map((id, index) => {
+        const label = FILTER_LABEL[id]();
+        const error = errorFor(id);
+        const fieldOptions = [id, ...available];
+        return (
+          <div key={id} className="filter-condition">
+            <div className="filter-condition-main">
+              <select
+                className="filter-field-select"
+                value={id}
+                onChange={(e) => changeField(id, e.target.value as SearchFilterId)}
+                aria-label={`${t('search.filterField')} ${index + 1}`}
+              >
+                {fieldOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {FILTER_LABEL[option]()}
+                  </option>
+                ))}
+              </select>
+              {operationSelect(id)}
+              <div className="filter-condition-values">{valueControl(id)}</div>
+              <button
+                type="button"
+                className="btn ghost small filter-remove"
+                aria-label={`${t('search.removeFilter')} ${label}`}
+                title={t('search.removeFilter')}
+                onClick={() => remove(id)}
+              >
+                ×
+              </button>
+            </div>
+            {error && <ErrorMessage>{error}</ErrorMessage>}
           </div>
-          {invalidAnaerobicTe && <p className="error">{invalidAnaerobicTe}</p>}
-        </FilterRow>
-      )}
-
-      {active.includes('distance') && (
-        <FilterRow id="distance" onRemove={remove}>
-          <div className="distance-range">
-            <label>
-              <span>{t('search.min')}</span>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={filters.minDistance}
-                onChange={(e) => update('minDistance', e.target.value)}
-                aria-label={`${t('search.min')} ${t('feed.distance')}`}
-              />
-            </label>
-            <span className="unit-suffix">{unitLabel()}</span>
-            <span className="range-sep">→</span>
-            <label>
-              <span>{t('search.max')}</span>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={filters.maxDistance}
-                onChange={(e) => update('maxDistance', e.target.value)}
-                aria-label={`${t('search.max')} ${t('feed.distance')}`}
-              />
-            </label>
-            <span className="unit-suffix">{unitLabel()}</span>
-          </div>
-          {invalidDistance && <p className="error">{invalidDistance}</p>}
-        </FilterRow>
-      )}
+        );
+      })}
 
       {available.length > 0 && (
         <div className="add-filter">
-          <select
-            value={addFilter}
-            onChange={(e) => setAddFilter(e.target.value as SearchFilterId | '')}
-            aria-label={t('search.addFilter')}
-          >
-            <option value="">{t('search.addFilter')}…</option>
-            {available.map((id) => (
-              <option key={id} value={id}>
-                {FILTER_LABEL[id]()}
-              </option>
-            ))}
-          </select>
-          <button type="button" className="btn ghost small" onClick={add} disabled={!addFilter}>
-            {t('search.addFilter')}
+          <button type="button" className="btn ghost small" onClick={add}>
+            + {t('search.addFilter')}
           </button>
         </div>
       )}

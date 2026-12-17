@@ -8,7 +8,19 @@ both pages.
 
 ## Filters
 
-| Filter | UI | JSON body field |
+The builder is compact and dynamic: each condition is a single row with a
+**filter field** select, an **operation** select, and a value control that
+changes with the field. Only one row (Date range) is shown initially; use
+**+ Add filter** to add another field. Available operations depend on the field:
+
+- Numeric fields (Aerobic TE, Anaerobic TE, Distance): `>=`, `==`, `<=`, or
+  `between` (two values).
+- Date range: `between` (start and end, either side optional), with the 7d /
+  1m / 1y / all presets.
+- Multi-select fields (Activity Type, Gear, benefits, Training status): `any of`
+  with a searchable multi-select value picker.
+
+| Filter field | Value control | JSON body field |
 |---|---|---|
 | Date range | start date, end date (either side optional), plus 7d / 1m / 1y / all presets | `from`, `to` (ISO datetimes) |
 | Activity Type | multi-select activity types with emoji labels (RUN, RIDE, VIRTUAL_RIDE, WALK, HIKE, SWIM, WORKOUT, OTHER) | `types: ["RUN", "RIDE"]` |
@@ -16,9 +28,9 @@ both pages.
 | Aerobic benefit | multi-select humanized Garmin benefit labels | `aerobicBenefit: ["IMPROVING_AEROBIC_BASE", "RECOVERY"]` |
 | Anaerobic benefit | multi-select humanized Garmin benefit labels | `anaerobicBenefit: ["NO_ANAEROBIC_BENEFIT"]` |
 | Training status | multi-select humanized Garmin Training Statuses | `trainingStatus: ["MAINTAINING", "PRODUCTIVE"]` |
-| Aerobic TE | comparison operator (`>=`, `==`, `<=`) plus value `0`–`5` | `aerobicTeGte`, `aerobicTeEq`, `aerobicTeLte` |
-| Anaerobic TE | comparison operator (`>=`, `==`, `<=`) plus value `0`–`5` | `anaerobicTeGte`, `anaerobicTeEq`, `anaerobicTeLte` |
-| Distance | minimum / maximum in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
+| Aerobic TE | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) `0`–`5` | `aerobicTeGte`, `aerobicTeEq`, `aerobicTeLte` |
+| Anaerobic TE | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) `0`–`5` | `anaerobicTeGte`, `anaerobicTeEq`, `anaerobicTeLte` |
+| Distance | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
 
 The multi-select dropdowns (Activity Type, Gear, Aerobic benefit, Anaerobic
 benefit, Training status) show checked options, selected chips, colored
@@ -33,11 +45,16 @@ share a prefix (for example `OVERREACHING_TEMPO` vs `OVERREACHING`) are matched
 separately.
 
 The **Aerobic TE** and **Anaerobic TE** filters compare Garmin Training Effect
-numbers (`0`–`5`) using `>=` (`gte`), `==` (`eq`) or `<=` (`lte`). Values outside
-`0`–`5` are rejected client- and server-side. Equality uses a small tolerance
-because Garmin float readings can arrive with binary precision artifacts (for
-example `3.79999995`), so `== 3.8` still matches the displayed one-decimal
-value.
+numbers (`0`–`5`) using `>=` (`gte`), `==` (`eq`), `<=` (`lte`) or `between`
+(`gte` + `lte`). Values outside `0`–`5` and inverted `between` ranges are
+rejected client- and server-side. Equality uses a small tolerance because
+Garmin float readings can arrive with binary precision artifacts (for example
+`3.79999995`), so `== 3.8` still matches the displayed one-decimal value.
+
+**Distance** uses the same four comparison operations. `>=` sends
+`distanceMinM`, `<=` sends `distanceMaxM`, `==` sends equal minimum/maximum
+bounds, and `between` sends both bounds. Values are stored in meters; the input
+displays the active unit.
 
 The result table is paginated 100 rows at a time; **Load more** passes the
 previous `nextCursor` back to the same query. Any data column header can be
@@ -78,16 +95,23 @@ returns the chronological `distancePoints` used by these charts.
 These controls are the shared `ActivityFilterBuilder` used by both Advanced Search
 and Performance.
 
-- The four filters are shown by default. Each row can be removed and added back
-  from the **Add filter** picker; removing a row clears its value.
+- Only the Date range row is shown by default. Use **+ Add filter** to append a
+  row, change its **filter field** select to choose another field, and use the
+  row's `×` button to remove it. Switching a field clears the old field's value;
+  changing the operation clears the hidden second value for single-value
+  operations.
+- Each field is available once at a time; field pickers only offer unused
+  fields. Removing a row clears its value.
 - The date row has the same quick presets as the dashboard: last 7 days,
   the current calendar month to date (1m), the current calendar year to date
   (1y), and all. A preset fills the two date fields; press **Search** to apply
   it.
-- **Search** applies the current form. **Clear filters** resets all values and
-  runs an unfiltered search.
-- The distance range is validated client-side (minimum cannot exceed maximum)
-  and again server-side. Training Effect values must be between `0` and `5`.
+- **Search** applies the current form. **Clear filters** resets all values,
+  returns the builder to the default Date range row, and runs an unfiltered
+  search.
+- Numeric ranges are validated client-side (the minimum cannot exceed the
+  maximum) and again server-side. Training Effect values must be between `0`
+  and `5`.
 - The current form is written to the URL as `from`, `to`, `types`, `gearId` /
   `gearIds` or `noGear=1`, `aerobicBenefit`, `anaerobicBenefit`,
   `trainingStatus` (multi values comma-separated), `aerobicTeGte` /

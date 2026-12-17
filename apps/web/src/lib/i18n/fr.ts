@@ -371,6 +371,10 @@ export const fr: Record<MsgKey, string> = {
   'search.operator': 'Opérateur',
   'search.value': 'Valeur',
   'search.invalidTe': "L'effet d'entraînement doit être compris entre 0 et 5.",
+  'search.invalidTeRange': "L'effet d'entraînement minimum ne peut pas dépasser le maximum.",
+  'search.filterField': 'Champ de filtre',
+  'search.opBetween': 'entre',
+  'search.opAnyOf': "l'un de",
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Étiquettes activité',

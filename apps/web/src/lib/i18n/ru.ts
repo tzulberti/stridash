@@ -369,6 +369,10 @@ export const ru: Record<MsgKey, string> = {
   'search.operator': 'Оператор',
   'search.value': 'Значение',
   'search.invalidTe': 'Эффект тренировки должен быть от 0 до 5.',
+  'search.invalidTeRange': 'Минимальный эффект тренировки не может превышать максимальный.',
+  'search.filterField': 'Поле фильтра',
+  'search.opBetween': 'между',
+  'search.opAnyOf': 'любое из',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Теги активности',

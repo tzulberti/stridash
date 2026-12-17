@@ -2,7 +2,7 @@ import type { ActivityQueryRequest, ActivityType } from '@stridash/types';
 import { FEED_TYPES, metersPerUnit, teMessageHuman, trainingStatusHuman } from './format';
 import { t } from './i18n/index';
 
-/** Ordered filter rows shared by Advanced Search and Performance. */
+/** Fields available in the dynamic filter builder, shared by Search and Performance. */
 export const SEARCH_FILTERS = [
   'date',
   'types',
@@ -16,7 +16,10 @@ export const SEARCH_FILTERS = [
 ] as const;
 export type SearchFilterId = (typeof SEARCH_FILTERS)[number];
 
-export type TeOperator = 'gte' | 'eq' | 'lte';
+/** The compact default: one date row, with more fields added on demand. */
+export const DEFAULT_ACTIVE_FILTERS: SearchFilterId[] = ['date'];
+
+export type NumericOp = 'gte' | 'eq' | 'lte' | 'between';
 
 export interface ActivityFilters {
   from: string;
@@ -27,12 +30,15 @@ export interface ActivityFilters {
   aerobicBenefits: string[];
   anaerobicBenefits: string[];
   trainingStatuses: string[];
-  aerobicTeOp: TeOperator;
+  aerobicTeOp: NumericOp;
   aerobicTeValue: string;
-  anaerobicTeOp: TeOperator;
+  aerobicTeValue2: string;
+  anaerobicTeOp: NumericOp;
   anaerobicTeValue: string;
-  minDistance: string;
-  maxDistance: string;
+  anaerobicTeValue2: string;
+  distanceOp: NumericOp;
+  distanceValue: string;
+  distanceValue2: string;
 }
 
 export interface ActivityFilterState {
@@ -51,10 +57,13 @@ export const EMPTY_ACTIVITY_FILTERS: ActivityFilters = {
   trainingStatuses: [],
   aerobicTeOp: 'gte',
   aerobicTeValue: '',
+  aerobicTeValue2: '',
   anaerobicTeOp: 'gte',
   anaerobicTeValue: '',
-  minDistance: '',
-  maxDistance: '',
+  anaerobicTeValue2: '',
+  distanceOp: 'between',
+  distanceValue: '',
+  distanceValue2: '',
 };
 
 export interface ActivityFilterOption {
@@ -142,28 +151,47 @@ function parseDistance(value: string): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+function parseTe(value: string): number | null {
+  if (!value.trim()) return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 && n <= 5 ? n : null;
+}
+
 export function distanceFiltersError(
-  filters: Pick<ActivityFilters, 'minDistance' | 'maxDistance'>,
+  filters: Pick<ActivityFilters, 'distanceOp' | 'distanceValue' | 'distanceValue2'>,
 ): string | null {
-  const min = parseDistance(filters.minDistance);
-  const max = parseDistance(filters.maxDistance);
-  if (filters.minDistance.trim() && min === null) return t('search.invalidDistance');
-  if (filters.maxDistance.trim() && max === null) return t('search.invalidDistance');
-  if (min !== null && max !== null && min > max) return t('search.invalidDistance');
+  const primary = parseDistance(filters.distanceValue);
+  if (filters.distanceValue.trim() && primary === null) return t('search.invalidDistance');
+  if (filters.distanceOp !== 'between') return null;
+  const secondary = parseDistance(filters.distanceValue2);
+  if (filters.distanceValue2.trim() && secondary === null) return t('search.invalidDistance');
+  if (primary !== null && secondary !== null && primary > secondary) {
+    return t('search.invalidDistance');
+  }
   return null;
 }
 
-export function trainingEffectError(value: string): string | null {
-  if (!value.trim()) return null;
-  const n = Number(value);
-  return Number.isFinite(n) && n >= 0 && n <= 5 ? null : t('search.invalidTe');
+export function trainingEffectError(op: NumericOp, value: string, value2: string): string | null {
+  const primary = parseTe(value);
+  if (value.trim() && primary === null) return t('search.invalidTe');
+  if (op !== 'between') return null;
+  const secondary = parseTe(value2);
+  if (value2.trim() && secondary === null) return t('search.invalidTe');
+  if (primary !== null && secondary !== null && primary > secondary) {
+    return t('search.invalidTeRange');
+  }
+  return null;
 }
 
 export function activityFiltersError(filters: ActivityFilters): string | null {
   return (
     distanceFiltersError(filters) ??
-    trainingEffectError(filters.aerobicTeValue) ??
-    trainingEffectError(filters.anaerobicTeValue) ??
+    trainingEffectError(filters.aerobicTeOp, filters.aerobicTeValue, filters.aerobicTeValue2) ??
+    trainingEffectError(
+      filters.anaerobicTeOp,
+      filters.anaerobicTeValue,
+      filters.anaerobicTeValue2,
+    ) ??
     null
   );
 }
@@ -182,8 +210,6 @@ export function readActivityFilters(search: string): ActivityFilterState {
     const n = Number(meters);
     return Number.isFinite(n) ? String(Number((n / metersPerUnit()).toFixed(2))) : '';
   };
-  const show = q.get('show');
-  const active = show === null ? [...SEARCH_FILTERS] : show.split(',').filter(isSearchFilter);
   const listParam = (key: string): string[] =>
     (q.get(key) ?? '')
       .split(',')
@@ -192,19 +218,71 @@ export function readActivityFilters(search: string): ActivityFilterState {
   const gearIdParam = q.get('gearId');
   const gearIdsParam = listParam('gearIds');
   const gearIds = gearIdsParam.length ? gearIdsParam : gearIdParam ? [gearIdParam] : [];
-  const readTe = (base: 'aerobicTe' | 'anaerobicTe'): { op: TeOperator; value: string } => {
-    for (const [suffix, op] of [
-      ['Gte', 'gte'],
-      ['Eq', 'eq'],
-      ['Lte', 'lte'],
-    ] as const) {
-      const value = q.get(`${base}${suffix}`);
-      if (value !== null && value.trim() !== '') return { op, value };
-    }
-    return { op: 'gte', value: '' };
+
+  const hasValue = (key: string): boolean => {
+    const value = q.get(key);
+    return value !== null && value.trim() !== '';
   };
+
+  const readTe = (
+    base: 'aerobicTe' | 'anaerobicTe',
+  ): { op: NumericOp; value: string; value2: string } => {
+    const gte = q.get(`${base}Gte`);
+    const eq = q.get(`${base}Eq`);
+    const lte = q.get(`${base}Lte`);
+    const hasGte = gte !== null && gte.trim() !== '';
+    const hasEq = eq !== null && eq.trim() !== '';
+    const hasLte = lte !== null && lte.trim() !== '';
+    if (hasGte && hasLte) return { op: 'between', value: gte, value2: lte };
+    if (hasEq) return { op: 'eq', value: eq, value2: '' };
+    if (hasGte) return { op: 'gte', value: gte, value2: '' };
+    if (hasLte) return { op: 'lte', value: lte, value2: '' };
+    return { op: 'gte', value: '', value2: '' };
+  };
+
+  const readDistance = (): { op: NumericOp; value: string; value2: string } => {
+    const dmin = q.get('dminM');
+    const dmax = q.get('dmaxM');
+    const hasMin = dmin !== null && dmin.trim() !== '';
+    const hasMax = dmax !== null && dmax.trim() !== '';
+    if (hasMin && hasMax) {
+      if (Number(dmin) === Number(dmax)) {
+        return { op: 'eq', value: toDisplay(dmin), value2: '' };
+      }
+      return { op: 'between', value: toDisplay(dmin), value2: toDisplay(dmax) };
+    }
+    if (hasMin) return { op: 'gte', value: toDisplay(dmin), value2: '' };
+    if (hasMax) return { op: 'lte', value: toDisplay(dmax), value2: '' };
+    return { op: 'between', value: '', value2: '' };
+  };
+
   const aerobicTe = readTe('aerobicTe');
   const anaerobicTe = readTe('anaerobicTe');
+  const distance = readDistance();
+
+  const inferredActive = SEARCH_FILTERS.filter((id) => {
+    if (id === 'date') return hasValue('from') || hasValue('to');
+    if (id === 'types') return hasValue('types');
+    if (id === 'gear') return hasValue('gearId') || hasValue('gearIds') || q.get('noGear') === '1';
+    if (id === 'aerobicBenefit') return hasValue('aerobicBenefit');
+    if (id === 'anaerobicBenefit') return hasValue('anaerobicBenefit');
+    if (id === 'trainingStatus') return hasValue('trainingStatus');
+    if (id === 'aerobicTe') {
+      return hasValue('aerobicTeGte') || hasValue('aerobicTeEq') || hasValue('aerobicTeLte');
+    }
+    if (id === 'anaerobicTe') {
+      return hasValue('anaerobicTeGte') || hasValue('anaerobicTeEq') || hasValue('anaerobicTeLte');
+    }
+    return hasValue('dminM') || hasValue('dmaxM');
+  });
+  const show = q.get('show');
+  const active =
+    show !== null
+      ? [...new Set(show.split(',').filter(isSearchFilter))]
+      : inferredActive.length
+        ? inferredActive
+        : [...DEFAULT_ACTIVE_FILTERS];
+
   return {
     filters: {
       from: q.get('from') ?? '',
@@ -217,12 +295,15 @@ export function readActivityFilters(search: string): ActivityFilterState {
       trainingStatuses: listParam('trainingStatus'),
       aerobicTeOp: aerobicTe.op,
       aerobicTeValue: aerobicTe.value,
+      aerobicTeValue2: aerobicTe.value2,
       anaerobicTeOp: anaerobicTe.op,
       anaerobicTeValue: anaerobicTe.value,
-      minDistance: toDisplay(q.get('dminM')),
-      maxDistance: toDisplay(q.get('dmaxM')),
+      anaerobicTeValue2: anaerobicTe.value2,
+      distanceOp: distance.op,
+      distanceValue: distance.value,
+      distanceValue2: distance.value2,
     },
-    active: active.length ? active : show === null ? [...SEARCH_FILTERS] : [],
+    active,
   };
 }
 
@@ -248,24 +329,56 @@ export function activityQueryBody(
   addCodeFilter('aerobicBenefit', filters.aerobicBenefits);
   addCodeFilter('anaerobicBenefit', filters.anaerobicBenefits);
   addCodeFilter('trainingStatus', filters.trainingStatuses);
-  const addTeFilter = (base: 'aerobicTe' | 'anaerobicTe', op: TeOperator, value: string): void => {
-    if (!value.trim()) return;
-    const n = Number(value);
-    if (!Number.isFinite(n)) return;
-    if (base === 'aerobicTe') {
-      if (op === 'gte') body.aerobicTeGte = n;
-      else if (op === 'eq') body.aerobicTeEq = n;
-      else body.aerobicTeLte = n;
-    } else if (op === 'gte') body.anaerobicTeGte = n;
-    else if (op === 'eq') body.anaerobicTeEq = n;
-    else body.anaerobicTeLte = n;
+  const addTeFilter = (
+    base: 'aerobicTe' | 'anaerobicTe',
+    op: NumericOp,
+    value: string,
+    value2: string,
+  ): void => {
+    const primary = value.trim() ? Number(value) : null;
+    const secondary = value2.trim() ? Number(value2) : null;
+    const setTe = (kind: 'Gte' | 'Eq' | 'Lte', n: number): void => {
+      if (base === 'aerobicTe') {
+        if (kind === 'Gte') body.aerobicTeGte = n;
+        else if (kind === 'Eq') body.aerobicTeEq = n;
+        else body.aerobicTeLte = n;
+      } else if (kind === 'Gte') body.anaerobicTeGte = n;
+      else if (kind === 'Eq') body.anaerobicTeEq = n;
+      else body.anaerobicTeLte = n;
+    };
+    if (op === 'between') {
+      if (primary !== null && Number.isFinite(primary)) setTe('Gte', primary);
+      if (secondary !== null && Number.isFinite(secondary)) setTe('Lte', secondary);
+      return;
+    }
+    if (primary === null || !Number.isFinite(primary)) return;
+    if (op === 'gte') setTe('Gte', primary);
+    else if (op === 'eq') setTe('Eq', primary);
+    else setTe('Lte', primary);
   };
-  addTeFilter('aerobicTe', filters.aerobicTeOp, filters.aerobicTeValue);
-  addTeFilter('anaerobicTe', filters.anaerobicTeOp, filters.anaerobicTeValue);
-  const min = metersParam(filters.minDistance);
-  const max = metersParam(filters.maxDistance);
-  if (min !== null) body.distanceMinM = Number(min);
-  if (max !== null) body.distanceMaxM = Number(max);
+  addTeFilter('aerobicTe', filters.aerobicTeOp, filters.aerobicTeValue, filters.aerobicTeValue2);
+  addTeFilter(
+    'anaerobicTe',
+    filters.anaerobicTeOp,
+    filters.anaerobicTeValue,
+    filters.anaerobicTeValue2,
+  );
+  const distancePrimary = metersParam(filters.distanceValue);
+  const distanceSecondary =
+    filters.distanceOp === 'between' ? metersParam(filters.distanceValue2) : null;
+  const setDistance = (min: string | null, max: string | null): void => {
+    if (min !== null) body.distanceMinM = Number(min);
+    if (max !== null) body.distanceMaxM = Number(max);
+  };
+  if (filters.distanceOp === 'between') {
+    setDistance(distancePrimary, distanceSecondary);
+  } else if (filters.distanceOp === 'gte') {
+    setDistance(distancePrimary, null);
+  } else if (filters.distanceOp === 'lte') {
+    setDistance(null, distancePrimary);
+  } else if (distancePrimary !== null) {
+    setDistance(distancePrimary, distancePrimary);
+  }
   if (options.cursor) body.cursor = options.cursor;
   return body;
 }
@@ -287,20 +400,46 @@ export function syncActivityFiltersUrl(
   if (filters.anaerobicBenefits.length)
     q.set('anaerobicBenefit', filters.anaerobicBenefits.join(','));
   if (filters.trainingStatuses.length) q.set('trainingStatus', filters.trainingStatuses.join(','));
-  const setTeFilter = (base: 'aerobicTe' | 'anaerobicTe', op: TeOperator, value: string): void => {
-    if (!value.trim()) return;
-    const n = Number(value);
-    if (!Number.isFinite(n)) return;
-    const suffix = op === 'gte' ? 'Gte' : op === 'eq' ? 'Eq' : 'Lte';
-    q.set(`${base}${suffix}`, String(n));
+  const setTe = (
+    base: 'aerobicTe' | 'anaerobicTe',
+    op: NumericOp,
+    value: string,
+    value2: string,
+  ): void => {
+    const write = (kind: 'Gte' | 'Eq' | 'Lte', raw: string): void => {
+      if (!raw.trim()) return;
+      const n = Number(raw);
+      if (Number.isFinite(n)) q.set(`${base}${kind}`, String(n));
+    };
+    if (op === 'between') {
+      write('Gte', value);
+      write('Lte', value2);
+      return;
+    }
+    if (op === 'gte') write('Gte', value);
+    else if (op === 'eq') write('Eq', value);
+    else write('Lte', value);
   };
-  setTeFilter('aerobicTe', filters.aerobicTeOp, filters.aerobicTeValue);
-  setTeFilter('anaerobicTe', filters.anaerobicTeOp, filters.anaerobicTeValue);
-  const min = metersParam(filters.minDistance);
-  const max = metersParam(filters.maxDistance);
-  if (min !== null) q.set('dminM', min);
-  if (max !== null) q.set('dmaxM', max);
-  if (active.length !== SEARCH_FILTERS.length) q.set('show', active.join(','));
+  setTe('aerobicTe', filters.aerobicTeOp, filters.aerobicTeValue, filters.aerobicTeValue2);
+  setTe('anaerobicTe', filters.anaerobicTeOp, filters.anaerobicTeValue, filters.anaerobicTeValue2);
+  const distancePrimary = metersParam(filters.distanceValue);
+  const distanceSecondary =
+    filters.distanceOp === 'between' ? metersParam(filters.distanceValue2) : null;
+  if (filters.distanceOp === 'between') {
+    if (distancePrimary !== null) q.set('dminM', distancePrimary);
+    if (distanceSecondary !== null) q.set('dmaxM', distanceSecondary);
+  } else if (filters.distanceOp === 'gte') {
+    if (distancePrimary !== null) q.set('dminM', distancePrimary);
+  } else if (filters.distanceOp === 'lte') {
+    if (distancePrimary !== null) q.set('dmaxM', distancePrimary);
+  } else if (distancePrimary !== null) {
+    q.set('dminM', distancePrimary);
+    q.set('dmaxM', distancePrimary);
+  }
+  const isDefaultActive =
+    active.length === DEFAULT_ACTIVE_FILTERS.length &&
+    active.every((id, index) => id === DEFAULT_ACTIVE_FILTERS[index]);
+  if (!isDefaultActive) q.set('show', active.join(','));
   const s = q.toString();
   window.history.replaceState(null, '', `${basePath}${s ? `?${s}` : ''}`);
 }

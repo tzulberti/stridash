@@ -28,6 +28,14 @@ function selectMulti(label: string, options: string | RegExp | Array<string | Re
   fireEvent.click(trigger);
 }
 
+function ensureFilter(field: string): void {
+  const selects = screen.queryAllByLabelText(/^Filter field/);
+  if (selects.some((element) => (element as HTMLSelectElement).value === field)) return;
+  fireEvent.click(screen.getByRole('button', { name: /Add filter/ }));
+  const allSelects = screen.getAllByLabelText(/^Filter field/);
+  fireEvent.change(allSelects[allSelects.length - 1]!, { target: { value: field } });
+}
+
 describe('PerformanceSection', () => {
   it('loads full-history benefit and Training Status counts', async () => {
     apiMock.mockResolvedValueOnce({
@@ -87,6 +95,14 @@ describe('PerformanceSection', () => {
     await screen.findByRole('heading', { name: 'Query builder' });
     await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(1));
 
+    ensureFilter('types');
+    ensureFilter('gear');
+    ensureFilter('aerobicBenefit');
+    ensureFilter('anaerobicBenefit');
+    ensureFilter('trainingStatus');
+    ensureFilter('aerobicTe');
+    ensureFilter('anaerobicTe');
+    ensureFilter('distance');
     selectMulti('Activity Type', /run/i);
     selectMulti('Gear', 'Road bike');
     selectMulti('Aerobic benefit', ['Improving aerobic base', 'Recovery']);

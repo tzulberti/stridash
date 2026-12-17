@@ -86,14 +86,29 @@ function selectMulti(label: string, options: string | RegExp | Array<string | Re
   fireEvent.click(trigger);
 }
 
+function activeFields(): string[] {
+  return screen
+    .queryAllByLabelText(/^Filter field/)
+    .map((element) => (element as HTMLSelectElement).value);
+}
+
+function ensureFilter(field: string): void {
+  if (activeFields().includes(field)) return;
+  fireEvent.click(screen.getByRole('button', { name: /Add filter/ }));
+  const selects = screen.getAllByLabelText(/^Filter field/);
+  fireEvent.change(selects[selects.length - 1]!, { target: { value: field } });
+}
+
 describe('AdvancedSearchSection', () => {
-  it('renders the query-builder filters and runs an initial search', async () => {
+  it('renders the compact dynamic query builder and runs an initial search', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
 
-    expect(screen.getByText('Date range')).toBeTruthy();
+    expect(screen.getByLabelText('Filter field 1')).toHaveProperty('value', 'date');
+    expect(screen.getByLabelText('Operator Date range')).toHaveProperty('value', 'between');
+    expect(screen.getByText('from date')).toBeTruthy();
+    expect(screen.queryByLabelText('Activity Type')).toBeNull();
+    ensureFilter('types');
     expect(screen.getByLabelText('Activity Type')).toBeTruthy();
-    expect(screen.getByLabelText('Gear')).toBeTruthy();
-    expect(screen.getByLabelText('min distance')).toBeTruthy();
 
     expect(await screen.findByText('1 activities')).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
@@ -192,6 +207,9 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
+    ensureFilter('aerobicBenefit');
+    ensureFilter('anaerobicBenefit');
+    ensureFilter('trainingStatus');
     fireEvent.click(screen.getByLabelText('Aerobic benefit'));
     const aerobicNames = screen
       .getAllByRole('checkbox')
@@ -281,31 +299,40 @@ describe('AdvancedSearchSection', () => {
     expect(screen.getByLabelText('min distance')).toHaveProperty('value', '5');
   });
 
-  it('removes and re-adds a filter', async () => {
+  it('switches filter fields dynamically and removes/re-adds conditions', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove filter distance' }));
-    expect(screen.queryByLabelText('min distance')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Filter field 1'), {
+      target: { value: 'aerobicTe' },
+    });
+    expect(screen.getByLabelText('Operator Aerobic TE')).toHaveProperty('value', 'gte');
+    fireEvent.change(screen.getByLabelText('Operator Aerobic TE'), {
+      target: { value: 'between' },
+    });
+    expect(screen.getByLabelText('min Aerobic TE')).toBeTruthy();
+    expect(screen.getByLabelText('max Aerobic TE')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove filter Date range' }));
-    expect(screen.queryByText('from date')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove filter Activity Type' }));
-    expect(screen.queryByLabelText('Activity Type')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Filter field 1'), { target: { value: 'gear' } });
+    expect(screen.getByLabelText('Gear')).toBeTruthy();
+    expect(screen.getByLabelText('Operator Gear')).toHaveProperty('value', 'anyOf');
+
     fireEvent.click(screen.getByRole('button', { name: 'Remove filter Gear' }));
     expect(screen.queryByLabelText('Gear')).toBeNull();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Add filter' }), {
-      target: { value: 'distance' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Add filter' }));
+    ensureFilter('distance');
     expect(screen.getByLabelText('min distance')).toBeTruthy();
+    expect(screen.queryByLabelText('max distance')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove filter distance' }));
+    expect(screen.queryByLabelText('min distance')).toBeNull();
   });
 
   it('toggles types, clears all values and re-runs the query', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
+    ensureFilter('types');
+    ensureFilter('distance');
     const typeTrigger = screen.getByLabelText('Activity Type');
     fireEvent.click(typeTrigger);
     const runCheckbox = screen.getByRole('checkbox', { name: /run/i });
@@ -330,7 +357,8 @@ describe('AdvancedSearchSection', () => {
         body: { limit: 100 },
       }),
     );
-    expect(screen.getByLabelText('min distance')).toHaveProperty('value', '');
+    expect(screen.queryByLabelText('min distance')).toBeNull();
+    expect(screen.getByLabelText('Filter field 1')).toHaveProperty('value', 'date');
   });
 
   it('shows empty and error states', async () => {
@@ -348,6 +376,9 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
+    ensureFilter('types');
+    ensureFilter('gear');
+    ensureFilter('distance');
     selectMulti('Activity Type', /run/i);
     selectMulti('Gear', 'Road bike');
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
@@ -369,10 +400,41 @@ describe('AdvancedSearchSection', () => {
     );
   });
 
+  it('maps distance comparison operations to query bounds', async () => {
+    render(<AdvancedSearchSection {...baseProps} />);
+    await screen.findByText('1 activities');
+
+    ensureFilter('distance');
+    fireEvent.change(screen.getByLabelText('Operator distance'), { target: { value: 'lte' } });
+    fireEvent.change(screen.getByLabelText('distance'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100, distanceMaxM: 10000 },
+      }),
+    );
+    expect(new URLSearchParams(window.location.search).get('dmaxM')).toBe('10000');
+
+    fireEvent.change(screen.getByLabelText('Operator distance'), { target: { value: 'eq' } });
+    fireEvent.change(screen.getByLabelText('distance'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100, distanceMinM: 10000, distanceMaxM: 10000 },
+      }),
+    );
+  });
+
   it('filters by aerobic and anaerobic TE comparisons and keeps them in the URL', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
+    ensureFilter('aerobicTe');
+    ensureFilter('anaerobicTe');
     fireEvent.change(screen.getByLabelText('Aerobic TE'), { target: { value: '3.5' } });
     fireEvent.change(screen.getByLabelText('Operator Anaerobic TE'), {
       target: { value: 'lte' },
@@ -405,6 +467,28 @@ describe('AdvancedSearchSection', () => {
     params = new URLSearchParams(window.location.search);
     expect(params.get('aerobicTeEq')).toBe('3.5');
     expect(params.get('aerobicTeGte')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Operator Aerobic TE'), {
+      target: { value: 'between' },
+    });
+    fireEvent.change(screen.getByLabelText('min Aerobic TE'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('max Aerobic TE'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: {
+          limit: 100,
+          aerobicTeGte: 3,
+          aerobicTeLte: 4,
+          anaerobicTeLte: 1.2,
+        },
+      }),
+    );
+    params = new URLSearchParams(window.location.search);
+    expect(params.get('aerobicTeGte')).toBe('3');
+    expect(params.get('aerobicTeLte')).toBe('4');
   });
 
   it('hydrates TE comparisons from a deep link and rejects out-of-range TE values', async () => {
@@ -429,12 +513,22 @@ describe('AdvancedSearchSection', () => {
     fireEvent.change(screen.getByLabelText('Aerobic TE'), { target: { value: '5.1' } });
     expect(screen.getByText(/Training effect must be between 0 and 5/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Search' }).hasAttribute('disabled')).toBe(true);
+
+    fireEvent.change(screen.getByLabelText('Aerobic TE'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Operator Aerobic TE'), {
+      target: { value: 'between' },
+    });
+    fireEvent.change(screen.getByLabelText('min Aerobic TE'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('max Aerobic TE'), { target: { value: '2' } });
+    expect(screen.getByText(/Minimum training effect cannot be greater than maximum/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Search' }).hasAttribute('disabled')).toBe(true);
   });
 
   it('filters activities with no gear and keeps it in the URL', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
+    ensureFilter('gear');
     selectMulti('Gear', 'No gear');
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
@@ -497,6 +591,7 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
+    ensureFilter('distance');
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '10' } });
     fireEvent.change(screen.getByLabelText('max distance'), { target: { value: '5' } });
 

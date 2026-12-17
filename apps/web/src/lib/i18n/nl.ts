@@ -372,6 +372,10 @@ export const nl: Record<MsgKey, string> = {
   'search.operator': 'Operator',
   'search.value': 'Waarde',
   'search.invalidTe': 'TrainingsEffect moet tussen 0 en 5 liggen.',
+  'search.invalidTeRange': 'Minimale trainingsEffect mag niet groter zijn dan maximale.',
+  'search.filterField': 'Filterveld',
+  'search.opBetween': 'tussen',
+  'search.opAnyOf': 'een van',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Activiteitstags',

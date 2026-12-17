@@ -369,6 +369,10 @@ export const ja: Record<MsgKey, string> = {
   'search.operator': '演算子',
   'search.value': '値',
   'search.invalidTe': 'トレーニング効果は0から5の間である必要があります。',
+  'search.invalidTeRange': '最小トレーニング効果は最大トレーニング効果を超えられません。',
+  'search.filterField': 'フィルター項目',
+  'search.opBetween': '範囲',
+  'search.opAnyOf': 'いずれか',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'アクティビティタグ',

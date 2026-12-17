@@ -1714,37 +1714,55 @@ footer {
   gap: 6px;
   flex-wrap: wrap;
 }
-.te-filter {
+.filter-condition {
+  border-top: 1px solid var(--border);
+  padding: 12px 0 2px;
+  margin-top: 12px;
+}
+.filter-condition-main {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-.te-filter select {
+.filter-condition > .error {
+  margin: 6px 0 0;
+}
+.filter-field-select {
+  min-width: 160px;
   width: auto;
 }
-.te-filter input {
-  width: 100px;
+.filter-op-select {
+  min-width: 92px;
+  width: auto;
 }
-.distance-range {
+.filter-condition-values {
   display: flex;
-  align-items: end;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  flex: 1 1 260px;
+  min-width: 0;
 }
-.distance-range label {
-  display: grid;
-  gap: 3px;
-  color: var(--muted);
-  font-size: 12px;
+.filter-condition-values input[type='number'] {
+  width: 96px;
 }
-.distance-range input {
-  width: 110px;
+.filter-condition-values .date-presets {
+  flex: 1 1 100%;
+}
+.filter-condition-values .multi-select {
+  flex: 1 1 240px;
+}
+.filter-value-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 .unit-suffix {
   color: var(--muted);
   font-size: 12px;
-  padding-bottom: 8px;
+  padding-bottom: 2px;
 }
 .add-filter {
   display: flex;
