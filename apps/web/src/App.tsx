@@ -694,10 +694,6 @@ export default function App() {
   return (
     <DashboardView
       header={header}
-      token={token}
-      onMeasurementSaved={() => {
-        void load(token);
-      }}
       error={error}
       activePreset={activePreset}
       applyPreset={applyPreset}

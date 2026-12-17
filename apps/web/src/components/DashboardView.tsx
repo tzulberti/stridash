@@ -30,7 +30,6 @@ import {
 import { Card } from './Card';
 import { DatePicker } from './DatePicker';
 import { LineChart } from './LineChart';
-import { ManualEntry } from './ManualEntry';
 import type { ConnectionRow } from './ConnectionsSection';
 
 export interface SleepRow {
@@ -92,8 +91,6 @@ const asStr = (v: unknown, suffix = ''): string | null => (has(v) ? `${String(v)
 
 export function DashboardView(props: {
   header: ReactNode;
-  token: string;
-  onMeasurementSaved: () => void;
   error: string | null;
   activePreset: DatePresetId | null | undefined;
   applyPreset: (preset: DatePresetId | null) => void;
@@ -130,8 +127,6 @@ export function DashboardView(props: {
 }) {
   const {
     header,
-    token,
-    onMeasurementSaved,
     error,
     activePreset,
     applyPreset,
@@ -251,8 +246,6 @@ export function DashboardView(props: {
         <Card label={t('dash.activities')} value={activitiesIn.length} />
         <Card label={t('dash.weighIns')} value={measurementsIn.length} />
       </div>
-
-      <ManualEntry token={token} onSaved={onMeasurementSaved} />
 
       <section>
         <h2>{t('detail.trainingLoad')}</h2>

@@ -83,8 +83,6 @@ const activities = [
 
 const baseProps = {
   header: <header>Dashboard header</header>,
-  token: 'tok',
-  onMeasurementSaved: vi.fn(),
   error: null as string | null,
   activePreset: '7d' as DatePresetId | null | undefined,
   applyPreset: vi.fn(),
@@ -138,7 +136,6 @@ beforeEach(() => {
     baseProps.setFeedType,
     baseProps.setFeedProv,
     baseProps.openActivity,
-    baseProps.onMeasurementSaved,
   ]) {
     fn.mockReset();
   }
@@ -151,6 +148,7 @@ describe('DashboardView', () => {
     renderDashboard();
 
     expect(screen.getByText('Dashboard header')).toBeTruthy();
+    expect(screen.queryByText('Log a measurement')).toBeNull();
     expect(screen.getByText('Latest weight')).toBeTruthy();
     expect(screen.getByText('82.5 kg')).toBeTruthy();
     expect(screen.getByText(/8\.0 h · score 85/)).toBeTruthy();
