@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActivityType } from '@stridash/types';
 import { fmtElapsed } from '../../lib/chart';
 import { fmtKm, fmtPace, metersPerUnit } from '../../lib/format';
@@ -101,7 +101,13 @@ export function ActivityRouteReplay({
   const durationMs = times.length >= 2 ? Math.max(0, (times.at(-1) ?? 0) - (times[0] ?? 0)) : 0;
   const canReplay = points.length >= 2 && durationMs > 0;
 
+  const previousSeries = useRef<Series | null>(series);
   useEffect(() => {
+    // State is already initialized from the first series; reset only when the
+    // stream changes (for example after a provider re-sync). This also avoids
+    // a late mount effect clobbering a user change in the meantime.
+    if (previousSeries.current === series) return;
+    previousSeries.current = series;
     setPlaying(false);
     setPlayheadMs(0);
     setZoomOffset(0);
