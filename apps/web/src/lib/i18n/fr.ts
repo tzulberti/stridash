@@ -347,6 +347,14 @@ export const fr: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ activités',
   'search.none': 'Aucune activité ne correspond à cette requête.',
   'search.loadMore': 'Charger plus',
+  'search.benefits': 'Bénéfices d’entraînement',
+  'search.benefitsHint':
+    'Les comptages portent sur toutes les activités correspondant à cette recherche, pas seulement la page chargée.',
+  'search.benefitTable': 'Répartition des bénéfices',
+  'search.benefitType': 'Type de bénéfice',
+  'search.benefit': 'Bénéfice',
+  'search.share': 'Part',
+  'search.noBenefits': 'Aucune donnée de bénéfice pour ces activités.',
   'search.invalidDistance': 'La distance minimale ne peut pas dépasser la distance maximale.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

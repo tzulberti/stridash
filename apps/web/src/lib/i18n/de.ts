@@ -348,6 +348,14 @@ export const de: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ Aktivitäten',
   'search.none': 'Keine Aktivitäten entsprechen dieser Abfrage.',
   'search.loadMore': 'Mehr laden',
+  'search.benefits': 'Trainingsnutzen',
+  'search.benefitsHint':
+    'Die Zählungen umfassen alle zur Suche passenden Aktivitäten, nicht nur die geladene Seite.',
+  'search.benefitTable': 'Nutzen-Aufschlüsselung',
+  'search.benefitType': 'Nutzenart',
+  'search.benefit': 'Nutzen',
+  'search.share': 'Anteil',
+  'search.noBenefits': 'Keine Nutzendaten für diese Aktivitäten.',
   'search.invalidDistance': 'Die Mindestdistanz darf nicht größer als die Höchstdistanz sein.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

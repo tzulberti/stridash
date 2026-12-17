@@ -11,6 +11,7 @@ import { ACTIVITY_WEATHER_VERSION, fetchActivityWeather } from '../services/weat
 import type { Env } from '../env.js';
 import {
   activityQuerySchema,
+  countActivityBenefits,
   feedActivitySelect,
   listQuerySchema,
   type ActivityFilterValues,
@@ -81,7 +82,13 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
       includeSummary
         ? prisma.activity.findMany({
             where,
-            select: { type: true, startTime: true, distanceM: true },
+            select: {
+              type: true,
+              startTime: true,
+              distanceM: true,
+              aerobicTeMessage: true,
+              anaerobicTeMessage: true,
+            },
             orderBy: { startTime: 'asc' },
           })
         : Promise.resolve([]),
@@ -120,6 +127,7 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
               startTime: row.startTime.toISOString(),
               distanceM: row.distanceM === null ? null : Number(row.distanceM),
             })),
+            benefitCounts: countActivityBenefits(distanceRows),
           }
         : {}),
     };

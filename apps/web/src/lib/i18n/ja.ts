@@ -346,6 +346,14 @@ export const ja: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ 件のアクティビティ',
   'search.none': 'このクエリに一致するアクティビティはありません。',
   'search.loadMore': 'さらに読み込む',
+  'search.benefits': 'トレーニング効果',
+  'search.benefitsHint':
+    '集計は読み込み済みページだけでなく、この検索に一致するすべてのアクティビティを対象とします。',
+  'search.benefitTable': '効果の内訳',
+  'search.benefitType': '効果の種類',
+  'search.benefit': '効果',
+  'search.share': '割合',
+  'search.noBenefits': 'これらのアクティビティの効果データはありません。',
   'search.invalidDistance': '最小距離は最大距離を超えられません。',
 
   // ─── activity route / tags ────────────────────────────────────────────────

@@ -344,6 +344,14 @@ export const hi: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ गतिविधियाँ',
   'search.none': 'इस क्वेरी से कोई गतिविधि मेल नहीं खाती।',
   'search.loadMore': 'और लोड करें',
+  'search.benefits': 'ट्रेनिंग लाभ',
+  'search.benefitsHint':
+    'गणना में इस खोज से मेल खाने वाली सभी गतिविधियाँ शामिल हैं, केवल लोड किया गया पृष्ठ नहीं।',
+  'search.benefitTable': 'लाभ विवरण',
+  'search.benefitType': 'लाभ प्रकार',
+  'search.benefit': 'लाभ',
+  'search.share': 'हिस्सा',
+  'search.noBenefits': 'इन गतिविधियों के लिए कोई लाभ डेटा नहीं है।',
   'search.invalidDistance': 'न्यूनतम दूरी अधिकतम दूरी से बड़ी नहीं हो सकती।',
 
   // ─── activity route / tags ────────────────────────────────────────────────

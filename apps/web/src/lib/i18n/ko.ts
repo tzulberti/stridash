@@ -344,6 +344,14 @@ export const ko: Record<MsgKey, string> = {
   'search.resultCountMore': '활동 {n}개 이상',
   'search.none': '이 쿼리와 일치하는 활동이 없습니다.',
   'search.loadMore': '더 불러오기',
+  'search.benefits': '트레이닝 효과',
+  'search.benefitsHint':
+    '집계는 현재 로드된 페이지만이 아니라 이 검색과 일치하는 모든 활동을 기준으로 합니다.',
+  'search.benefitTable': '효과 분석',
+  'search.benefitType': '효과 유형',
+  'search.benefit': '효과',
+  'search.share': '비율',
+  'search.noBenefits': '이 활동들에는 효과 데이터가 없습니다.',
   'search.invalidDistance': '최소 거리는 최대 거리보다 클 수 없습니다.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

@@ -1642,6 +1642,53 @@ footer {
 .search-summary .list {
   margin: 0;
 }
+.search-benefits {
+  margin-bottom: 14px;
+  padding: 14px;
+}
+.search-benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.search-benefit-panel h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.search-benefit-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.search-benefit-row-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+.search-benefit-row-head strong {
+  font-variant-numeric: tabular-nums;
+}
+.search-benefit-bar {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.search-benefit-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.search-benefit-table-title {
+  margin: 18px 0 6px;
+  font-size: 13px;
+}
+.search-benefits .list {
+  margin: 0;
+}
 .search-charts {
   margin-bottom: 14px;
   padding: 14px;
@@ -1723,7 +1770,8 @@ footer {
     font-size: 20px;
   }
   .box-plots,
-  .zones-panel {
+  .zones-panel,
+  .search-benefit-grid {
     grid-template-columns: 1fr;
   }
   .benefit-note {

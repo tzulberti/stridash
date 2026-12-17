@@ -1165,6 +1165,19 @@ describe('activities list', () => {
     expect(a.detailRaw).toBeTruthy();
     expect(a.notes).toBe('private note');
     expect(a.hrZonesMin).toEqual([1, 2, 3]);
+
+    const query = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({ types: ['RUN'], distanceMinM: 1000, distanceMaxM: 6000 }),
+        }),
+      }),
+    )) as { benefitCounts: unknown };
+    expect(query.benefitCounts).toEqual({
+      aerobic: [{ code: 'IMPROVING_LACTATE_THRESHOLD_12', count: 1 }],
+      anaerobic: [{ code: 'MINOR_ANAEROBIC_BENEFIT_15', count: 1 }],
+    });
   });
 });
 

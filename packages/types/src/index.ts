@@ -290,6 +290,19 @@ export interface ActivityDistancePoint {
   distanceM: number | null;
 }
 
+/** One Garmin training-effect benefit code and how many matching activities carry it. */
+export interface ActivityBenefitCount {
+  /** raw benefit code as-received, e.g. IMPROVING_LACTATE_THRESHOLD_12 */
+  code: string;
+  count: number;
+}
+
+/** Full-result benefit distributions on advanced-search responses. */
+export interface ActivityBenefitCounts {
+  aerobic: ActivityBenefitCount[];
+  anaerobic: ActivityBenefitCount[];
+}
+
 /** Cursor-paginated activity results (GET feed and QUERY search). */
 export interface ActivityPage {
   items: Activity[];
@@ -298,6 +311,8 @@ export interface ActivityPage {
   summary?: ActivityTypeSummary[];
   /** Present on advanced-search responses; chronological full result set. */
   distancePoints?: ActivityDistancePoint[];
+  /** Present on advanced-search responses; counts across all matching rows. */
+  benefitCounts?: ActivityBenefitCounts;
 }
 
 /** Recording device — the physical hardware that produced activities

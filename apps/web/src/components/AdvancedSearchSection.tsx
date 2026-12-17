@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type {
   Activity,
+  ActivityBenefitCounts,
   ActivityDistancePoint,
   ActivityPage,
   ActivityQueryRequest,
@@ -9,6 +10,7 @@ import type {
   ActivityTypeSummary,
 } from '@stridash/types';
 import { api } from '../lib/api';
+import { AdvancedSearchBenefits } from './AdvancedSearchBenefits';
 import { AdvancedSearchCharts } from './AdvancedSearchCharts';
 import {
   activeDatePreset as datePresetForRange,
@@ -196,6 +198,7 @@ export function AdvancedSearchSection(props: {
   const [items, setItems] = useState<Activity[]>([]);
   const [summary, setSummary] = useState<ActivityTypeSummary[]>([]);
   const [distancePoints, setDistancePoints] = useState<ActivityDistancePoint[]>([]);
+  const [benefitCounts, setBenefitCounts] = useState<ActivityBenefitCounts | null>(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [activitySort, setActivitySort] = useState<ActivitySortState>(DEFAULT_ACTIVITY_SORT);
   const [loading, setLoading] = useState(false);
@@ -251,6 +254,7 @@ export function AdvancedSearchSection(props: {
         if (!cursor) {
           setSummary(res.summary ?? []);
           setDistancePoints(res.distancePoints ?? []);
+          setBenefitCounts(res.benefitCounts ?? null);
         }
         setNextCursor(res.nextCursor);
         setApplied(next);
@@ -525,6 +529,7 @@ export function AdvancedSearchSection(props: {
               </div>
             </div>
           )}
+          {ran && benefitCounts && <AdvancedSearchBenefits counts={benefitCounts} />}
           {ran && (
             <AdvancedSearchCharts
               points={distancePoints}

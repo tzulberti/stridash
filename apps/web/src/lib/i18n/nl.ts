@@ -348,6 +348,14 @@ export const nl: Record<MsgKey, string> = {
   'search.resultCountMore': '{n}+ activiteiten',
   'search.none': 'Geen activiteiten komen overeen met deze query.',
   'search.loadMore': 'Meer laden',
+  'search.benefits': 'Trainingsvoordelen',
+  'search.benefitsHint':
+    'De tellingen gebruiken alle activiteiten die bij deze zoekopdracht passen, niet alleen de geladen pagina.',
+  'search.benefitTable': 'Voordeeloverzicht',
+  'search.benefitType': 'Soort voordeel',
+  'search.benefit': 'Voordeel',
+  'search.share': 'Aandeel',
+  'search.noBenefits': 'Geen voordeelgegevens voor deze activiteiten.',
   'search.invalidDistance': 'De minimumafstand mag niet groter zijn dan de maximumafstand.',
 
   // ─── activity route / tags ────────────────────────────────────────────────

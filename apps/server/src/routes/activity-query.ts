@@ -84,6 +84,31 @@ export const activityQuerySchema = z
   .refine(validDateRange, dateRangeIssue)
   .refine(validGearFilter, gearFilterIssue);
 
+export interface BenefitCount {
+  code: string;
+  count: number;
+}
+
+/** Group non-empty Garmin benefit codes across the full matching result set. */
+export function countActivityBenefits(
+  rows: readonly { aerobicTeMessage: string | null; anaerobicTeMessage: string | null }[],
+): { aerobic: BenefitCount[]; anaerobic: BenefitCount[] } {
+  const tally = (pick: (row: (typeof rows)[number]) => string | null): BenefitCount[] => {
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      const code = pick(row)?.trim();
+      if (code) counts.set(code, (counts.get(code) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([code, count]) => ({ code, count }))
+      .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+  };
+  return {
+    aerobic: tally((row) => row.aerobicTeMessage),
+    anaerobic: tally((row) => row.anaerobicTeMessage),
+  };
+}
+
 export type ActivityFilterValues = {
   from?: string;
   to?: string;

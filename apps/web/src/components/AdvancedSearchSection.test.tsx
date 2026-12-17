@@ -160,6 +160,26 @@ describe('AdvancedSearchSection', () => {
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
   });
 
+  it('shows full-result benefit counts as a widget and table', async () => {
+    apiMock.mockResolvedValueOnce({
+      items: [ride],
+      nextCursor: null,
+      summary: [{ type: 'RIDE', count: 1, distanceM: 30_000, durationS: 3_600 }],
+      benefitCounts: {
+        aerobic: [{ code: 'IMPROVING_AEROBIC_BASE_8', count: 3 }],
+        anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
+      },
+    });
+    render(<AdvancedSearchSection {...baseProps} />);
+
+    expect(await screen.findByRole('heading', { name: 'Training benefits' })).toBeTruthy();
+    const breakdown = screen.getByRole('heading', { name: 'Benefit breakdown' });
+    const widget = breakdown.closest('.search-benefits') as HTMLElement;
+    const table = within(widget).getByRole('table');
+    expect(within(table).getByText('Improving aerobic base')).toBeTruthy();
+    expect(within(table).getByText('No anaerobic benefit')).toBeTruthy();
+  });
+
   it('hydrates every filter from a deep link', async () => {
     window.history.replaceState(
       null,
