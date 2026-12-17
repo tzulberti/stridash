@@ -22,11 +22,17 @@ distance, total duration, average distance and average duration. The server
 computes the totals with a grouped aggregate alongside the first page; the
 averages are derived from those totals in the UI.
 
-Below the summary is a **Training benefits** widget with full-result counts of
-activities grouped by their humanized Garmin **Aerobic benefit** and
-**Anaerobic benefit** messages. It shows a small horizontal bar list per
-category. Raw codes that display as the same label are merged, and the counts
-cover the full filtered set.
+Below the summary are two full-result count widgets:
+
+- **Training benefits** — activities grouped by their humanized Garmin
+  **Aerobic benefit** and **Anaerobic benefit** messages, as horizontal bar
+  lists per category.
+- **Training status** — activities grouped by their humanized Garmin
+  **Training Status** (`MAINTAINING_2` → Maintaining, `PRODUCTIVE_10` →
+  Productive, …), as a horizontal bar list.
+
+Raw codes that display as the same label are merged, and both widgets count
+all activities matching the search, not just the loaded page.
 
 Below that are two distance charts, also covering the full filtered set:
 
@@ -80,7 +86,8 @@ Content-Type: application/json
 }
 ```
 
-The response is `{ items, nextCursor, summary, distancePoints, benefitCounts }`;
+The response is
+`{ items, nextCursor, summary, distancePoints, benefitCounts, trainingStatusCounts }`;
 pass `cursor` in the body to fetch the next page. `summary` contains one
 `{ type, count, distanceM, durationS }` row per matching activity type and
 always covers the full filtered set, not only the current page.
@@ -88,7 +95,8 @@ always covers the full filtered set, not only the current page.
 by the two distance charts. `benefitCounts` is
 `{ aerobic: [{ code, count }], anaerobic: [{ code, count }] }`, with counts
 taken across the full filtered result set and raw codes sorted by count.
-Invalid types/ids/ranges return `400`. Filters are always scoped to the
+`trainingStatusCounts` is `[{ status, count }]`, using raw Training Status
+phrases across the same full result set. Invalid types/ids/ranges return `400`. Filters are always scoped to the
 authenticated user, so a foreign `gearId` simply returns no activities.
 
 The browser client sends `fetch(..., { method: 'QUERY' })` (uppercase; Fetch

@@ -109,6 +109,25 @@ export function countActivityBenefits(
   };
 }
 
+export interface TrainingStatusCount {
+  status: string;
+  count: number;
+}
+
+/** Group non-empty Garmin training-status codes across the full matching set. */
+export function countTrainingStatuses(
+  rows: readonly { trainingStatus: string | null }[],
+): TrainingStatusCount[] {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const status = row.trainingStatus?.trim();
+    if (status) counts.set(status, (counts.get(status) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([status, count]) => ({ status, count }))
+    .sort((a, b) => b.count - a.count || a.status.localeCompare(b.status));
+}
+
 export type ActivityFilterValues = {
   from?: string;
   to?: string;

@@ -6,12 +6,14 @@ import type {
   ActivityDistancePoint,
   ActivityPage,
   ActivityQueryRequest,
+  ActivityTrainingStatusCount,
   ActivityType,
   ActivityTypeSummary,
 } from '@stridash/types';
 import { api } from '../lib/api';
 import { AdvancedSearchBenefits } from './AdvancedSearchBenefits';
 import { AdvancedSearchCharts } from './AdvancedSearchCharts';
+import { AdvancedSearchTrainingStatus } from './AdvancedSearchTrainingStatus';
 import {
   activeDatePreset as datePresetForRange,
   datePresetRange,
@@ -199,6 +201,9 @@ export function AdvancedSearchSection(props: {
   const [summary, setSummary] = useState<ActivityTypeSummary[]>([]);
   const [distancePoints, setDistancePoints] = useState<ActivityDistancePoint[]>([]);
   const [benefitCounts, setBenefitCounts] = useState<ActivityBenefitCounts | null>(null);
+  const [trainingStatusCounts, setTrainingStatusCounts] = useState<
+    ActivityTrainingStatusCount[] | null
+  >(null);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [activitySort, setActivitySort] = useState<ActivitySortState>(DEFAULT_ACTIVITY_SORT);
   const [loading, setLoading] = useState(false);
@@ -255,6 +260,7 @@ export function AdvancedSearchSection(props: {
           setSummary(res.summary ?? []);
           setDistancePoints(res.distancePoints ?? []);
           setBenefitCounts(res.benefitCounts ?? null);
+          setTrainingStatusCounts(res.trainingStatusCounts ?? []);
         }
         setNextCursor(res.nextCursor);
         setApplied(next);
@@ -530,6 +536,9 @@ export function AdvancedSearchSection(props: {
             </div>
           )}
           {ran && benefitCounts && <AdvancedSearchBenefits counts={benefitCounts} />}
+          {ran && trainingStatusCounts && (
+            <AdvancedSearchTrainingStatus counts={trainingStatusCounts} />
+          )}
           {ran && (
             <AdvancedSearchCharts
               points={distancePoints}

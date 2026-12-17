@@ -12,6 +12,7 @@ import type { Env } from '../env.js';
 import {
   activityQuerySchema,
   countActivityBenefits,
+  countTrainingStatuses,
   feedActivitySelect,
   listQuerySchema,
   type ActivityFilterValues,
@@ -88,6 +89,7 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
               distanceM: true,
               aerobicTeMessage: true,
               anaerobicTeMessage: true,
+              trainingStatus: true,
             },
             orderBy: { startTime: 'asc' },
           })
@@ -128,6 +130,7 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
               distanceM: row.distanceM === null ? null : Number(row.distanceM),
             })),
             benefitCounts: countActivityBenefits(distanceRows),
+            trainingStatusCounts: countTrainingStatuses(distanceRows),
           }
         : {}),
     };

@@ -1145,6 +1145,7 @@ describe('activities list', () => {
         anaerobicTe: 1.2,
         aerobicTeMessage: 'IMPROVING_LACTATE_THRESHOLD_12',
         anaerobicTeMessage: 'MINOR_ANAEROBIC_BENEFIT_15',
+        trainingStatus: 'MAINTAINING_2',
         vo2max: 49.36,
         recoveryMinutes: 1584,
         normalizedPowerW: 400,
@@ -1173,11 +1174,12 @@ describe('activities list', () => {
           body: JSON.stringify({ types: ['RUN'], distanceMinM: 1000, distanceMaxM: 6000 }),
         }),
       }),
-    )) as { benefitCounts: unknown };
+    )) as { benefitCounts: unknown; trainingStatusCounts: unknown };
     expect(query.benefitCounts).toEqual({
       aerobic: [{ code: 'IMPROVING_LACTATE_THRESHOLD_12', count: 1 }],
       anaerobic: [{ code: 'MINOR_ANAEROBIC_BENEFIT_15', count: 1 }],
     });
+    expect(query.trainingStatusCounts).toEqual([{ status: 'MAINTAINING_2', count: 1 }]);
   });
 });
 

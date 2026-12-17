@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countActivityBenefits } from '../src/routes/activity-query.js';
+import { countActivityBenefits, countTrainingStatuses } from '../src/routes/activity-query.js';
 
 describe('countActivityBenefits', () => {
   it('groups non-empty codes and sorts by count then code', () => {
@@ -33,5 +33,29 @@ describe('countActivityBenefits', () => {
       aerobic: [],
       anaerobic: [],
     });
+  });
+});
+
+describe('countTrainingStatuses', () => {
+  it('groups non-empty Training Status codes and sorts by count then code', () => {
+    expect(
+      countTrainingStatuses([
+        { trainingStatus: 'MAINTAINING_2' },
+        { trainingStatus: 'PRODUCTIVE_10' },
+        { trainingStatus: 'MAINTAINING_2' },
+        { trainingStatus: 'PRODUCTIVE_2' },
+        { trainingStatus: 'MAINTAINING_2' },
+        { trainingStatus: '  ' },
+        { trainingStatus: null },
+      ]),
+    ).toEqual([
+      { status: 'MAINTAINING_2', count: 3 },
+      { status: 'PRODUCTIVE_10', count: 1 },
+      { status: 'PRODUCTIVE_2', count: 1 },
+    ]);
+  });
+
+  it('returns an empty list when nothing reports Training Status', () => {
+    expect(countTrainingStatuses([{ trainingStatus: null }])).toEqual([]);
   });
 });

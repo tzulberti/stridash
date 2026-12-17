@@ -303,6 +303,13 @@ export interface ActivityBenefitCounts {
   anaerobic: ActivityBenefitCount[];
 }
 
+/** One Garmin Training Status code and how many matching activities carry it. */
+export interface ActivityTrainingStatusCount {
+  /** raw feedback phrase as-received, e.g. MAINTAINING_2 */
+  status: string;
+  count: number;
+}
+
 /** Cursor-paginated activity results (GET feed and QUERY search). */
 export interface ActivityPage {
   items: Activity[];
@@ -313,6 +320,8 @@ export interface ActivityPage {
   distancePoints?: ActivityDistancePoint[];
   /** Present on advanced-search responses; counts across all matching rows. */
   benefitCounts?: ActivityBenefitCounts;
+  /** Present on advanced-search responses; Training Status counts across all matching rows. */
+  trainingStatusCounts?: ActivityTrainingStatusCount[];
 }
 
 /** Recording device — the physical hardware that produced activities
