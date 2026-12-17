@@ -348,9 +348,10 @@ export const es: Record<MsgKey, string> = {
   'search.none': 'Ninguna actividad coincide con esta consulta.',
   'search.loadMore': 'Cargar más',
   'performance.intro':
-    'Un resumen de tus beneficios de entrenamiento y estado de entrenamiento de todas las actividades.',
-  'performance.hint': 'Los recuentos incluyen todas las actividades de tu historial.',
-  'performance.empty': 'Aún no hay datos de rendimiento.',
+    'Un resumen de tus beneficios de entrenamiento y estado de entrenamiento de las actividades filtradas.',
+  'performance.hint':
+    'Los recuentos incluyen todas las actividades que coinciden con estos filtros.',
+  'performance.empty': 'Ningún dato de rendimiento coincide con estos filtros.',
   'performance.benefits': 'Beneficios de entrenamiento',
   'performance.noBenefits': 'Sin datos de beneficios para estas actividades.',
   'search.invalidDistance': 'La distancia mínima no puede ser mayor que la máxima.',

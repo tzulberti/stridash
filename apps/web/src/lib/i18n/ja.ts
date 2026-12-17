@@ -348,9 +348,9 @@ export const ja: Record<MsgKey, string> = {
   'search.none': 'このクエリに一致するアクティビティはありません。',
   'search.loadMore': 'さらに読み込む',
   'performance.intro':
-    'すべてのアクティビティのトレーニング効果とトレーニングステータスの概要です。',
-  'performance.hint': '集計は履歴内のすべてのアクティビティを対象とします。',
-  'performance.empty': 'パフォーマンスデータはまだありません。',
+    '絞り込んだアクティビティのトレーニング効果とトレーニングステータスの概要です。',
+  'performance.hint': '集計はこれらのフィルターに一致するすべてのアクティビティを対象とします。',
+  'performance.empty': 'これらのフィルターに一致するパフォーマンスデータはありません。',
   'performance.benefits': 'トレーニング効果',
   'performance.noBenefits': 'これらのアクティビティの効果データはありません。',
   'search.invalidDistance': '最小距離は最大距離を超えられません。',

@@ -20,7 +20,7 @@ describe('TrainingStatusWidget', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Training status' })).toBeTruthy();
-    expect(container.textContent).toContain('Counts cover all activities in your history.');
+    expect(container.textContent).toContain('Counts cover all activities matching these filters.');
     expect(screen.queryByRole('table')).toBeNull();
 
     const list = screen.getByRole('list', { name: 'Training status' });

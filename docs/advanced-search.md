@@ -2,6 +2,9 @@
 
 The web app's `/search` page is a small query builder for the activity history.
 Every condition is combined with **AND**; an empty condition is simply ignored.
+The **Performance** page (`/performance`) uses the same query builder component
+(`ActivityFilterBuilder`) and URL parameter shape, so filter changes apply to
+both pages.
 
 ## Filters
 
@@ -22,10 +25,11 @@ distance, total duration, average distance and average duration. The server
 computes the totals with a grouped aggregate alongside the first page; the
 averages are derived from those totals in the UI.
 
-Full-history **Training benefits** and **Training status** count widgets live
-on the separate **Performance** page (`/performance`) instead of cluttering
-the search results. That page queries the same API with an unfiltered
-full-history request and renders the returned count groups.
+The **Training benefits** and **Training status** count widgets live on the
+separate **Performance** page (`/performance`) instead of cluttering the
+search results. That page uses the shared filter builder and queries the same
+API with `limit: 1`, using the full-result count groups returned for the
+filtered result set.
 
 Below the summary are two distance charts, also covering the full filtered set:
 
@@ -40,6 +44,9 @@ when the last activity happened earlier. The `/activities/query` response
 returns the chronological `distancePoints` used by these charts.
 
 ## Query-builder behaviour
+
+These controls are the shared `ActivityFilterBuilder` used by both Advanced Search
+and Performance.
 
 - The four filters are shown by default. Each row can be removed and added back
   from the **Add filter** picker; removing a row clears its value.
@@ -107,9 +114,11 @@ cannot send `QUERY`. Both routes share the same filtering and cursor logic.
 
 A new filter needs three small additions:
 
-1. add its id to `FILTERS` in
-   `apps/web/src/components/AdvancedSearchSection.tsx`;
-2. add the row control and include the value in `bodyOf` / `syncUrl`;
+1. add its id to `SEARCH_FILTERS` in
+   `apps/web/src/lib/activity-filters.ts`;
+2. add the row control to `apps/web/src/components/ActivityFilterBuilder.tsx`
+   and include the value in `activityQueryBody` /
+   `syncActivityFiltersUrl` (shared by both pages);
 3. extend `activityQuerySchema` and the shared `activityFeedPage` helper in
    `apps/server/src/routes/activity-query.ts` and
    `apps/server/src/routes/activities.ts`.

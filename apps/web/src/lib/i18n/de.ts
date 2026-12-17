@@ -350,9 +350,9 @@ export const de: Record<MsgKey, string> = {
   'search.none': 'Keine Aktivitäten entsprechen dieser Abfrage.',
   'search.loadMore': 'Mehr laden',
   'performance.intro':
-    'Eine Übersicht deines Trainingsnutzens und Trainingsstatus über alle Aktivitäten.',
-  'performance.hint': 'Die Zählungen umfassen alle Aktivitäten in deinem Verlauf.',
-  'performance.empty': 'Noch keine Leistungsdaten.',
+    'Eine Übersicht deines Trainingsnutzens und Trainingsstatus für deine gefilterten Aktivitäten.',
+  'performance.hint': 'Die Zählungen umfassen alle Aktivitäten, die diesen Filtern entsprechen.',
+  'performance.empty': 'Keine Leistungsdaten entsprechen diesen Filtern.',
   'performance.benefits': 'Trainingsnutzen',
   'performance.noBenefits': 'Keine Nutzendaten für diese Aktivitäten.',
   'search.invalidDistance': 'Die Mindestdistanz darf nicht größer als die Höchstdistanz sein.',

@@ -350,9 +350,9 @@ export const nl: Record<MsgKey, string> = {
   'search.none': 'Geen activiteiten komen overeen met deze query.',
   'search.loadMore': 'Meer laden',
   'performance.intro':
-    'Een overzicht van je trainingsvoordelen en trainingsstatus over alle activiteiten.',
-  'performance.hint': 'De tellingen omvatten alle activiteiten in je geschiedenis.',
-  'performance.empty': 'Nog geen prestatiegegevens.',
+    'Een overzicht van je trainingsvoordelen en trainingsstatus voor je gefilterde activiteiten.',
+  'performance.hint': 'De tellingen omvatten alle activiteiten die bij deze filters passen.',
+  'performance.empty': 'Geen prestatiegegevens gevonden voor deze filters.',
   'performance.benefits': 'Trainingsvoordelen',
   'performance.noBenefits': 'Geen voordeelgegevens voor deze activiteiten.',
   'search.invalidDistance': 'De minimumafstand mag niet groter zijn dan de maximumafstand.',

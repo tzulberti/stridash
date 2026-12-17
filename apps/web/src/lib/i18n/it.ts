@@ -349,9 +349,9 @@ export const it: Record<MsgKey, string> = {
   'search.none': 'Nessuna attività corrisponde a questa query.',
   'search.loadMore': 'Carica altro',
   'performance.intro':
-    'Un riepilogo dei benefici dell’allenamento e dello stato di allenamento di tutte le attività.',
-  'performance.hint': 'I conteggi includono tutte le attività del tuo storico.',
-  'performance.empty': 'Ancora nessun dato sulle prestazioni.',
+    'Un riepilogo dei benefici dell’allenamento e dello stato di allenamento per le attività filtrate.',
+  'performance.hint': 'I conteggi includono tutte le attività corrispondenti a questi filtri.',
+  'performance.empty': 'Nessun dato sulle prestazioni corrisponde a questi filtri.',
   'performance.benefits': 'Benefici dell’allenamento',
   'performance.noBenefits': 'Nessun dato sui benefici per queste attività.',
   'search.invalidDistance': 'La distanza minima non può superare quella massima.',

@@ -1,13 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PerformanceSection } from './PerformanceSection';
 import { setLang } from '../../lib/i18n/index';
+import { setLocale, setUnit } from '../../lib/format';
 
 const { apiMock } = vi.hoisted(() => ({ apiMock: vi.fn() }));
 vi.mock('../../lib/api', () => ({ api: apiMock }));
 
+const gear = [{ id: 'g1', name: 'Road bike' }];
+
 beforeEach(() => {
   setLang('en');
+  setLocale('en');
+  setUnit('km');
+  window.history.replaceState(null, '', '/performance');
   apiMock.mockReset();
 });
 afterEach(() => cleanup());
@@ -23,7 +29,7 @@ describe('PerformanceSection', () => {
       },
       trainingStatusCounts: [{ status: 'MAINTAINING_2', count: 5 }],
     });
-    render(<PerformanceSection token="tok" onBack={vi.fn()} />);
+    render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: 'Performance' })).toBeTruthy();
     expect(await screen.findByText('Training benefits')).toBeTruthy();
@@ -39,6 +45,34 @@ describe('PerformanceSection', () => {
     });
   });
 
+  it('uses the shared filter builder and sends its filters to the query', async () => {
+    apiMock.mockResolvedValue({
+      items: [],
+      nextCursor: null,
+      benefitCounts: { aerobic: [], anaerobic: [] },
+      trainingStatusCounts: [],
+    });
+    render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
+    await screen.findByRole('heading', { name: 'Query builder' });
+    await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: /run/i }));
+    fireEvent.change(screen.getByLabelText('Gear'), { target: { value: 'g1' } });
+    fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 1, types: ['RUN'], gearId: 'g1', distanceMinM: 5000 },
+      }),
+    );
+    expect(window.location.search).toContain('types=RUN');
+    expect(window.location.search).toContain('gearId=g1');
+    expect(window.location.search).toContain('dminM=5000');
+  });
+
   it('shows an empty state when there is no performance data', async () => {
     apiMock.mockResolvedValueOnce({
       items: [],
@@ -46,14 +80,14 @@ describe('PerformanceSection', () => {
       benefitCounts: { aerobic: [], anaerobic: [] },
       trainingStatusCounts: [],
     });
-    render(<PerformanceSection token="tok" onBack={vi.fn()} />);
+    render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
 
-    expect(await screen.findByText('No performance data yet.')).toBeTruthy();
+    expect(await screen.findByText('No performance data matches these filters.')).toBeTruthy();
   });
 
   it('surfaces load errors', async () => {
     apiMock.mockRejectedValueOnce(new Error('performance down'));
-    render(<PerformanceSection token="tok" onBack={vi.fn()} />);
+    render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
 
     expect(await screen.findByText('performance down')).toBeTruthy();
   });

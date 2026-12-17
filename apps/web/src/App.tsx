@@ -577,7 +577,7 @@ export default function App() {
     return (
       <main>
         {header}
-        <PerformanceSection token={token ?? ''} onBack={goHome} />
+        <PerformanceSection token={token ?? ''} gear={gear} onBack={goHome} />
         {footer}
       </main>
     );

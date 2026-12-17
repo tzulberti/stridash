@@ -1,31 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type {
   Activity,
   ActivityDistancePoint,
   ActivityPage,
-  ActivityQueryRequest,
   ActivityType,
   ActivityTypeSummary,
 } from '@stridash/types';
 import { api } from '../lib/api';
+import { ActivityFilterBuilder, type GearOption } from './ActivityFilterBuilder';
 import { AdvancedSearchCharts } from './AdvancedSearchCharts';
-import {
-  activeDatePreset as datePresetForRange,
-  datePresetRange,
-  SEARCH_DATE_PRESETS,
-  type DatePresetId,
-} from '../lib/date-presets';
-import {
-  FEED_TYPES,
-  TYPE_EMOJI,
-  fmtDate,
-  fmtKm,
-  fmtMin,
-  fmtSpeed,
-  metersPerUnit,
-  unitLabel,
-} from '../lib/format';
+import { activityQueryBody, type ActivityFilters } from '../lib/activity-filters';
+import { FEED_TYPES, TYPE_EMOJI, fmtDate, fmtKm, fmtMin, fmtSpeed } from '../lib/format';
 import { t } from '../lib/i18n/index';
 import {
   DEFAULT_ACTIVITY_SORT,
@@ -33,152 +18,10 @@ import {
   sortActivities,
   type ActivitySortState,
 } from '../lib/activity-sort';
-import { DatePicker } from './DatePicker';
 import { SortableTh } from './SortableTh';
-
-interface GearOption {
-  id: string;
-  name: string;
-}
-
-const FILTERS = ['date', 'types', 'gear', 'distance'] as const;
-type FilterId = (typeof FILTERS)[number];
-const NO_GEAR_VALUE = '__none__';
-
-interface SearchFilters {
-  from: string;
-  to: string;
-  types: ActivityType[];
-  gearId: string;
-  noGear: boolean;
-  minDistance: string;
-  maxDistance: string;
-}
-
-interface SearchState {
-  filters: SearchFilters;
-  active: FilterId[];
-}
-
-const EMPTY: SearchFilters = {
-  from: '',
-  to: '',
-  types: [],
-  gearId: '',
-  noGear: false,
-  minDistance: '',
-  maxDistance: '',
-};
-
-const isFilter = (v: string): v is FilterId => (FILTERS as readonly string[]).includes(v);
-const isType = (v: string): v is ActivityType => (FEED_TYPES as readonly string[]).includes(v);
 
 function typeLabel(ty: ActivityType): string {
   return ty.toLowerCase().replaceAll('_', ' ');
-}
-
-function parseDistance(value: string): number | null {
-  if (!value.trim()) return null;
-  const n = Number(value);
-  return Number.isFinite(n) && n >= 0 ? n : null;
-}
-
-function distanceError(filters: SearchFilters): string | null {
-  const min = parseDistance(filters.minDistance);
-  const max = parseDistance(filters.maxDistance);
-  if (filters.minDistance.trim() && min === null) return t('search.invalidDistance');
-  if (filters.maxDistance.trim() && max === null) return t('search.invalidDistance');
-  if (min !== null && max !== null && min > max) return t('search.invalidDistance');
-  return null;
-}
-
-function metersParam(value: string): string | null {
-  const n = parseDistance(value);
-  return n === null ? null : String(Math.round(n * metersPerUnit()));
-}
-
-function readState(): SearchState {
-  const q = new URLSearchParams(window.location.search);
-  const types = (q.get('types') ?? '').split(',').filter(isType);
-  const toDisplay = (meters: string | null): string => {
-    if (!meters) return '';
-    const n = Number(meters);
-    return Number.isFinite(n) ? String(Number((n / metersPerUnit()).toFixed(2))) : '';
-  };
-  const show = q.get('show');
-  const active = show === null ? [...FILTERS] : show.split(',').filter(isFilter);
-  const gearId = q.get('gearId') ?? '';
-  return {
-    filters: {
-      from: q.get('from') ?? '',
-      to: q.get('to') ?? '',
-      types,
-      gearId,
-      noGear: q.get('noGear') === '1' && !gearId,
-      minDistance: toDisplay(q.get('dminM')),
-      maxDistance: toDisplay(q.get('dmaxM')),
-    },
-    active: active.length ? active : show === null ? [...FILTERS] : [],
-  };
-}
-
-function bodyOf(filters: SearchFilters, cursor?: string | null): ActivityQueryRequest {
-  const body: ActivityQueryRequest = { limit: 100 };
-  if (filters.from) body.from = `${filters.from}T00:00:00.000Z`;
-  if (filters.to) body.to = `${filters.to}T23:59:59.999Z`;
-  if (filters.types.length) body.types = filters.types;
-  if (filters.noGear) body.noGear = true;
-  else if (filters.gearId) body.gearId = filters.gearId;
-  const min = metersParam(filters.minDistance);
-  const max = metersParam(filters.maxDistance);
-  if (min !== null) body.distanceMinM = Number(min);
-  if (max !== null) body.distanceMaxM = Number(max);
-  if (cursor) body.cursor = cursor;
-  return body;
-}
-
-function syncUrl(filters: SearchFilters, active: FilterId[]): void {
-  const q = new URLSearchParams();
-  if (filters.from) q.set('from', filters.from);
-  if (filters.to) q.set('to', filters.to);
-  if (filters.types.length) q.set('types', filters.types.join(','));
-  if (filters.noGear) q.set('noGear', '1');
-  else if (filters.gearId) q.set('gearId', filters.gearId);
-  const min = metersParam(filters.minDistance);
-  const max = metersParam(filters.maxDistance);
-  if (min !== null) q.set('dminM', min);
-  if (max !== null) q.set('dmaxM', max);
-  if (active.length !== FILTERS.length) q.set('show', active.join(','));
-  const s = q.toString();
-  window.history.replaceState(null, '', `/search${s ? `?${s}` : ''}`);
-}
-
-const FILTER_LABEL: Record<FilterId, () => string> = {
-  date: () => t('search.date'),
-  types: () => t('feed.type'),
-  gear: () => t('nav.gear'),
-  distance: () => t('feed.distance'),
-};
-
-function FilterRow(props: { id: FilterId; onRemove: (id: FilterId) => void; children: ReactNode }) {
-  const label = FILTER_LABEL[props.id]();
-  return (
-    <div className="filter-row">
-      <div className="filter-row-head">
-        <strong>{label}</strong>
-        <button
-          type="button"
-          className="btn ghost small filter-remove"
-          aria-label={`${t('search.removeFilter')} ${label}`}
-          title={t('search.removeFilter')}
-          onClick={() => props.onRemove(props.id)}
-        >
-          ×
-        </button>
-      </div>
-      <div className="filter-row-body">{props.children}</div>
-    </div>
-  );
 }
 
 export function AdvancedSearchSection(props: {
@@ -188,11 +31,7 @@ export function AdvancedSearchSection(props: {
   onBack: () => void;
 }) {
   const { token, gear, openActivity, onBack } = props;
-  const [initial] = useState(readState);
-  const [filters, setFilters] = useState<SearchFilters>(initial.filters);
-  const [active, setActive] = useState<FilterId[]>(initial.active);
-  const [addFilter, setAddFilter] = useState<FilterId | ''>('');
-  const [applied, setApplied] = useState<SearchFilters | null>(null);
+  const [applied, setApplied] = useState<ActivityFilters | null>(null);
   const [items, setItems] = useState<Activity[]>([]);
   const [summary, setSummary] = useState<ActivityTypeSummary[]>([]);
   const [distancePoints, setDistancePoints] = useState<ActivityDistancePoint[]>([]);
@@ -203,8 +42,6 @@ export function AdvancedSearchSection(props: {
   const [error, setError] = useState<string | null>(null);
   const requestSeq = useRef(0);
 
-  const invalidDistance = distanceError(filters);
-  const available = useMemo(() => FILTERS.filter((f) => !active.includes(f)), [active]);
   const countLabel = useMemo(
     () =>
       nextCursor
@@ -221,22 +58,9 @@ export function AdvancedSearchSection(props: {
   const sortedItems = useMemo(() => sortActivities(items, activitySort), [items, activitySort]);
   const toggleSort = (key: ActivitySortState['key']): void =>
     setActivitySort((current) => nextActivitySort(current, key));
-  const activeDatePreset = useMemo(
-    () => datePresetForRange(filters.from, filters.to, SEARCH_DATE_PRESETS),
-    [filters.from, filters.to],
-  );
 
   const execute = useCallback(
-    async (
-      next: SearchFilters,
-      cursor: string | null,
-      activeFilters: FilterId[],
-      updateUrl: boolean,
-    ): Promise<void> => {
-      if (distanceError(next)) {
-        setError(distanceError(next));
-        return;
-      }
+    async (next: ActivityFilters, cursor: string | null): Promise<boolean> => {
       const seq = ++requestSeq.current;
       setLoading(true);
       setError(null);
@@ -244,9 +68,9 @@ export function AdvancedSearchSection(props: {
         const res = await api<ActivityPage>('/activities/query', {
           method: 'QUERY',
           token,
-          body: bodyOf(next, cursor),
+          body: activityQueryBody(next, { limit: 100, cursor }),
         });
-        if (seq !== requestSeq.current) return;
+        if (seq !== requestSeq.current) return false;
         setItems((prev) => (cursor ? [...prev, ...res.items] : res.items));
         if (!cursor) {
           setSummary(res.summary ?? []);
@@ -255,10 +79,11 @@ export function AdvancedSearchSection(props: {
         setNextCursor(res.nextCursor);
         setApplied(next);
         setRan(true);
-        if (!cursor && updateUrl) syncUrl(next, activeFilters);
+        return true;
       } catch (err) {
-        if (seq !== requestSeq.current) return;
+        if (seq !== requestSeq.current) return false;
         setError(String(err).replace(/^Error: /, ''));
+        return false;
       } finally {
         if (seq === requestSeq.current) setLoading(false);
       }
@@ -266,53 +91,7 @@ export function AdvancedSearchSection(props: {
     [token],
   );
 
-  useEffect(() => {
-    void execute(initial.filters, null, initial.active, false);
-  }, [execute, initial]);
-
-  function update<K extends keyof SearchFilters>(key: K, value: SearchFilters[K]): void {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-  }
-
-  function applyDatePreset(preset: DatePresetId | null): void {
-    if (preset === null) {
-      setFilters((prev) => ({ ...prev, from: '', to: '' }));
-      return;
-    }
-    const next = datePresetRange(preset);
-    setFilters((prev) => ({ ...prev, from: next.from, to: next.to }));
-  }
-
-  function toggleType(ty: ActivityType): void {
-    update(
-      'types',
-      filters.types.includes(ty) ? filters.types.filter((x) => x !== ty) : [...filters.types, ty],
-    );
-  }
-
-  function remove(id: FilterId): void {
-    setActive((prev) => prev.filter((f) => f !== id));
-    if (id === 'date') setFilters((prev) => ({ ...prev, from: '', to: '' }));
-    if (id === 'types') setFilters((prev) => ({ ...prev, types: [] }));
-    if (id === 'gear') setFilters((prev) => ({ ...prev, gearId: '', noGear: false }));
-    if (id === 'distance') setFilters((prev) => ({ ...prev, minDistance: '', maxDistance: '' }));
-  }
-
-  function add(): void {
-    if (!addFilter) return;
-    const id = addFilter;
-    setActive((prev) => FILTERS.filter((f) => prev.includes(f) || f === id));
-    setAddFilter('');
-  }
-
-  function run(): void {
-    void execute(filters, null, active, true);
-  }
-
-  function clear(): void {
-    setFilters(EMPTY);
-    void execute(EMPTY, null, active, true);
-  }
+  const handleSearch = useCallback((next: ActivityFilters) => execute(next, null), [execute]);
 
   return (
     <section className="connections-page advanced-search">
@@ -322,167 +101,12 @@ export function AdvancedSearchSection(props: {
       <h2>{t('nav.search')}</h2>
       <p className="muted">{t('search.intro')}</p>
 
-      <div className="card query-builder">
-        <div className="query-builder-head">
-          <h3>{t('search.builder')}</h3>
-          <span className="muted">{t('search.hint')}</span>
-        </div>
-
-        {active.includes('date') && (
-          <FilterRow id="date" onRemove={remove}>
-            <div className="date-presets">
-              {SEARCH_DATE_PRESETS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  className={`btn ghost small ${activeDatePreset === preset ? 'active' : ''}`}
-                  onClick={() => applyDatePreset(preset)}
-                >
-                  {preset}
-                </button>
-              ))}
-              <button
-                type="button"
-                className={`btn ghost small ${activeDatePreset === null ? 'active' : ''}`}
-                onClick={() => applyDatePreset(null)}
-              >
-                {t('dash.all')}
-              </button>
-            </div>
-            <DatePicker
-              value={filters.from}
-              onChange={(v) => update('from', v)}
-              placeholder={t('dash.fromDate')}
-              max={filters.to || undefined}
-            />
-            <span className="range-sep">→</span>
-            <DatePicker
-              value={filters.to}
-              onChange={(v) => update('to', v)}
-              placeholder={t('dash.toDate')}
-              min={filters.from || undefined}
-            />
-          </FilterRow>
-        )}
-
-        {active.includes('types') && (
-          <FilterRow id="types" onRemove={remove}>
-            <div className="type-chips">
-              <button
-                type="button"
-                className={`btn ghost small ${filters.types.length === 0 ? 'active' : ''}`}
-                aria-pressed={filters.types.length === 0}
-                onClick={() => update('types', [])}
-              >
-                {t('dash.allTypes')}
-              </button>
-              {FEED_TYPES.map((ty) => (
-                <button
-                  key={ty}
-                  type="button"
-                  className={`btn ghost small ${filters.types.includes(ty) ? 'active' : ''}`}
-                  aria-pressed={filters.types.includes(ty)}
-                  onClick={() => toggleType(ty)}
-                >
-                  {TYPE_EMOJI[ty] ?? '⌚'} {typeLabel(ty)}
-                </button>
-              ))}
-            </div>
-          </FilterRow>
-        )}
-
-        {active.includes('gear') && (
-          <FilterRow id="gear" onRemove={remove}>
-            <select
-              value={filters.noGear ? NO_GEAR_VALUE : filters.gearId}
-              onChange={(e) => {
-                const value = e.target.value;
-                setFilters((prev) => ({
-                  ...prev,
-                  noGear: value === NO_GEAR_VALUE,
-                  gearId: value === NO_GEAR_VALUE ? '' : value,
-                }));
-              }}
-              aria-label={t('nav.gear')}
-            >
-              <option value="">{t('search.anyGear')}</option>
-              <option value={NO_GEAR_VALUE}>{t('search.noGear')}</option>
-              {gear.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </FilterRow>
-        )}
-
-        {active.includes('distance') && (
-          <FilterRow id="distance" onRemove={remove}>
-            <div className="distance-range">
-              <label>
-                <span>{t('search.min')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={filters.minDistance}
-                  onChange={(e) => update('minDistance', e.target.value)}
-                  aria-label={`${t('search.min')} ${t('feed.distance')}`}
-                />
-              </label>
-              <span className="unit-suffix">{unitLabel()}</span>
-              <span className="range-sep">→</span>
-              <label>
-                <span>{t('search.max')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={filters.maxDistance}
-                  onChange={(e) => update('maxDistance', e.target.value)}
-                  aria-label={`${t('search.max')} ${t('feed.distance')}`}
-                />
-              </label>
-              <span className="unit-suffix">{unitLabel()}</span>
-            </div>
-            {invalidDistance && <p className="error">{invalidDistance}</p>}
-          </FilterRow>
-        )}
-
-        {available.length > 0 && (
-          <div className="add-filter">
-            <select
-              value={addFilter}
-              onChange={(e) => setAddFilter(e.target.value as FilterId | '')}
-              aria-label={t('search.addFilter')}
-            >
-              <option value="">{t('search.addFilter')}…</option>
-              {available.map((id) => (
-                <option key={id} value={id}>
-                  {FILTER_LABEL[id]()}
-                </option>
-              ))}
-            </select>
-            <button type="button" className="btn ghost small" onClick={add} disabled={!addFilter}>
-              {t('search.addFilter')}
-            </button>
-          </div>
-        )}
-
-        <div className="search-actions">
-          <button
-            type="button"
-            className="btn"
-            onClick={run}
-            disabled={loading || !!invalidDistance}
-          >
-            {t('search.run')}
-          </button>
-          <button type="button" className="btn ghost" onClick={clear} disabled={loading}>
-            {t('search.clear')}
-          </button>
-        </div>
-      </div>
+      <ActivityFilterBuilder
+        basePath="/search"
+        gear={gear}
+        loading={loading}
+        onSearch={handleSearch}
+      />
 
       {error && <p className="error">{error}</p>}
 
@@ -635,7 +259,7 @@ export function AdvancedSearchSection(props: {
                   type="button"
                   className="btn ghost"
                   disabled={loading}
-                  onClick={() => void execute(applied, nextCursor, active, false)}
+                  onClick={() => void execute(applied, nextCursor)}
                 >
                   {t('search.loadMore')}
                 </button>

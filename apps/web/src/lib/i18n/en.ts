@@ -408,9 +408,9 @@ export const en = {
   'search.none': 'No activities match this query.',
   'search.loadMore': 'Load more',
   'performance.intro':
-    'A summary of your training benefits and training status across all activities.',
-  'performance.hint': 'Counts cover all activities in your history.',
-  'performance.empty': 'No performance data yet.',
+    'A summary of your training benefits and training status for your filtered activities.',
+  'performance.hint': 'Counts cover all activities matching these filters.',
+  'performance.empty': 'No performance data matches these filters.',
   'performance.benefits': 'Training benefits',
   'performance.noBenefits': 'No benefit data for these activities.',
   'search.invalidDistance': 'Minimum distance cannot be greater than maximum distance.',

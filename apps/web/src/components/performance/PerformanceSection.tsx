@@ -1,47 +1,59 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type {
   ActivityBenefitCounts,
   ActivityPage,
   ActivityTrainingStatusCount,
 } from '@stridash/types';
 import { api } from '../../lib/api';
+import { ActivityFilterBuilder, type GearOption } from '../ActivityFilterBuilder';
+import { activityQueryBody, type ActivityFilters } from '../../lib/activity-filters';
 import { t } from '../../lib/i18n/index';
 import { TrainingBenefitsWidget } from './TrainingBenefitsWidget';
 import { TrainingStatusWidget } from './TrainingStatusWidget';
 
-/** Standalone Performance page: full-history training benefit/status widgets. */
-export function PerformanceSection({ token, onBack }: { token: string; onBack: () => void }) {
+/** Standalone Performance page: filtered training benefit/status widgets. */
+export function PerformanceSection({
+  token,
+  gear,
+  onBack,
+}: {
+  token: string;
+  gear: readonly GearOption[];
+  onBack: () => void;
+}) {
   const [benefitCounts, setBenefitCounts] = useState<ActivityBenefitCounts | null>(null);
   const [trainingStatusCounts, setTrainingStatusCounts] = useState<ActivityTrainingStatusCount[]>(
     [],
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const requestSeq = useRef(0);
 
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError(null);
-    api<ActivityPage>('/activities/query', {
-      method: 'QUERY',
-      token,
-      body: { limit: 1 },
-    })
-      .then((res) => {
-        if (!alive) return;
+  const handleSearch = useCallback(
+    async (filters: ActivityFilters): Promise<boolean> => {
+      const seq = ++requestSeq.current;
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await api<ActivityPage>('/activities/query', {
+          method: 'QUERY',
+          token,
+          body: activityQueryBody(filters, { limit: 1 }),
+        });
+        if (seq !== requestSeq.current) return false;
         setBenefitCounts(res.benefitCounts ?? null);
         setTrainingStatusCounts(res.trainingStatusCounts ?? []);
-      })
-      .catch((err) => {
-        if (alive) setError(String(err).replace(/^Error: /, ''));
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [token]);
+        return true;
+      } catch (err) {
+        if (seq !== requestSeq.current) return false;
+        setError(String(err).replace(/^Error: /, ''));
+        return false;
+      } finally {
+        if (seq === requestSeq.current) setLoading(false);
+      }
+    },
+    [token],
+  );
 
   const hasBenefits =
     (benefitCounts?.aerobic.length ?? 0) + (benefitCounts?.anaerobic.length ?? 0) > 0;
@@ -54,6 +66,12 @@ export function PerformanceSection({ token, onBack }: { token: string; onBack: (
       </button>
       <h2>{t('nav.performance')}</h2>
       <p className="muted">{t('performance.intro')}</p>
+      <ActivityFilterBuilder
+        basePath="/performance"
+        gear={gear}
+        loading={loading}
+        onSearch={handleSearch}
+      />
       {error && <p className="error">{error}</p>}
       {loading && <p>{t('common.loading')}</p>}
       {!loading && !error && benefitCounts && <TrainingBenefitsWidget counts={benefitCounts} />}

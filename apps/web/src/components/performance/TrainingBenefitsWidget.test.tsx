@@ -26,7 +26,7 @@ describe('TrainingBenefitsWidget', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Training benefits' })).toBeTruthy();
-    expect(container.textContent).toContain('Counts cover all activities in your history.');
+    expect(container.textContent).toContain('Counts cover all activities matching these filters.');
 
     // two raw OVERREACHING_* codes display as the same human label and merge
     expect(screen.getAllByText('Overreaching')).toHaveLength(1);
