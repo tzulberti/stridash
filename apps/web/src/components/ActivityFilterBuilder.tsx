@@ -591,8 +591,8 @@ export function ActivityFilterBuilder({
 
       {available.length > 0 && (
         <div className="add-filter">
-          <button type="button" className="btn ghost small" onClick={add}>
-            + {t('search.addFilter')}
+          <button type="button" className="btn ghost" onClick={add}>
+            {t('search.addFilter')}
           </button>
         </div>
       )}
