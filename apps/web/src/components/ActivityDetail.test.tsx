@@ -199,10 +199,10 @@ describe('ActivityDetail', () => {
     expect(interval.value).toBe('5');
     expect(document.querySelectorAll('.route-km-marker')).toHaveLength(0);
     fireEvent.change(interval, { target: { value: '1' } });
-    expect(document.querySelectorAll('.route-km-marker')).toHaveLength(2);
+    await waitFor(() => expect(document.querySelectorAll('.route-km-marker')).toHaveLength(2));
     fireEvent.click(checkbox);
     expect(checkbox.checked).toBe(false);
-    expect(document.querySelectorAll('.route-km-marker')).toHaveLength(0);
+    await waitFor(() => expect(document.querySelectorAll('.route-km-marker')).toHaveLength(0));
   });
 
   it('renders the cached 30-minute weather samples', async () => {
