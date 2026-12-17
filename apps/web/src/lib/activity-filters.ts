@@ -1,11 +1,5 @@
 import type { ActivityQueryRequest, ActivityType } from '@stridash/types';
-import {
-  FEED_TYPES,
-  fmtSplitTime,
-  metersPerUnit,
-  teMessageHuman,
-  trainingStatusHuman,
-} from './format';
+import { FEED_TYPES, metersPerUnit, teMessageHuman, trainingStatusHuman } from './format';
 import { t } from './i18n/index';
 
 /** Fields available in the dynamic filter builder, shared by Search and Performance. */
@@ -170,29 +164,26 @@ function parseTe(value: string): number | null {
   return Number.isFinite(n) && n >= 0 && n <= 5 ? n : null;
 }
 
-/** Parse h:mm:ss or mm:ss duration text into whole seconds. */
+/** Parse `H:MM` duration text into whole seconds. */
 function parseDuration(value: string): number | null {
   const text = value.trim();
-  if (!text || !/^\d+(?::\d{1,2}){1,2}$/.test(text)) return null;
-  const parts = text.split(':').map(Number);
-  if (parts.some((part) => !Number.isInteger(part) || part < 0)) return null;
-  let seconds: number;
-  if (parts.length === 2) {
-    const [minutes, secs] = parts as [number, number];
-    if (secs > 59) return null;
-    seconds = minutes * 60 + secs;
-  } else {
-    const [hours, minutes, secs] = parts as [number, number, number];
-    if (minutes > 59 || secs > 59) return null;
-    seconds = hours * 3600 + minutes * 60 + secs;
-  }
+  const match = /^(\d+):(\d{2})$/.exec(text);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (!Number.isSafeInteger(hours) || !Number.isInteger(minutes) || minutes > 59) return null;
+  const seconds = hours * 3600 + minutes * 60;
   return Number.isSafeInteger(seconds) && seconds <= 2_147_483_647 ? seconds : null;
 }
 
 function durationDisplay(seconds: string | null): string {
   if (!seconds) return '';
   const n = Number(seconds);
-  return Number.isFinite(n) && n >= 0 ? fmtSplitTime(Math.round(n)) : '';
+  if (!Number.isFinite(n) || n < 0) return '';
+  const totalMinutes = Math.round(n / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}:${String(minutes).padStart(2, '0')}`;
 }
 
 export function distanceFiltersError(

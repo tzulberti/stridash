@@ -36,6 +36,13 @@ function ensureFilter(field: string): void {
   fireEvent.change(allSelects[allSelects.length - 1]!, { target: { value: field } });
 }
 
+function pickDuration(label: string, hours: string, minutes: string): void {
+  fireEvent.click(screen.getByLabelText(label));
+  fireEvent.change(screen.getByLabelText('Hours'), { target: { value: hours } });
+  fireEvent.change(screen.getByLabelText('Minutes'), { target: { value: minutes } });
+  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+}
+
 describe('PerformanceSection', () => {
   it('loads full-history benefit and Training Status counts', async () => {
     apiMock.mockResolvedValueOnce({
@@ -114,8 +121,8 @@ describe('PerformanceSection', () => {
       target: { value: 'eq' },
     });
     fireEvent.change(screen.getByLabelText('Anaerobic TE'), { target: { value: '1.2' } });
-    fireEvent.change(screen.getByLabelText('min Duration'), { target: { value: '15:00' } });
-    fireEvent.change(screen.getByLabelText('max Duration'), { target: { value: '30:00' } });
+    pickDuration('min Duration', '0', '15');
+    pickDuration('max Duration', '0', '30');
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 

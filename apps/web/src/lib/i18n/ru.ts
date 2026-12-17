@@ -300,6 +300,7 @@ export const ru: Record<MsgKey, string> = {
   'dp.prevMonth': 'предыдущий месяц',
   'dp.nextMonth': 'следующий месяц',
   'dp.clear': 'очистить',
+  'dp.done': 'Готово',
   'dp.today': 'сегодня',
   'manual.heading': 'Добавить измерение',
   'manual.weight': 'Вес',
@@ -367,7 +368,7 @@ export const ru: Record<MsgKey, string> = {
   'performance.byDate': 'по датам',
   'search.invalidDistance': 'Минимальная дистанция не может превышать максимальную.',
   'search.invalidDuration':
-    'Длительность должна быть корректным временем (например 1:30:00 или 45:00).',
+    'Длительность должна быть корректным временем (например 1:30 или 0:45).',
   'search.invalidDurationRange': 'Минимальная длительность не может превышать максимальную.',
   'search.operator': 'Оператор',
   'search.value': 'Значение',
@@ -377,6 +378,8 @@ export const ru: Record<MsgKey, string> = {
   'search.opBetween': 'между',
   'search.opAnyOf': 'любое из',
   'search.distance': 'Дистанция',
+  'search.hours': 'Часы',
+  'search.minutes': 'Минуты',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Теги активности',

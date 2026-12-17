@@ -295,6 +295,7 @@ export const zh: Record<MsgKey, string> = {
   'dp.prevMonth': '上个月',
   'dp.nextMonth': '下个月',
   'dp.clear': '清除',
+  'dp.done': '完成',
   'dp.today': '今天',
   'manual.heading': '记录测量',
   'manual.weight': '体重',
@@ -358,7 +359,7 @@ export const zh: Record<MsgKey, string> = {
   'performance.timelineHint': '每根柱子按类别着色并堆叠当天的活动。',
   'performance.byDate': '按日期',
   'search.invalidDistance': '最小距离不能大于最大距离。',
-  'search.invalidDuration': '时长必须是有效的时间（例如 1:30:00 或 45:00）。',
+  'search.invalidDuration': '时长必须是有效的时间（例如 1:30 或 0:45）。',
   'search.invalidDurationRange': '最小时长不能大于最大时长。',
   'search.operator': '运算符',
   'search.value': '值',
@@ -368,6 +369,8 @@ export const zh: Record<MsgKey, string> = {
   'search.opBetween': '介于',
   'search.opAnyOf': '任意一个',
   'search.distance': '距离',
+  'search.hours': '小时',
+  'search.minutes': '分钟',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '活动标签',

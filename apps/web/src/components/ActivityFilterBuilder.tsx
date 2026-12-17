@@ -27,6 +27,7 @@ import { categoryColorMap } from '../lib/category-colors';
 import { FEED_TYPES, TYPE_EMOJI, unitLabel } from '../lib/format';
 import { t } from '../lib/i18n/index';
 import { DatePicker } from './DatePicker';
+import { DurationPicker } from './DurationPicker';
 import { MultiSelect, type MultiSelectOption } from './MultiSelect';
 
 export interface GearOption {
@@ -334,28 +335,24 @@ export function ActivityFilterBuilder({
 
   function durationControl(): ReactNode {
     const label = t('detail.duration');
-    const input = (which: 1 | 2, current: string, ariaLabel: string) => (
-      <input
-        type="text"
-        className="duration-input"
-        autoComplete="off"
-        spellCheck={false}
+    const picker = (which: 1 | 2, current: string, ariaLabel: string) => (
+      <DurationPicker
         value={current}
-        onChange={(e) => setNumericValue('duration', which, e.target.value)}
-        placeholder="h:mm:ss"
-        aria-label={ariaLabel}
+        onChange={(next) => setNumericValue('duration', which, next)}
+        placeholder="h:mm"
+        ariaLabel={ariaLabel}
       />
     );
     if (filters.durationOp === 'between') {
       return (
         <div className="filter-value-pair">
-          {input(1, filters.durationValue, `${t('search.min')} ${label}`)}
+          {picker(1, filters.durationValue, `${t('search.min')} ${label}`)}
           <span className="range-sep">→</span>
-          {input(2, filters.durationValue2, `${t('search.max')} ${label}`)}
+          {picker(2, filters.durationValue2, `${t('search.max')} ${label}`)}
         </div>
       );
     }
-    return <div className="filter-value-pair">{input(1, filters.durationValue, label)}</div>;
+    return <div className="filter-value-pair">{picker(1, filters.durationValue, label)}</div>;
   }
 
   function numericControl(

@@ -1729,7 +1729,8 @@ footer {
   margin: 6px 0 0;
 }
 .filter-field-select,
-.filter-op-select {
+.filter-op-select,
+.duration-picker-row select {
   min-height: 36px;
   padding: 6px 30px 6px 10px;
   color: var(--text);
@@ -1751,7 +1752,8 @@ footer {
   background-repeat: no-repeat;
 }
 .filter-field-select:hover:not(:disabled),
-.filter-op-select:hover:not(:disabled) {
+.filter-op-select:hover:not(:disabled),
+.duration-picker-row select:hover:not(:disabled) {
   border-color: var(--accent);
 }
 .filter-field-select:disabled,
@@ -1778,8 +1780,7 @@ footer {
 .filter-condition-values.date-values {
   flex-wrap: nowrap;
 }
-.filter-condition-values input[type='number'],
-.filter-condition-values .duration-input {
+.filter-condition-values input[type='number'] {
   width: 96px;
   min-height: 36px;
   padding: 6px 10px;
@@ -1789,11 +1790,7 @@ footer {
   border-radius: 9px;
   font: inherit;
 }
-.filter-condition-values .duration-input {
-  width: 112px;
-}
-.filter-condition-values input[type='number']:hover,
-.filter-condition-values .duration-input:hover {
+.filter-condition-values input[type='number']:hover {
   border-color: var(--accent);
 }
 .filter-condition-values .date-presets {
@@ -1805,6 +1802,30 @@ footer {
   border-radius: 9px;
   background: var(--bg);
   font-size: inherit;
+}
+.duration-pop {
+  width: 220px;
+}
+.duration-picker-row {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.duration-picker-row label {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.duration-picker-row select {
+  min-width: 0;
+  width: 100%;
+}
+.duration-sep {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-weight: 600;
 }
 .filter-condition-values .multi-select {
   flex: 1 1 240px;

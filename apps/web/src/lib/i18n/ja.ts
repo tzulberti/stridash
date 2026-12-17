@@ -301,6 +301,7 @@ export const ja: Record<MsgKey, string> = {
   'dp.prevMonth': '前の月',
   'dp.nextMonth': '次の月',
   'dp.clear': 'クリア',
+  'dp.done': '完了',
   'dp.today': '今日',
   'manual.heading': '測定を記録',
   'manual.weight': '体重',
@@ -366,7 +367,7 @@ export const ja: Record<MsgKey, string> = {
   'performance.timelineHint': '各バーはその日のアクティビティをカテゴリ別の色で積み上げます。',
   'performance.byDate': '日付別',
   'search.invalidDistance': '最小距離は最大距離を超えられません。',
-  'search.invalidDuration': '時間は有効な値である必要があります（例: 1:30:00 または 45:00）。',
+  'search.invalidDuration': '時間は有効な値である必要があります（例: 1:30 または 0:45）。',
   'search.invalidDurationRange': '最小時間は最大時間を超えられません。',
   'search.operator': '演算子',
   'search.value': '値',
@@ -376,6 +377,8 @@ export const ja: Record<MsgKey, string> = {
   'search.opBetween': '範囲',
   'search.opAnyOf': 'いずれか',
   'search.distance': '距離',
+  'search.hours': '時間',
+  'search.minutes': '分',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'アクティビティタグ',
