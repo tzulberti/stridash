@@ -7,8 +7,11 @@ import {
   type DatePresetId,
 } from '../lib/date-presets';
 import {
+  AEROBIC_BENEFIT_OPTIONS,
+  ANAEROBIC_BENEFIT_OPTIONS,
   EMPTY_ACTIVITY_FILTERS,
   SEARCH_FILTERS,
+  TRAINING_STATUS_OPTIONS,
   activityFiltersError,
   readActivityFilters,
   syncActivityFiltersUrl,
@@ -34,6 +37,9 @@ const FILTER_LABEL: Record<SearchFilterId, () => string> = {
   date: () => t('search.date'),
   types: () => t('feed.type'),
   gear: () => t('nav.gear'),
+  aerobicBenefit: () => t('detail.aerobicBenefit'),
+  anaerobicBenefit: () => t('detail.anaerobicBenefit'),
+  trainingStatus: () => t('detail.trainingStatus'),
   distance: () => t('feed.distance'),
 };
 
@@ -136,6 +142,9 @@ export function ActivityFilterBuilder({
     if (id === 'date') setFilters((prev) => ({ ...prev, from: '', to: '' }));
     if (id === 'types') setFilters((prev) => ({ ...prev, types: [] }));
     if (id === 'gear') setFilters((prev) => ({ ...prev, gearId: '', noGear: false }));
+    if (id === 'aerobicBenefit') setFilters((prev) => ({ ...prev, aerobicBenefit: '' }));
+    if (id === 'anaerobicBenefit') setFilters((prev) => ({ ...prev, anaerobicBenefit: '' }));
+    if (id === 'trainingStatus') setFilters((prev) => ({ ...prev, trainingStatus: '' }));
     if (id === 'distance') setFilters((prev) => ({ ...prev, minDistance: '', maxDistance: '' }));
   }
 
@@ -244,6 +253,57 @@ export function ActivityFilterBuilder({
             {gear.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
+              </option>
+            ))}
+          </select>
+        </FilterRow>
+      )}
+
+      {active.includes('aerobicBenefit') && (
+        <FilterRow id="aerobicBenefit" onRemove={remove}>
+          <select
+            value={filters.aerobicBenefit}
+            onChange={(e) => update('aerobicBenefit', e.target.value)}
+            aria-label={t('detail.aerobicBenefit')}
+          >
+            <option value="">{t('search.anyAerobicBenefit')}</option>
+            {AEROBIC_BENEFIT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </FilterRow>
+      )}
+
+      {active.includes('anaerobicBenefit') && (
+        <FilterRow id="anaerobicBenefit" onRemove={remove}>
+          <select
+            value={filters.anaerobicBenefit}
+            onChange={(e) => update('anaerobicBenefit', e.target.value)}
+            aria-label={t('detail.anaerobicBenefit')}
+          >
+            <option value="">{t('search.anyAnaerobicBenefit')}</option>
+            {ANAEROBIC_BENEFIT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </FilterRow>
+      )}
+
+      {active.includes('trainingStatus') && (
+        <FilterRow id="trainingStatus" onRemove={remove}>
+          <select
+            value={filters.trainingStatus}
+            onChange={(e) => update('trainingStatus', e.target.value)}
+            aria-label={t('detail.trainingStatus')}
+          >
+            <option value="">{t('search.anyTrainingStatus')}</option>
+            {TRAINING_STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>

@@ -1101,6 +1101,14 @@ describe('activities list', () => {
     });
     expect(inverted.status).toBe(400);
 
+    const badBenefit = await app.request('/api/activities/query', {
+      ...authed(aliceToken, {
+        method: 'QUERY',
+        body: JSON.stringify({ aerobicBenefit: 'not-a-code' }),
+      }),
+    });
+    expect(badBenefit.status).toBe(400);
+
     const noAuth = await app.request('/api/activities/query', {
       method: 'QUERY',
       headers: { 'content-type': 'application/json' },
@@ -1180,6 +1188,35 @@ describe('activities list', () => {
       anaerobic: [{ code: 'MINOR_ANAEROBIC_BENEFIT_15', count: 1 }],
     });
     expect(query.trainingStatusCounts).toEqual([{ status: 'MAINTAINING_2', count: 1 }]);
+
+    const filtered = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({
+            aerobicBenefit: 'IMPROVING_LACTATE_THRESHOLD',
+            anaerobicBenefit: 'MINOR_ANAEROBIC_BENEFIT',
+            trainingStatus: 'MAINTAINING',
+          }),
+        }),
+      }),
+    )) as { items: Json[]; summary: Json[]; trainingStatusCounts: unknown };
+    expect(filtered.items).toHaveLength(1);
+    expect(filtered.items[0]!.headline).toBe('Morning run');
+    expect(filtered.summary).toEqual([
+      { type: 'RUN', count: 1, distanceM: 5_100, durationS: 1_800 },
+    ]);
+    expect(filtered.trainingStatusCounts).toEqual([{ status: 'MAINTAINING_2', count: 1 }]);
+
+    const noMatch = (await json(
+      await app.request('/api/activities/query', {
+        ...authed(aliceToken, {
+          method: 'QUERY',
+          body: JSON.stringify({ aerobicBenefit: 'NO_AEROBIC_BENEFIT' }),
+        }),
+      }),
+    )) as { items: Json[] };
+    expect(noMatch.items).toHaveLength(0);
   });
 });
 

@@ -275,7 +275,7 @@ describe('App auth flow', () => {
 
     expect(await screen.findByRole('heading', { name: 'Performance' })).toBeTruthy();
     expect(await screen.findByText('Training benefits')).toBeTruthy();
-    expect(screen.getByText('Maintaining')).toBeTruthy();
+    expect(screen.getAllByText('Maintaining').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'menu' }));
     expect(screen.getByRole('link', { name: 'Performance' }).getAttribute('aria-current')).toBe(
       'page',

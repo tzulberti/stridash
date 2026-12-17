@@ -269,6 +269,12 @@ export interface ActivityQueryRequest {
   gearId?: string;
   /** Only activities with no linked gear (cannot be combined with gearId). */
   noGear?: boolean;
+  /** Garmin benefit code base (e.g. IMPROVING_AEROBIC_BASE; suffix ignored). */
+  aerobicBenefit?: string;
+  /** Garmin benefit code base (e.g. NO_ANAEROBIC_BENEFIT; suffix ignored). */
+  anaerobicBenefit?: string;
+  /** Garmin Training Status code base (e.g. MAINTAINING; suffix ignored). */
+  trainingStatus?: string;
   distanceMinM?: number;
   distanceMaxM?: number;
   limit?: number;

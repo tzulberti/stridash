@@ -33,10 +33,10 @@ describe('PerformanceSection', () => {
 
     expect(screen.getByRole('heading', { name: 'Performance' })).toBeTruthy();
     expect(await screen.findByText('Training benefits')).toBeTruthy();
-    expect(screen.getByText('Improving aerobic base')).toBeTruthy();
-    expect(screen.getByText('No anaerobic benefit')).toBeTruthy();
-    expect(screen.getByText('Training status')).toBeTruthy();
-    expect(screen.getByText('Maintaining')).toBeTruthy();
+    expect(screen.getAllByText('Improving aerobic base').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('No anaerobic benefit').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Training status').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Maintaining').length).toBeGreaterThan(0);
     expect(screen.queryByRole('table')).toBeNull();
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',
@@ -58,6 +58,15 @@ describe('PerformanceSection', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /run/i }));
     fireEvent.change(screen.getByLabelText('Gear'), { target: { value: 'g1' } });
+    fireEvent.change(screen.getByLabelText('Aerobic benefit'), {
+      target: { value: 'IMPROVING_AEROBIC_BASE' },
+    });
+    fireEvent.change(screen.getByLabelText('Anaerobic benefit'), {
+      target: { value: 'NO_ANAEROBIC_BENEFIT' },
+    });
+    fireEvent.change(screen.getByLabelText('Training status'), {
+      target: { value: 'MAINTAINING' },
+    });
     fireEvent.change(screen.getByLabelText('min distance'), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
@@ -65,11 +74,22 @@ describe('PerformanceSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 1, types: ['RUN'], gearId: 'g1', distanceMinM: 5000 },
+        body: {
+          limit: 1,
+          types: ['RUN'],
+          gearId: 'g1',
+          aerobicBenefit: 'IMPROVING_AEROBIC_BASE',
+          anaerobicBenefit: 'NO_ANAEROBIC_BENEFIT',
+          trainingStatus: 'MAINTAINING',
+          distanceMinM: 5000,
+        },
       }),
     );
     expect(window.location.search).toContain('types=RUN');
     expect(window.location.search).toContain('gearId=g1');
+    expect(window.location.search).toContain('aerobicBenefit=IMPROVING_AEROBIC_BASE');
+    expect(window.location.search).toContain('anaerobicBenefit=NO_ANAEROBIC_BENEFIT');
+    expect(window.location.search).toContain('trainingStatus=MAINTAINING');
     expect(window.location.search).toContain('dminM=5000');
   });
 

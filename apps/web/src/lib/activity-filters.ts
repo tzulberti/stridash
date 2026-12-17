@@ -1,9 +1,17 @@
 import type { ActivityQueryRequest, ActivityType } from '@stridash/types';
-import { FEED_TYPES, metersPerUnit } from './format';
+import { FEED_TYPES, metersPerUnit, teMessageHuman, trainingStatusHuman } from './format';
 import { t } from './i18n/index';
 
 /** Ordered filter rows shared by Advanced Search and Performance. */
-export const SEARCH_FILTERS = ['date', 'types', 'gear', 'distance'] as const;
+export const SEARCH_FILTERS = [
+  'date',
+  'types',
+  'gear',
+  'aerobicBenefit',
+  'anaerobicBenefit',
+  'trainingStatus',
+  'distance',
+] as const;
 export type SearchFilterId = (typeof SEARCH_FILTERS)[number];
 
 export interface ActivityFilters {
@@ -12,6 +20,9 @@ export interface ActivityFilters {
   types: ActivityType[];
   gearId: string;
   noGear: boolean;
+  aerobicBenefit: string;
+  anaerobicBenefit: string;
+  trainingStatus: string;
   minDistance: string;
   maxDistance: string;
 }
@@ -27,9 +38,83 @@ export const EMPTY_ACTIVITY_FILTERS: ActivityFilters = {
   types: [],
   gearId: '',
   noGear: false,
+  aerobicBenefit: '',
+  anaerobicBenefit: '',
+  trainingStatus: '',
   minDistance: '',
   maxDistance: '',
 };
+
+export interface ActivityFilterOption {
+  value: string;
+  label: string;
+}
+
+function codeOptions(
+  values: readonly string[],
+  humanize: (code: string) => string | null,
+): ActivityFilterOption[] {
+  return values
+    .map((value) => ({ value, label: humanize(`${value}_0`) ?? value }))
+    .sort((a, b) => a.label.localeCompare(b.label) || a.value.localeCompare(b.value));
+}
+
+/** Garmin Firstbeat aerobic benefit code bases (ordinal suffix stripped). */
+export const AEROBIC_BENEFIT_OPTIONS = codeOptions(
+  [
+    'MINOR_AEROBIC_BENEFIT',
+    'IMPROVING_AEROBIC_BASE',
+    'IMPROVING_AEROBIC_ENDURANCE',
+    'IMPROVING_AEROBIC_FITNESS',
+    'IMPROVING_LACTATE_THRESHOLD',
+    'IMPROVING_VO2_MAX',
+    'MAINTAINING_AEROBIC_BASE',
+    'MAINTAINING_AEROBIC_FITNESS',
+    'MAINTAINING_TEMPO',
+    'IMPACTING_TEMPO',
+    'HIGHLY_IMPACTING_TEMPO',
+    'HIGHLY_IMPROVING_AEROBIC_ENDURANCE',
+    'HIGHLY_IMPROVING_AEROBIC_FITNESS',
+    'HIGHLY_IMPROVING_LACTATE_THRESHOLD',
+    'HIGHLY_IMPROVING_VO2_MAX',
+    'OVERREACHING',
+    'OVERREACHING_TEMPO',
+    'RECOVERY',
+    'NO_AEROBIC_BENEFIT',
+  ],
+  teMessageHuman,
+);
+
+/** Garmin Firstbeat anaerobic benefit code bases. */
+export const ANAEROBIC_BENEFIT_OPTIONS = codeOptions(
+  [
+    'NO_ANAEROBIC_BENEFIT',
+    'MINOR_ANAEROBIC_BENEFIT',
+    'MAINTAINING_ANAEROBIC_BASE',
+    'MAINTAINING_ANAEROBIC_POWER',
+    'MAINTAINING_FAST_FORCE_PRODUCTION',
+    'IMPROVING_ANAEROBIC_BASE',
+    'IMPROVING_ANAEROBIC_CAPACITY_AND_POWER',
+    'IMPROVING_ANAEROBIC_CAPACITY_AND_SPEED',
+    'IMPROVING_ECONOMY_AND_ANAEROBIC_BASE',
+  ],
+  teMessageHuman,
+);
+
+/** Garmin Training Status code bases. */
+export const TRAINING_STATUS_OPTIONS = codeOptions(
+  [
+    'DETRAINING',
+    'OVERREACHING',
+    'UNPRODUCTIVE',
+    'MAINTAINING',
+    'RECOVERY',
+    'PEAKING',
+    'PRODUCTIVE',
+    'STRAINED',
+  ],
+  trainingStatusHuman,
+);
 
 export function isSearchFilter(value: string): value is SearchFilterId {
   return (SEARCH_FILTERS as readonly string[]).includes(value);
@@ -78,6 +163,9 @@ export function readActivityFilters(search: string): ActivityFilterState {
       types,
       gearId,
       noGear: q.get('noGear') === '1' && !gearId,
+      aerobicBenefit: q.get('aerobicBenefit') ?? '',
+      anaerobicBenefit: q.get('anaerobicBenefit') ?? '',
+      trainingStatus: q.get('trainingStatus') ?? '',
       minDistance: toDisplay(q.get('dminM')),
       maxDistance: toDisplay(q.get('dmaxM')),
     },
@@ -96,6 +184,9 @@ export function activityQueryBody(
   if (filters.types.length) body.types = filters.types;
   if (filters.noGear) body.noGear = true;
   else if (filters.gearId) body.gearId = filters.gearId;
+  if (filters.aerobicBenefit) body.aerobicBenefit = filters.aerobicBenefit;
+  if (filters.anaerobicBenefit) body.anaerobicBenefit = filters.anaerobicBenefit;
+  if (filters.trainingStatus) body.trainingStatus = filters.trainingStatus;
   const min = metersParam(filters.minDistance);
   const max = metersParam(filters.maxDistance);
   if (min !== null) body.distanceMinM = Number(min);
@@ -116,6 +207,9 @@ export function syncActivityFiltersUrl(
   if (filters.types.length) q.set('types', filters.types.join(','));
   if (filters.noGear) q.set('noGear', '1');
   else if (filters.gearId) q.set('gearId', filters.gearId);
+  if (filters.aerobicBenefit) q.set('aerobicBenefit', filters.aerobicBenefit);
+  if (filters.anaerobicBenefit) q.set('anaerobicBenefit', filters.anaerobicBenefit);
+  if (filters.trainingStatus) q.set('trainingStatus', filters.trainingStatus);
   const min = metersParam(filters.minDistance);
   const max = metersParam(filters.maxDistance);
   if (min !== null) q.set('dminM', min);

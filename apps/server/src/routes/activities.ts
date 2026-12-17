@@ -23,6 +23,35 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
   const routes = new Hono<AuthenticatedEnv>();
 
   function activityWhere(userId: string, filters: ActivityFilterValues): Prisma.ActivityWhereInput {
+    const and: Prisma.ActivityWhereInput[] = [];
+    // Longer code bases that share a prefix with a selected base (e.g.
+    // OVERREACHING_TEMPO_24 vs OVERREACHING_14) must not match the shorter one.
+    const longerCodeBases: Record<string, readonly string[]> = {
+      OVERREACHING: ['OVERREACHING_TEMPO'],
+    };
+    const codeFilter = (
+      field: 'aerobicTeMessage' | 'anaerobicTeMessage' | 'trainingStatus',
+      value: string | undefined,
+    ): void => {
+      if (!value) return;
+      const longer = longerCodeBases[value] ?? [];
+      and.push({
+        OR: [{ [field]: value }, { [field]: { startsWith: `${value}_` } }],
+        ...(longer.length
+          ? {
+              NOT: {
+                OR: longer.flatMap((base) => [
+                  { [field]: base },
+                  { [field]: { startsWith: `${base}_` } },
+                ]),
+              },
+            }
+          : {}),
+      });
+    };
+    codeFilter('aerobicTeMessage', filters.aerobicBenefit);
+    codeFilter('anaerobicTeMessage', filters.anaerobicBenefit);
+    codeFilter('trainingStatus', filters.trainingStatus);
     return {
       userId,
       ...(filters.from || filters.to
@@ -44,6 +73,7 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
             },
           }
         : {}),
+      ...(and.length ? { AND: and } : {}),
     };
   }
 

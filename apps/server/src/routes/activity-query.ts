@@ -35,6 +35,22 @@ const activityFilterFields = {
     .union([z.boolean(), z.enum(['true', 'false', '1', '0'])])
     .transform((value) => value === true || value === 'true' || value === '1')
     .optional(),
+  /** Garmin benefit/status code bases; ordinal suffix is matched on the server. */
+  aerobicBenefit: z
+    .string()
+    .regex(/^[A-Z0-9_]+$/)
+    .max(80)
+    .optional(),
+  anaerobicBenefit: z
+    .string()
+    .regex(/^[A-Z0-9_]+$/)
+    .max(80)
+    .optional(),
+  trainingStatus: z
+    .string()
+    .regex(/^[A-Z0-9_]+$/)
+    .max(80)
+    .optional(),
   /** Distance range in meters; either bound may be omitted. */
   distanceMinM: z.coerce.number().finite().nonnegative().optional(),
   distanceMaxM: z.coerce.number().finite().nonnegative().optional(),
@@ -134,6 +150,9 @@ export type ActivityFilterValues = {
   types?: (typeof ACTIVITY_TYPES)[number][];
   gearId?: string;
   noGear?: boolean;
+  aerobicBenefit?: string;
+  anaerobicBenefit?: string;
+  trainingStatus?: string;
   distanceMinM?: number;
   distanceMaxM?: number;
 };

@@ -178,6 +178,70 @@ describe('AdvancedSearchSection', () => {
     expect(screen.queryByRole('heading', { name: 'Training status' })).toBeNull();
   });
 
+  it('filters by aerobic benefit, anaerobic benefit and training status', async () => {
+    render(<AdvancedSearchSection {...baseProps} />);
+    await screen.findByText('1 activities');
+
+    const aerobic = screen.getByLabelText('Aerobic benefit') as HTMLSelectElement;
+    const anaerobic = screen.getByLabelText('Anaerobic benefit') as HTMLSelectElement;
+    const status = screen.getByLabelText('Training status') as HTMLSelectElement;
+    expect(aerobic.options[0]?.textContent).toBe('Any aerobic benefit');
+    expect(anaerobic.options[0]?.textContent).toBe('Any anaerobic benefit');
+    expect(status.options[0]?.textContent).toBe('Any training status');
+    expect(
+      Array.from(aerobic.options).some((option) => option.textContent === 'Improving aerobic base'),
+    ).toBe(true);
+
+    fireEvent.change(aerobic, { target: { value: 'IMPROVING_AEROBIC_BASE' } });
+    fireEvent.change(anaerobic, { target: { value: 'NO_ANAEROBIC_BENEFIT' } });
+    fireEvent.change(status, { target: { value: 'MAINTAINING' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: {
+          limit: 100,
+          aerobicBenefit: 'IMPROVING_AEROBIC_BASE',
+          anaerobicBenefit: 'NO_ANAEROBIC_BENEFIT',
+          trainingStatus: 'MAINTAINING',
+        },
+      }),
+    );
+    expect(window.location.search).toContain('aerobicBenefit=IMPROVING_AEROBIC_BASE');
+    expect(window.location.search).toContain('anaerobicBenefit=NO_ANAEROBIC_BENEFIT');
+    expect(window.location.search).toContain('trainingStatus=MAINTAINING');
+  });
+
+  it('hydrates the training benefit and status filters from a deep link', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/search?aerobicBenefit=RECOVERY&anaerobicBenefit=MINOR_ANAEROBIC_BENEFIT&trainingStatus=PRODUCTIVE',
+    );
+    render(<AdvancedSearchSection {...baseProps} />);
+
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: {
+          limit: 100,
+          aerobicBenefit: 'RECOVERY',
+          anaerobicBenefit: 'MINOR_ANAEROBIC_BENEFIT',
+          trainingStatus: 'PRODUCTIVE',
+        },
+      }),
+    );
+    expect(screen.getByLabelText('Aerobic benefit')).toHaveProperty('value', 'RECOVERY');
+    expect(screen.getByLabelText('Anaerobic benefit')).toHaveProperty(
+      'value',
+      'MINOR_ANAEROBIC_BENEFIT',
+    );
+    expect(screen.getByLabelText('Training status')).toHaveProperty('value', 'PRODUCTIVE');
+  });
+
   it('hydrates every filter from a deep link', async () => {
     window.history.replaceState(
       null,

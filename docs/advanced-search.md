@@ -13,7 +13,16 @@ both pages.
 | Date range | start date, end date (either side optional), plus 7d / 1m / 1y / all presets | `from`, `to` (ISO datetimes) |
 | Activity types | multi-select chips (RUN, RIDE, VIRTUAL_RIDE, WALK, HIKE, SWIM, WORKOUT, OTHER) | `types: ["RUN", "RIDE"]` |
 | Gear | one gear item, no gear, or any gear | `gearId: "<uuid>"` or `noGear: true` |
+| Aerobic benefit | one humanized Garmin benefit label or any | `aerobicBenefit: "IMPROVING_AEROBIC_BASE"` |
+| Anaerobic benefit | one humanized Garmin benefit label or any | `anaerobicBenefit: "NO_ANAEROBIC_BENEFIT"` |
+| Training status | one humanized Garmin Training Status or any | `trainingStatus: "MAINTAINING"` |
 | Distance | minimum / maximum in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
+
+The benefit/status filters use the code base without the trailing Garmin
+variant ordinal, so `MAINTAINING` matches `MAINTAINING_2` / `MAINTAINING_3` and
+`IMPROVING_AEROBIC_BASE` matches `IMPROVING_AEROBIC_BASE_8`. Longer bases that
+share a prefix (for example `OVERREACHING_TEMPO` vs `OVERREACHING`) are matched
+separately.
 
 The result table is paginated 100 rows at a time; **Load more** passes the
 previous `nextCursor` back to the same query. Any data column header can be
@@ -59,8 +68,9 @@ and Performance.
 - The distance range is validated client-side (minimum cannot exceed maximum)
   and again server-side.
 - The current form is written to the URL as `from`, `to`, `types`, `gearId` or
-  `noGear=1`, `dminM`, `dmaxM`, plus `show` when some filter rows are hidden.
-  Search links are therefore shareable and survive a reload.
+  `noGear=1`, `aerobicBenefit`, `anaerobicBenefit`, `trainingStatus`, `dminM`,
+  `dmaxM`, plus `show` when some filter rows are hidden. Search links are
+  therefore shareable and survive a reload.
 - `gearId` and `noGear` are mutually exclusive; combining them returns `400`.
 - Distance values are stored in meters in the URL/API; the inputs display the
   user's selected unit.
