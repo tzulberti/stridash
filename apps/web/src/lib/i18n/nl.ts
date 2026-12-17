@@ -303,7 +303,6 @@ export const nl: Record<MsgKey, string> = {
   'dp.prevMonth': 'vorige maand',
   'dp.nextMonth': 'volgende maand',
   'dp.clear': 'wissen',
-  'dp.done': 'Klaar',
   'dp.today': 'vandaag',
   'manual.heading': 'Meting vastleggen',
   'manual.weight': 'Gewicht',
@@ -370,7 +369,7 @@ export const nl: Record<MsgKey, string> = {
     'Elke balk stapelt de activiteiten van die datum, gekleurd per categorie.',
   'performance.byDate': 'per datum',
   'search.invalidDistance': 'De minimumafstand mag niet groter zijn dan de maximumafstand.',
-  'search.invalidDuration': 'Duur moet een geldige tijd zijn (bijvoorbeeld 1:30 of 0:45).',
+  'search.invalidDuration': 'Duur moet een geldige tijd zijn (bijvoorbeeld 01:30 of 00:45).',
   'search.invalidDurationRange': 'Minimale duur mag niet groter zijn dan maximale duur.',
   'search.operator': 'Operator',
   'search.value': 'Waarde',
@@ -380,8 +379,6 @@ export const nl: Record<MsgKey, string> = {
   'search.opBetween': 'tussen',
   'search.opAnyOf': 'een van',
   'search.distance': 'Afstand',
-  'search.hours': 'Uren',
-  'search.minutes': 'Minuten',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Activiteitstags',

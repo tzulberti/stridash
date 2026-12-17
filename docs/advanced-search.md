@@ -17,8 +17,9 @@ changes with the field. Only one row (Date range) is shown initially; use
   `==`, `<=`, or `between` (two values).
 - Date range: `between` (start and end, either side optional), with the 7d /
   1m / 1y / all presets.
-- Duration uses an hour/minute time picker (`h:mm`, for example `1:30` or
-  `0:45`) and converts the selected time to whole seconds for the query.
+- Duration uses the browser's native time input with hour/minute precision
+  (for example `01:30` or `00:45`) and converts the selected time to whole
+  seconds for the query.
 - Multi-select fields (Activity Type, Gear, benefits, Training status): `any of`
   with a searchable multi-select value picker.
 
@@ -32,7 +33,7 @@ changes with the field. Only one row (Date range) is shown initially; use
 | Training status | multi-select humanized Garmin Training Statuses | `trainingStatus: ["MAINTAINING", "PRODUCTIVE"]` |
 | Aerobic TE | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) `0`–`5` | `aerobicTeGte`, `aerobicTeEq`, `aerobicTeLte` |
 | Anaerobic TE | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) `0`–`5` | `anaerobicTeGte`, `anaerobicTeEq`, `anaerobicTeLte` |
-| Duration | comparison operator (`>=`, `==`, `<=`, `between`) plus hour/minute time picker value(s) (`h:mm`) | `durationMinS`, `durationMaxS` (seconds) |
+| Duration | comparison operator (`>=`, `==`, `<=`, `between`) plus native hour/minute time input value(s) (`HH:MM`) | `durationMinS`, `durationMaxS` (seconds) |
 | Distance | comparison operator (`>=`, `==`, `<=`, `between`) plus value(s) in the active unit (km or mi) | `distanceMinM`, `distanceMaxM` (meters) |
 
 The multi-select dropdowns (Activity Type, Gear, Aerobic benefit, Anaerobic
@@ -54,8 +55,9 @@ rejected client- and server-side. Equality uses a small tolerance because
 Garmin float readings can arrive with binary precision artifacts (for example
 `3.79999995`), so `== 3.8` still matches the displayed one-decimal value.
 
-**Duration** is a time filter. Its picker selects hours and minutes (`h:mm`)
-and uses the same four comparison operations. `>=` sends `durationMinS`, `<=`
+**Duration** is a time filter using the browser's native `input[type=time]`
+control with one-minute precision (`HH:MM`, limited to `00:00`–`23:59`). It
+uses the same four comparison operations. `>=` sends `durationMinS`, `<=`
 sends `durationMaxS`, `==` sends equal minimum/maximum bounds, and `between`
 sends both bounds. Values are stored as seconds in the query and URL. Inverted
 ranges and invalid server values are rejected.

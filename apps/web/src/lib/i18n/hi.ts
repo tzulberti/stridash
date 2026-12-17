@@ -299,7 +299,6 @@ export const hi: Record<MsgKey, string> = {
   'dp.prevMonth': 'पिछला महीना',
   'dp.nextMonth': 'अगला महीना',
   'dp.clear': 'हटाएँ',
-  'dp.done': 'हो गया',
   'dp.today': 'आज',
   'manual.heading': 'माप दर्ज करें',
   'manual.weight': 'वजन',
@@ -364,7 +363,7 @@ export const hi: Record<MsgKey, string> = {
   'performance.timelineHint': 'हर बार उस तारीख की गतिविधियों को श्रेणी के अनुसार रंग में दिखाता है।',
   'performance.byDate': 'तारीख के अनुसार',
   'search.invalidDistance': 'न्यूनतम दूरी अधिकतम दूरी से बड़ी नहीं हो सकती।',
-  'search.invalidDuration': 'अवधि एक मान्य समय होनी चाहिए (उदाहरण 1:30 या 0:45)।',
+  'search.invalidDuration': 'अवधि एक मान्य समय होनी चाहिए (उदाहरण 01:30 या 00:45)।',
   'search.invalidDurationRange': 'न्यूनतम अवधि अधिकतम अवधि से बड़ी नहीं हो सकती।',
   'search.operator': 'ऑपरेटर',
   'search.value': 'मान',
@@ -374,8 +373,6 @@ export const hi: Record<MsgKey, string> = {
   'search.opBetween': 'के बीच',
   'search.opAnyOf': 'इनमें से कोई भी',
   'search.distance': 'दूरी',
-  'search.hours': 'घंटे',
-  'search.minutes': 'मिनट',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'गतिविधि टैग',

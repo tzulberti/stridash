@@ -302,7 +302,6 @@ export const it: Record<MsgKey, string> = {
   'dp.prevMonth': 'mese precedente',
   'dp.nextMonth': 'mese successivo',
   'dp.clear': 'cancella',
-  'dp.done': 'Fatto',
   'dp.today': 'oggi',
   'manual.heading': 'Registra una misurazione',
   'manual.weight': 'Peso',
@@ -369,7 +368,7 @@ export const it: Record<MsgKey, string> = {
     'Ogni barra impila le attività di quella data, colorate per categoria.',
   'performance.byDate': 'per data',
   'search.invalidDistance': 'La distanza minima non può superare quella massima.',
-  'search.invalidDuration': 'La durata deve essere un tempo valido (ad esempio 1:30 o 0:45).',
+  'search.invalidDuration': 'La durata deve essere un tempo valido (ad esempio 01:30 o 00:45).',
   'search.invalidDurationRange': 'La durata minima non può superare quella massima.',
   'search.operator': 'Operatore',
   'search.value': 'Valore',
@@ -379,8 +378,6 @@ export const it: Record<MsgKey, string> = {
   'search.opBetween': 'tra',
   'search.opAnyOf': 'uno di',
   'search.distance': 'Distanza',
-  'search.hours': 'Ore',
-  'search.minutes': 'Minuti',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Tag attività',

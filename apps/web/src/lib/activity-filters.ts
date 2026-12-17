@@ -164,26 +164,25 @@ function parseTe(value: string): number | null {
   return Number.isFinite(n) && n >= 0 && n <= 5 ? n : null;
 }
 
-/** Parse `H:MM` duration text into whole seconds. */
+/** Parse native time-input `HH:MM` duration into whole seconds. */
 function parseDuration(value: string): number | null {
   const text = value.trim();
-  const match = /^(\d+):(\d{2})$/.exec(text);
+  const match = /^(\d{1,2}):(\d{2})$/.exec(text);
   if (!match) return null;
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
-  if (!Number.isSafeInteger(hours) || !Number.isInteger(minutes) || minutes > 59) return null;
-  const seconds = hours * 3600 + minutes * 60;
-  return Number.isSafeInteger(seconds) && seconds <= 2_147_483_647 ? seconds : null;
+  if (!Number.isInteger(hours) || hours < 0 || hours > 23 || minutes > 59) return null;
+  return hours * 3600 + minutes * 60;
 }
 
 function durationDisplay(seconds: string | null): string {
   if (!seconds) return '';
   const n = Number(seconds);
   if (!Number.isFinite(n) || n < 0) return '';
-  const totalMinutes = Math.round(n / 60);
+  const totalMinutes = Math.min(23 * 60 + 59, Math.round(n / 60));
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  return `${hours}:${String(minutes).padStart(2, '0')}`;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
 export function distanceFiltersError(

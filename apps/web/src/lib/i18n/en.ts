@@ -362,7 +362,6 @@ export const en = {
   'dp.prevMonth': 'previous month',
   'dp.nextMonth': 'next month',
   'dp.clear': 'clear',
-  'dp.done': 'Done',
   'dp.today': 'today',
   'manual.heading': 'Log a measurement',
   'manual.weight': 'Weight',
@@ -427,7 +426,7 @@ export const en = {
   'performance.timelineHint': 'Each bar stacks the activities from that date, colored by category.',
   'performance.byDate': 'by date',
   'search.invalidDistance': 'Minimum distance cannot be greater than maximum distance.',
-  'search.invalidDuration': 'Duration must be a valid time (for example 1:30 or 0:45).',
+  'search.invalidDuration': 'Duration must be a valid time (for example 01:30 or 00:45).',
   'search.invalidDurationRange': 'Minimum duration cannot be greater than maximum duration.',
   'search.operator': 'Operator',
   'search.value': 'Value',
@@ -438,8 +437,6 @@ export const en = {
   'search.opBetween': 'between',
   'search.opAnyOf': 'any of',
   'search.distance': 'Distance',
-  'search.hours': 'Hours',
-  'search.minutes': 'Minutes',
 } as const;
 
 export type MsgKey = keyof typeof en;

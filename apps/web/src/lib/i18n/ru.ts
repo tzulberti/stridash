@@ -300,7 +300,6 @@ export const ru: Record<MsgKey, string> = {
   'dp.prevMonth': 'предыдущий месяц',
   'dp.nextMonth': 'следующий месяц',
   'dp.clear': 'очистить',
-  'dp.done': 'Готово',
   'dp.today': 'сегодня',
   'manual.heading': 'Добавить измерение',
   'manual.weight': 'Вес',
@@ -378,8 +377,6 @@ export const ru: Record<MsgKey, string> = {
   'search.opBetween': 'между',
   'search.opAnyOf': 'любое из',
   'search.distance': 'Дистанция',
-  'search.hours': 'Часы',
-  'search.minutes': 'Минуты',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': 'Теги активности',

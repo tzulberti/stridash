@@ -300,7 +300,6 @@ export const ko: Record<MsgKey, string> = {
   'dp.prevMonth': '이전 달',
   'dp.nextMonth': '다음 달',
   'dp.clear': '지우기',
-  'dp.done': '완료',
   'dp.today': '오늘',
   'manual.heading': '측정 기록',
   'manual.weight': '체중',
@@ -364,7 +363,7 @@ export const ko: Record<MsgKey, string> = {
   'performance.timelineHint': '각 막대는 해당 날짜의 활동을 카테고리별 색상으로 쌓아 보여줍니다.',
   'performance.byDate': '날짜별',
   'search.invalidDistance': '최소 거리는 최대 거리보다 클 수 없습니다.',
-  'search.invalidDuration': '시간은 유효한 시간이어야 합니다(예: 1:30 또는 0:45).',
+  'search.invalidDuration': '시간은 유효한 시간이어야 합니다(예: 01:30 또는 00:45).',
   'search.invalidDurationRange': '최소 시간은 최대 시간보다 클 수 없습니다.',
   'search.operator': '연산자',
   'search.value': '값',
@@ -374,8 +373,6 @@ export const ko: Record<MsgKey, string> = {
   'search.opBetween': '사이',
   'search.opAnyOf': '중 하나',
   'search.distance': '거리',
-  'search.hours': '시간',
-  'search.minutes': '분',
 
   // ─── activity route / tags ────────────────────────────────────────────────
   'detail.tags': '활동 태그',

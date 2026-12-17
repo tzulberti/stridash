@@ -99,13 +99,6 @@ function ensureFilter(field: string): void {
   fireEvent.change(selects[selects.length - 1]!, { target: { value: field } });
 }
 
-function pickDuration(label: string, hours: string, minutes: string): void {
-  fireEvent.click(screen.getByLabelText(label));
-  fireEvent.change(screen.getByLabelText('Hours'), { target: { value: hours } });
-  fireEvent.change(screen.getByLabelText('Minutes'), { target: { value: minutes } });
-  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-}
-
 describe('AdvancedSearchSection', () => {
   it('renders the compact dynamic query builder and runs an initial search', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
@@ -429,17 +422,18 @@ describe('AdvancedSearchSection', () => {
     );
   });
 
-  it('filters by duration with an hour/minute time picker and keeps seconds in the URL', async () => {
+  it('filters by duration with a native hour/minute time input and keeps seconds in the URL', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
 
     ensureFilter('duration');
     expect(screen.getByLabelText('Operator Duration')).toHaveProperty('value', 'between');
-    expect(screen.getByLabelText('min Duration').textContent).toContain('h:mm');
-    pickDuration('min Duration', '0', '30');
-    expect(screen.getByLabelText('min Duration').textContent).toContain('0:30');
-    pickDuration('max Duration', '1', '30');
-    expect(screen.getByLabelText('max Duration').textContent).toContain('1:30');
+    expect(screen.getByLabelText('min Duration')).toHaveProperty('type', 'time');
+    expect(screen.getByLabelText('min Duration')).toHaveProperty('step', '60');
+    fireEvent.change(screen.getByLabelText('min Duration'), { target: { value: '00:30' } });
+    fireEvent.change(screen.getByLabelText('max Duration'), { target: { value: '01:30' } });
+    expect(screen.getByLabelText('min Duration')).toHaveProperty('value', '00:30');
+    expect(screen.getByLabelText('max Duration')).toHaveProperty('value', '01:30');
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() =>
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
@@ -453,7 +447,7 @@ describe('AdvancedSearchSection', () => {
     expect(params.get('durationMaxS')).toBe('5400');
 
     fireEvent.change(screen.getByLabelText('Operator Duration'), { target: { value: 'lte' } });
-    pickDuration('Duration', '0', '45');
+    fireEvent.change(screen.getByLabelText('Duration'), { target: { value: '00:45' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() =>
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
@@ -465,7 +459,7 @@ describe('AdvancedSearchSection', () => {
     expect(new URLSearchParams(window.location.search).get('durationMaxS')).toBe('2700');
 
     fireEvent.change(screen.getByLabelText('Operator Duration'), { target: { value: 'eq' } });
-    pickDuration('Duration', '1', '0');
+    fireEvent.change(screen.getByLabelText('Duration'), { target: { value: '01:00' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() =>
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
@@ -478,8 +472,8 @@ describe('AdvancedSearchSection', () => {
     fireEvent.change(screen.getByLabelText('Operator Duration'), {
       target: { value: 'between' },
     });
-    pickDuration('min Duration', '1', '0');
-    pickDuration('max Duration', '0', '30');
+    fireEvent.change(screen.getByLabelText('min Duration'), { target: { value: '01:00' } });
+    fireEvent.change(screen.getByLabelText('max Duration'), { target: { value: '00:30' } });
     expect(screen.getByText(/Minimum duration cannot be greater/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Search' }).hasAttribute('disabled')).toBe(true);
   });
@@ -499,8 +493,8 @@ describe('AdvancedSearchSection', () => {
         body: { limit: 100, durationMinS: 3600, durationMaxS: 7200 },
       }),
     );
-    expect(screen.getByLabelText('min Duration').textContent).toContain('1:00');
-    expect(screen.getByLabelText('max Duration').textContent).toContain('2:00');
+    expect(screen.getByLabelText('min Duration')).toHaveProperty('value', '01:00');
+    expect(screen.getByLabelText('max Duration')).toHaveProperty('value', '02:00');
   });
 
   it('maps distance comparison operations to query bounds', async () => {
