@@ -6,36 +6,57 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { prisma, getSleepStatsRange, getDailySummaries, getSleepDay, ensureGarminTokens } =
-  vi.hoisted(() => {
-    const prisma = {
-      syncLog: {
-        create: vi.fn(async () => ({ id: 'log-1' })),
-        update: vi.fn(async () => ({})),
-      },
-      sleepSession: {
-        findFirst: vi.fn(async () => null as Record<string, unknown> | null),
-        upsert: vi.fn(async () => ({})),
-      },
-      dailyWellness: {
-        findFirst: vi.fn(async () => null as Record<string, unknown> | null),
-        upsert: vi.fn(async () => ({})),
-      },
-    };
-    return {
-      prisma,
-      getSleepStatsRange: vi.fn<(...a: unknown[]) => Promise<unknown[]>>(),
-      getDailySummaries: vi.fn<(...a: unknown[]) => Promise<unknown[]>>(),
-      getSleepDay: vi.fn<(...a: unknown[]) => Promise<unknown>>(),
-      ensureGarminTokens: vi.fn<(...a: unknown[]) => Promise<string>>(),
-    };
-  });
+const {
+  prisma,
+  getSleepStatsRange,
+  getDailySummaries,
+  getSleepDay,
+  getMaxMetRange,
+  getFitnessAge,
+  ensureGarminTokens,
+} = vi.hoisted(() => {
+  const prisma = {
+    syncLog: {
+      create: vi.fn(async () => ({ id: 'log-1' })),
+      update: vi.fn(async () => ({})),
+    },
+    sleepSession: {
+      findFirst: vi.fn(async () => null as Record<string, unknown> | null),
+      upsert: vi.fn(async () => ({})),
+    },
+    dailyWellness: {
+      findFirst: vi.fn(async () => null as Record<string, unknown> | null),
+      upsert: vi.fn(async () => ({})),
+    },
+    vo2MaxReading: {
+      findFirst: vi.fn(async () => null as Record<string, unknown> | null),
+      upsert: vi.fn(async () => ({})),
+    },
+    fitnessAgeReading: { upsert: vi.fn(async () => ({})) },
+  };
+  return {
+    prisma,
+    getSleepStatsRange: vi.fn<(...a: unknown[]) => Promise<unknown[]>>(),
+    getDailySummaries: vi.fn<(...a: unknown[]) => Promise<unknown[]>>(),
+    getSleepDay: vi.fn<(...a: unknown[]) => Promise<unknown>>(),
+    getMaxMetRange: vi.fn<(...a: unknown[]) => Promise<unknown[]>>(),
+    getFitnessAge: vi.fn<(...a: unknown[]) => Promise<unknown>>(),
+    ensureGarminTokens: vi.fn<(...a: unknown[]) => Promise<string>>(),
+  };
+});
 
 vi.mock('../src/db.js', () => ({ prisma }));
 
 vi.mock('../src/providers/garmin/api.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/providers/garmin/api.js')>();
-  return { ...actual, getSleepStatsRange, getDailySummaries, getSleepDay };
+  return {
+    ...actual,
+    getSleepStatsRange,
+    getDailySummaries,
+    getSleepDay,
+    getMaxMetRange,
+    getFitnessAge,
+  };
 });
 
 vi.mock('../src/services/garmin-tokens.js', () => ({ ensureGarminTokens }));
@@ -115,6 +136,8 @@ beforeEach(() => {
   getSleepStatsRange.mockReset();
   getDailySummaries.mockReset();
   getSleepDay.mockReset();
+  getMaxMetRange.mockReset();
+  getFitnessAge.mockReset();
   ensureGarminTokens.mockReset();
 
   prisma.syncLog.create.mockResolvedValue({ id: 'log-1' });
@@ -123,10 +146,15 @@ beforeEach(() => {
   prisma.sleepSession.upsert.mockResolvedValue({});
   prisma.dailyWellness.findFirst.mockResolvedValue({ dateKey: today });
   prisma.dailyWellness.upsert.mockResolvedValue({});
+  prisma.vo2MaxReading.findFirst.mockResolvedValue({ dateKey: today });
+  prisma.vo2MaxReading.upsert.mockResolvedValue({});
+  prisma.fitnessAgeReading.upsert.mockResolvedValue({});
 
   ensureGarminTokens.mockResolvedValue('bearer');
   getSleepStatsRange.mockResolvedValue([sleepRow]);
   getDailySummaries.mockResolvedValue([dailyRow]);
+  getMaxMetRange.mockResolvedValue([]);
+  getFitnessAge.mockResolvedValue(null);
   getSleepDay.mockImplementation(async (_bearer: unknown, d: unknown) =>
     d === today ? sleepDetail : null,
   );
@@ -206,9 +234,107 @@ describe('syncGarminWellness', () => {
     expect(log.data).toMatchObject({ status: 'OK', itemsPulled: 2, itemsCreated: 3 });
   });
 
+  it('crawls maxmet VO2 max readings and fitness age snapshots', async () => {
+    getMaxMetRange.mockResolvedValueOnce([
+      {
+        dateKey: today,
+        sport: 'RUNNING',
+        subSport: 'GENERIC',
+        vo2maxPrecise: 49.6,
+        vo2max: 50,
+        fitnessAge: null,
+        fitnessAgeDescription: null,
+        maxMetCategory: 0,
+        raw: { sport: 'RUNNING', vo2MaxPreciseValue: 49.6 },
+      },
+      {
+        dateKey: today,
+        sport: 'CYCLING',
+        subSport: 'VIRTUAL_ACTIVITY',
+        vo2maxPrecise: 50,
+        vo2max: 50,
+        fitnessAge: null,
+        fitnessAgeDescription: null,
+        maxMetCategory: 1,
+        raw: { sport: 'CYCLING', vo2MaxPreciseValue: 50 },
+      },
+    ]);
+    getFitnessAge.mockImplementation(async (_bearer: unknown, date: unknown) =>
+      date === today
+        ? {
+            dateKey: today,
+            chronologicalAge: 43,
+            fitnessAge: 37.42,
+            achievableFitnessAge: 37.15,
+            previousFitnessAge: 37.42,
+            lastUpdatedAt: new Date('2026-12-16T00:00:00.000Z'),
+            components: { bmi: { value: 25.4 } },
+            raw: { fitnessAge: 37.42 },
+          }
+        : null,
+    );
+
+    const result = await syncGarminWellness(env, connection);
+    const recentStart = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+
+    expect(result).toMatchObject({
+      status: 'OK',
+      vo2maxPulled: 2,
+      vo2maxUpserted: 2,
+      fitnessAgePulled: 1,
+      fitnessAgeUpserted: 1,
+    });
+    expect(getMaxMetRange).toHaveBeenCalledWith('bearer', recentStart, today);
+    expect(getFitnessAge).toHaveBeenCalledTimes(7);
+    expect(prisma.vo2MaxReading.upsert).toHaveBeenCalledTimes(2);
+    expect(prisma.vo2MaxReading.upsert.mock.calls[0]![0]).toMatchObject({
+      where: {
+        userId_provider_dateKey_sport: {
+          userId: 'user-1',
+          provider: 'GARMIN',
+          dateKey: today,
+          sport: 'RUNNING',
+        },
+      },
+      create: {
+        userId: 'user-1',
+        connectionId: 'conn-1',
+        provider: 'GARMIN',
+        dateKey: today,
+        sport: 'RUNNING',
+        subSport: 'GENERIC',
+        vo2maxPrecise: 49.6,
+        vo2max: 50,
+        maxMetCategory: 0,
+      },
+    });
+    expect(prisma.fitnessAgeReading.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          userId_provider_dateKey: {
+            userId: 'user-1',
+            provider: 'GARMIN',
+            dateKey: today,
+          },
+        },
+        create: expect.objectContaining({
+          userId: 'user-1',
+          connectionId: 'conn-1',
+          provider: 'GARMIN',
+          dateKey: today,
+          chronologicalAge: 43,
+          fitnessAge: 37.42,
+          achievableFitnessAge: 37.15,
+          previousFitnessAge: 37.42,
+        }),
+      }),
+    );
+  });
+
   it('splits the initial deep backfill into 28-day chunks', async () => {
     prisma.sleepSession.findFirst.mockResolvedValue(null);
     prisma.dailyWellness.findFirst.mockResolvedValue(null);
+    prisma.vo2MaxReading.findFirst.mockResolvedValue(null);
 
     const result = await syncGarminWellness(env, connection);
 
@@ -217,6 +343,7 @@ describe('syncGarminWellness', () => {
     expect(getSleepStatsRange.mock.calls.length).toBeGreaterThan(10);
     expect(getDailySummaries.mock.calls.length).toBe(getSleepStatsRange.mock.calls.length);
     expect(getSleepDay).toHaveBeenCalledTimes(46); // 45-day detail window + today
+    expect(getMaxMetRange.mock.calls[0]![1]).toBe('2022-01-01');
   });
 
   it('skips rows without a usable date or sleep start', async () => {
@@ -270,6 +397,22 @@ describe('syncGarminWellness — failures', () => {
       daysPulled: 0,
       sleepUpserted: 2,
       failedChunks: 1,
+    });
+  });
+
+  it('a failed maxmet range or fitness age degrades to PARTIAL', async () => {
+    getMaxMetRange.mockRejectedValueOnce(new Error('maxmet down'));
+    getFitnessAge.mockRejectedValueOnce(new Error('age down'));
+
+    const result = await syncGarminWellness(env, connection);
+
+    expect(result).toMatchObject({
+      status: 'PARTIAL',
+      sleepUpserted: 2,
+      daysUpserted: 1,
+      vo2maxUpserted: 0,
+      fitnessAgeUpserted: 0,
+      failedChunks: 2,
     });
   });
 

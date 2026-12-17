@@ -834,6 +834,24 @@ export function openapiDocument(version = '0.1.0') {
           responses: { '200': listResponse },
         },
       },
+      '/api/vo2max': {
+        get: {
+          tags: ['wellness'],
+          summary: 'Garmin VO2 max readings by date and sport',
+          security: bearer,
+          parameters: listParams,
+          responses: { '200': listResponse },
+        },
+      },
+      '/api/fitness-age': {
+        get: {
+          tags: ['wellness'],
+          summary: 'Garmin Fitness Age daily snapshots',
+          security: bearer,
+          parameters: listParams,
+          responses: { '200': listResponse },
+        },
+      },
 
       '/api/gear': {
         get: {

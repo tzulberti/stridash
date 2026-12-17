@@ -191,6 +191,36 @@ export async function* streamAccountExport(userId: string): AsyncGenerator<strin
     serializeRow,
   );
 
+  yield '],"vo2MaxReadings":[';
+  yield* jsonArray(
+    paginate(
+      (take, cursor) =>
+        prisma.vo2MaxReading.findMany({
+          where: { userId },
+          orderBy: [{ dateKey: 'asc' }, { sport: 'asc' }, { id: 'asc' }],
+          take,
+          ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        }),
+      PAGE_SIZE,
+    ),
+    serializeRow,
+  );
+
+  yield '],"fitnessAgeReadings":[';
+  yield* jsonArray(
+    paginate(
+      (take, cursor) =>
+        prisma.fitnessAgeReading.findMany({
+          where: { userId },
+          orderBy: [{ dateKey: 'asc' }, { id: 'asc' }],
+          take,
+          ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        }),
+      PAGE_SIZE,
+    ),
+    serializeRow,
+  );
+
   yield '],"gear":[';
   yield* jsonArray(
     paginate(

@@ -259,6 +259,49 @@ Providers that don't deliver a stream simply omit its array.
 | `created_at` / `updated_at` | timestamptz | |
 | PK | (`activity_id`, `provider`) unique | |
 
+### `vo2_max_readings`
+
+Garmin daily VO2 max updates from maxmet/daily. One row per date + sport,
+not every calendar day (Garmin only emits dates where the value changed).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `uuid` (v7) PK | |
+| `user_id` | `uuid` (v7) FK → users | cascade |
+| `connection_id` | `uuid` (v7) FK → connections | cascade |
+| `provider` | enum | `GARMIN` |
+| `date_key` | text | Garmin `calendarDate` (`YYYY-MM-DD`) |
+| `sport` | text | `RUNNING` / `CYCLING` as-received |
+| `sub_sport` | text nullable | e.g. `GENERIC`, `VIRTUAL_ACTIVITY` |
+| `vo2max_precise` | float nullable | `vo2MaxPreciseValue` (mL/kg/min) |
+| `vo2max` | float nullable | rounded `vo2MaxValue` |
+| `fitness_age` / `fitness_age_description` | float / text nullable | fields from maxmet when Garmin supplies them |
+| `max_met_category` | int nullable | Garmin category code |
+| `raw` | jsonb nullable | sport entry as-received |
+| `created_at` / `updated_at` | timestamptz | |
+
+Unique on `(user_id, provider, date_key, sport)`; index `(user_id, date_key)`.
+
+### `fitness_age_readings`
+
+Daily Garmin Fitness Age snapshot from `/fitnessage-service/fitnessage/v2/{date}`.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `uuid` (v7) PK | |
+| `user_id` | `uuid` (v7) FK → users | cascade |
+| `connection_id` | `uuid` (v7) FK → connections | cascade |
+| `provider` | enum | `GARMIN` |
+| `date_key` | text | requested calendar date |
+| `chronological_age` | int nullable | |
+| `fitness_age` / `achievable_fitness_age` / `previous_fitness_age` | float nullable | |
+| `last_updated_at` | timestamptz nullable | parsed provider timestamp |
+| `components` | jsonb nullable | BMI, resting HR, vigorous days/minutes factors |
+| `raw` | jsonb nullable | full payload as-received |
+| `created_at` / `updated_at` | timestamptz | |
+
+Unique on `(user_id, provider, date_key)`; index `(user_id, date_key)`.
+
 ### `measurements`
 
 Single table for all point-in-time health readings, discriminated by `kind`.

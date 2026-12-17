@@ -1246,6 +1246,60 @@ describe('activities list', () => {
     expect(multi.items.map((item) => item.headline)).toEqual(['Morning run']);
     expect(multi.summary).toEqual([{ type: 'RUN', count: 1, distanceM: 5_100, durationS: 1_800 }]);
   });
+
+  it('serves VO2 max readings and fitness age snapshots', async () => {
+    await prisma.vo2MaxReading.create({
+      data: {
+        userId: (await prisma.user.findUniqueOrThrow({ where: { email: 'alice@test.stridash' } }))
+          .id,
+        connectionId: garminConnId,
+        provider: 'GARMIN',
+        dateKey: '2026-12-16',
+        sport: 'RUNNING',
+        subSport: 'GENERIC',
+        vo2maxPrecise: 49.6,
+        vo2max: 50,
+        maxMetCategory: 0,
+        raw: { sport: 'RUNNING' },
+      },
+    });
+    await prisma.fitnessAgeReading.create({
+      data: {
+        userId: (await prisma.user.findUniqueOrThrow({ where: { email: 'alice@test.stridash' } }))
+          .id,
+        connectionId: garminConnId,
+        provider: 'GARMIN',
+        dateKey: '2026-12-16',
+        chronologicalAge: 43,
+        fitnessAge: 37.42,
+        achievableFitnessAge: 37.15,
+        previousFitnessAge: 37.42,
+        lastUpdatedAt: new Date('2026-12-16T00:00:00Z'),
+        components: { bmi: { value: 25.4 } },
+        raw: { fitnessAge: 37.42 },
+      },
+    });
+
+    const vo2 = await json(
+      await app.request('/api/vo2max?from=2026-12-01&to=2026-12-31', authed(aliceToken)),
+    );
+    expect((vo2.items as Json[])[0]).toMatchObject({
+      dateKey: '2026-12-16',
+      sport: 'RUNNING',
+      vo2maxPrecise: 49.6,
+      vo2max: 50,
+    });
+
+    const age = await json(
+      await app.request('/api/fitness-age?from=2026-12-01&to=2026-12-31', authed(aliceToken)),
+    );
+    expect((age.items as Json[])[0]).toMatchObject({
+      dateKey: '2026-12-16',
+      chronologicalAge: 43,
+      fitnessAge: 37.42,
+      achievableFitnessAge: 37.15,
+    });
+  });
 });
 
 // ─── Activity weather (on-demand Open-Meteo cache) ──────────────────────────

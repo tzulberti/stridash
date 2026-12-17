@@ -4,6 +4,8 @@ import {
   getActivityDetail,
   getActivityPerformanceCondition,
   getBloodPressureRange,
+  getFitnessAge,
+  getMaxMetRange,
   getTrainingStatus,
   getProfile,
   getWeightRange,
@@ -266,6 +268,109 @@ describe('Garmin performance condition and training status', () => {
 
     stubStatus(500);
     await expect(getTrainingStatus('token', '2026-11-30')).resolves.toBeNull();
+  });
+});
+
+describe('Garmin VO2 max and fitness age', () => {
+  it('parses maxmet generic and cycling rows from a daily range', async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json([
+        {
+          userId: 1,
+          generic: {
+            calendarDate: '2026-12-16',
+            vo2MaxPreciseValue: 49.6,
+            vo2MaxValue: 50,
+            fitnessAge: null,
+            fitnessAgeDescription: null,
+            maxMetCategory: 0,
+            sport: 'RUNNING',
+            subSport: 'GENERIC',
+          },
+          cycling: null,
+          heatAltitudeAcclimation: { calendarDate: '2026-12-16' },
+        },
+        {
+          userId: 1,
+          generic: null,
+          cycling: {
+            calendarDate: '2026-11-22',
+            vo2MaxPreciseValue: 50,
+            vo2MaxValue: 50,
+            maxMetCategory: 1,
+            sport: 'CYCLING',
+            subSport: 'VIRTUAL_ACTIVITY',
+          },
+        },
+        { userId: 1, generic: null, cycling: null },
+      ]),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getMaxMetRange('token', '2026-12-01', '2026-12-16')).resolves.toEqual([
+      {
+        dateKey: '2026-12-16',
+        sport: 'RUNNING',
+        subSport: 'GENERIC',
+        vo2maxPrecise: 49.6,
+        vo2max: 50,
+        fitnessAge: null,
+        fitnessAgeDescription: null,
+        maxMetCategory: 0,
+        raw: expect.objectContaining({ vo2MaxPreciseValue: 49.6 }),
+      },
+      {
+        dateKey: '2026-11-22',
+        sport: 'CYCLING',
+        subSport: 'VIRTUAL_ACTIVITY',
+        vo2maxPrecise: 50,
+        vo2max: 50,
+        fitnessAge: null,
+        fitnessAgeDescription: null,
+        maxMetCategory: 1,
+        raw: expect.objectContaining({ sport: 'CYCLING' }),
+      },
+    ]);
+    expect(String(fetchMock.mock.calls[0]![0])).toContain(
+      '/metrics-service/metrics/maxmet/daily/2026-12-01/2026-12-16',
+    );
+  });
+
+  it('parses fitness age and treats empty or failed responses safely', async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        chronologicalAge: 43,
+        fitnessAge: 37.42,
+        achievableFitnessAge: 37.15,
+        previousFitnessAge: 37.42,
+        components: { bmi: { value: 25.4 } },
+        lastUpdated: '2026-12-16T00:00:00.0',
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getFitnessAge('token', '2026-12-16')).resolves.toMatchObject({
+      dateKey: '2026-12-16',
+      chronologicalAge: 43,
+      fitnessAge: 37.42,
+      achievableFitnessAge: 37.15,
+      previousFitnessAge: 37.42,
+      lastUpdatedAt: new Date('2026-12-16T00:00:00.000Z'),
+      components: { bmi: { value: 25.4 } },
+    });
+    expect(String(fetchMock.mock.calls[0]![0])).toContain(
+      '/fitnessage-service/fitnessage/v2/2026-12-16',
+    );
+
+    stubStatus(404);
+    await expect(getMaxMetRange('token', '2026-12-01', '2026-12-16')).resolves.toEqual([]);
+    await expect(getFitnessAge('token', '2026-12-16')).resolves.toBeNull();
+
+    stubStatus(500);
+    await expect(getMaxMetRange('token', '2026-12-01', '2026-12-16')).rejects.toBeInstanceOf(
+      GarminError,
+    );
+    await expect(getFitnessAge('token', '2026-12-16')).rejects.toBeInstanceOf(GarminError);
   });
 });
 

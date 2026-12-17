@@ -343,6 +343,41 @@ export interface ActivityPage {
   performancePoints?: ActivityPerformancePoint[];
 }
 
+/** One Garmin daily VO2 max reading for a sport/date. */
+export interface Vo2MaxReading {
+  id: string;
+  userId: string;
+  dateKey: string;
+  sport: string;
+  subSport: string | null;
+  /** precise Garmin estimate (mL/kg/min) */
+  vo2maxPrecise: number | null;
+  /** rounded Garmin value */
+  vo2max: number | null;
+  fitnessAge: number | null;
+  fitnessAgeDescription: string | null;
+  maxMetCategory: number | null;
+  provider: Provider;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One daily Garmin Fitness Age snapshot. */
+export interface FitnessAgeReading {
+  id: string;
+  userId: string;
+  dateKey: string;
+  chronologicalAge: number | null;
+  fitnessAge: number | null;
+  achievableFitnessAge: number | null;
+  previousFitnessAge: number | null;
+  lastUpdatedAt: string | null;
+  components: Record<string, unknown> | null;
+  provider: Provider;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Recording device — the physical hardware that produced activities
  * (Garmin watch, iGPSPORT head unit). `sourceDeviceId` is the FIT device
  * message's serial; `model` is the friendly name when the provider resolves

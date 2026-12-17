@@ -296,6 +296,31 @@ columns null. Fetch failures degrade the sync to `PARTIAL` with
 `performance:<id>` / `training-status:<id>` entries but never block the
 activity itself.
 
+## VO2 max + Fitness Age (verified live 2026-12-17)
+
+Garmin's daily max-met endpoint returns one row for each date where VO2 max
+changed (not a row for every day):
+
+- `GET /metrics-service/metrics/maxmet/daily/{start}/{end}` — entries with
+  `generic` (running) and/or `cycling` objects carrying `calendarDate`,
+  `vo2MaxPreciseValue` (e.g. `49.6`), `vo2MaxValue` (rounded, e.g. `50`),
+  `fitnessAge`, `fitnessAgeDescription`, `maxMetCategory`, `sport` and
+  `subSport`. Stored in `vo2_max_readings`, unique on
+  `(user, provider, date_key, sport)`; exposed by `GET /api/vo2max`.
+  A live historical probe returned 458 readings from 2023-03-04 through
+  2026-12-16.
+- `GET /fitnessage-service/fitnessage/v2/{YYYY-MM-DD}` — daily snapshot with
+  `chronologicalAge`, `fitnessAge`, `achievableFitnessAge`,
+  `previousFitnessAge`, `components` (BMI, resting HR, vigorous days/minutes)
+  and `lastUpdated`. Historical dates work. Stored in `fitness_age_readings`,
+  unique on `(user, provider, date_key)`; exposed by `GET /api/fitness-age`.
+
+The wellness sync fetches maxmet in 180-day chunks: the first run backfills
+from 2022-01-01 (once readings exist, subsequent runs refresh the same recent
+window as wellness). Fitness Age is fetched for the latest 7 dates on each
+run. Both failures degrade the wellness sync to `PARTIAL` (`failedChunks`)
+without blocking sleep/daily rows.
+
 ## Wellness (sleep + daily metrics, 2026-11)
 
 The DI (native API) bearer ALSO answers the wellness tier. Verified live:

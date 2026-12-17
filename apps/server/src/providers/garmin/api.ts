@@ -531,6 +531,104 @@ export interface GarminActivityRow {
   normPower?: number;
 }
 
+/** One Garmin VO2 max reading from `/metrics-service/metrics/maxmet/daily`. */
+export interface GarminMaxMetReading {
+  dateKey: string;
+  /** Garmin sport as-received: RUNNING / CYCLING / ... */
+  sport: string;
+  subSport: string | null;
+  vo2maxPrecise: number | null;
+  vo2max: number | null;
+  fitnessAge: number | null;
+  fitnessAgeDescription: string | null;
+  maxMetCategory: number | null;
+  raw: Record<string, unknown>;
+}
+
+/** Daily VO2 max range (verified live 2026-12-17; returns only update days). */
+export async function getMaxMetRange(
+  bearer: string,
+  start: string,
+  end: string,
+): Promise<GarminMaxMetReading[]> {
+  const { status, json } = await connectapiGet(
+    `/metrics-service/metrics/maxmet/daily/${start}/${end}`,
+    bearer,
+  );
+  if (status === 404 || status === 204) return [];
+  if (status !== 200) {
+    throw new GarminError('CONNECTION', `Garmin maxmet ${start}→${end} returned HTTP ${status}`);
+  }
+  if (!Array.isArray(json)) return [];
+  const out: GarminMaxMetReading[] = [];
+  for (const rawItem of json) {
+    if (typeof rawItem !== 'object' || rawItem === null) continue;
+    const item = rawItem as Record<string, unknown>;
+    for (const [key, rawEntry] of Object.entries(item)) {
+      if (key === 'userId' || key === 'heatAltitudeAcclimation') continue;
+      if (typeof rawEntry !== 'object' || rawEntry === null || Array.isArray(rawEntry)) continue;
+      const entry = rawEntry as Record<string, unknown>;
+      const dateKey = str(entry.calendarDate);
+      if (!dateKey) continue;
+      out.push({
+        dateKey,
+        sport: str(entry.sport) ?? key.toUpperCase(),
+        subSport: str(entry.subSport) ?? null,
+        vo2maxPrecise: num(entry.vo2MaxPreciseValue) ?? null,
+        vo2max: num(entry.vo2MaxValue) ?? null,
+        fitnessAge: num(entry.fitnessAge) ?? null,
+        fitnessAgeDescription: str(entry.fitnessAgeDescription) ?? null,
+        maxMetCategory: num(entry.maxMetCategory) ?? null,
+        raw: entry,
+      });
+    }
+  }
+  return out;
+}
+
+/** Daily Garmin Fitness Age snapshot for a calendar date. */
+export interface GarminFitnessAge {
+  dateKey: string;
+  chronologicalAge: number | null;
+  fitnessAge: number | null;
+  achievableFitnessAge: number | null;
+  previousFitnessAge: number | null;
+  lastUpdatedAt: Date | null;
+  components: Record<string, unknown> | null;
+  raw: Record<string, unknown>;
+}
+
+/** Fitness Age endpoint (verified live 2026-12-17, historical dates work). */
+export async function getFitnessAge(
+  bearer: string,
+  date: string,
+): Promise<GarminFitnessAge | null> {
+  const { status, json } = await connectapiGet(`/fitnessage-service/fitnessage/v2/${date}`, bearer);
+  if (status === 404 || status === 204) return null;
+  if (status !== 200) {
+    throw new GarminError('CONNECTION', `Garmin fitness age ${date} returned HTTP ${status}`);
+  }
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) return null;
+  const body = json as Record<string, unknown>;
+  const lastUpdated = str(body.lastUpdated);
+  const components =
+    typeof body.components === 'object' &&
+    body.components !== null &&
+    !Array.isArray(body.components)
+      ? (body.components as Record<string, unknown>)
+      : null;
+  return {
+    dateKey: date,
+    chronologicalAge: num(body.chronologicalAge) ?? null,
+    fitnessAge: num(body.fitnessAge) ?? null,
+    achievableFitnessAge: num(body.achievableFitnessAge) ?? null,
+    previousFitnessAge: num(body.previousFitnessAge) ?? null,
+    lastUpdatedAt: lastUpdated ? parseGarminTimestamp(lastUpdated) : null,
+    components,
+    raw: body,
+  };
+}
+
 export function tokenExpiryMs(token: string): number | null {
   return peekJwtExpMs(token);
 }

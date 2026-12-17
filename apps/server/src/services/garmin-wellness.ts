@@ -13,7 +13,13 @@
 
 import { prisma } from '../db.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { getDailySummaries, getSleepDay, getSleepStatsRange } from '../providers/garmin/api.js';
+import {
+  getDailySummaries,
+  getFitnessAge,
+  getMaxMetRange,
+  getSleepDay,
+  getSleepStatsRange,
+} from '../providers/garmin/api.js';
 import { ensureGarminTokens, type GarminConnectionLike } from './garmin-tokens.js';
 import type { Env } from '../env.js';
 
@@ -24,6 +30,10 @@ const RECENT_SYNC_DAYS = 7;
 const RECENT_DETAIL_DAYS = 3;
 /** initial backfill enrichment window */
 const DETAIL_RECENT_DAYS = 45;
+/** maxmet daily range chunk size */
+const MAXMET_CHUNK_DAYS = 180;
+/** daily Fitness Age snapshots refreshed on each sync */
+const FITNESS_AGE_DAYS = 6;
 
 export type GarminWellnessResult = {
   syncLogId: string;
@@ -32,6 +42,10 @@ export type GarminWellnessResult = {
   sleepUpserted: number;
   daysPulled: number;
   daysUpserted: number;
+  vo2maxPulled: number;
+  vo2maxUpserted: number;
+  fitnessAgePulled: number;
+  fitnessAgeUpserted: number;
   skipped: number;
   failedChunks: number;
 };
@@ -67,6 +81,10 @@ export async function syncGarminWellness(
     sleepUpserted: 0,
     daysPulled: 0,
     daysUpserted: 0,
+    vo2maxPulled: 0,
+    vo2maxUpserted: 0,
+    fitnessAgePulled: 0,
+    fitnessAgeUpserted: 0,
     skipped: 0,
     failedChunks: 0,
   };
@@ -172,12 +190,139 @@ export async function syncGarminWellness(
       }
     }
 
+    // ── Garmin MaxMet daily VO2 max readings (only update days returned) ──
+    {
+      const earliestMet = await prisma.vo2MaxReading.findFirst({
+        where: { userId: connection.userId, provider: 'GARMIN' },
+        orderBy: { dateKey: 'asc' },
+        select: { dateKey: true },
+      });
+      const metStart = !earliestMet ? '2022-01-01' : startStr;
+      const metChunks: [string, string][] = [];
+      for (let s = metStart; s <= today; s = addDaysStr(s, MAXMET_CHUNK_DAYS)) {
+        const e =
+          addDaysStr(s, MAXMET_CHUNK_DAYS - 1) > today
+            ? today
+            : addDaysStr(s, MAXMET_CHUNK_DAYS - 1);
+        metChunks.push([s, e]);
+        if (e === today) break;
+      }
+      const metSeen = new Set<string>();
+      for (const [cs, ce] of metChunks) {
+        let rows: Awaited<ReturnType<typeof getMaxMetRange>>;
+        try {
+          rows = await getMaxMetRange(bearer, cs, ce);
+        } catch (err) {
+          console.error(`[garmin] maxmet range ${cs}→${ce} failed:`, err);
+          result.status = 'PARTIAL';
+          result.failedChunks++;
+          continue;
+        }
+        result.vo2maxPulled += rows.length;
+        for (const row of rows) {
+          const key = `${row.dateKey}|${row.sport}`;
+          const isUpdate = metSeen.has(key);
+          metSeen.add(key);
+          const data = {
+            subSport: row.subSport,
+            vo2maxPrecise: row.vo2maxPrecise,
+            vo2max: row.vo2max,
+            fitnessAge: row.fitnessAge,
+            fitnessAgeDescription: row.fitnessAgeDescription,
+            maxMetCategory: row.maxMetCategory,
+            raw: row.raw as Prisma.InputJsonValue,
+          };
+          try {
+            await prisma.vo2MaxReading.upsert({
+              where: {
+                userId_provider_dateKey_sport: {
+                  userId: connection.userId,
+                  provider: 'GARMIN',
+                  dateKey: row.dateKey,
+                  sport: row.sport,
+                },
+              },
+              create: {
+                userId: connection.userId,
+                connectionId: connection.id,
+                provider: 'GARMIN',
+                dateKey: row.dateKey,
+                sport: row.sport,
+                ...data,
+              },
+              update: data,
+            });
+            if (isUpdate) result.skipped++;
+            else result.vo2maxUpserted++;
+          } catch (err) {
+            console.error(`[garmin] maxmet ${row.dateKey}/${row.sport} upsert failed:`, err);
+            result.status = 'PARTIAL';
+            result.failedChunks++;
+          }
+        }
+      }
+    }
+
+    // ── daily Fitness Age snapshots (recent window; endpoint is per-date) ──
+    for (let d = addDaysStr(today, -FITNESS_AGE_DAYS); d <= today; d = addDaysStr(d, 1)) {
+      let row: Awaited<ReturnType<typeof getFitnessAge>>;
+      try {
+        row = await getFitnessAge(bearer, d);
+      } catch (err) {
+        console.error(`[garmin] fitness age ${d} failed:`, err);
+        result.status = 'PARTIAL';
+        result.failedChunks++;
+        continue;
+      }
+      if (!row) continue;
+      result.fitnessAgePulled++;
+      const data = {
+        chronologicalAge: row.chronologicalAge,
+        fitnessAge: row.fitnessAge,
+        achievableFitnessAge: row.achievableFitnessAge,
+        previousFitnessAge: row.previousFitnessAge,
+        lastUpdatedAt: row.lastUpdatedAt,
+        components:
+          row.components === null ? Prisma.JsonNull : (row.components as Prisma.InputJsonValue),
+        raw: row.raw as Prisma.InputJsonValue,
+      };
+      try {
+        await prisma.fitnessAgeReading.upsert({
+          where: {
+            userId_provider_dateKey: {
+              userId: connection.userId,
+              provider: 'GARMIN',
+              dateKey: d,
+            },
+          },
+          create: {
+            userId: connection.userId,
+            connectionId: connection.id,
+            provider: 'GARMIN',
+            dateKey: d,
+            ...data,
+          },
+          update: data,
+        });
+        result.fitnessAgeUpserted++;
+      } catch (err) {
+        console.error(`[garmin] fitness age ${d} upsert failed:`, err);
+        result.status = 'PARTIAL';
+        result.failedChunks++;
+      }
+    }
+
     await prisma.syncLog.update({
       where: { id: result.syncLogId },
       data: {
         status: result.status,
-        itemsPulled: result.sleepPulled + result.daysPulled,
-        itemsCreated: result.sleepUpserted + result.daysUpserted,
+        itemsPulled:
+          result.sleepPulled + result.daysPulled + result.vo2maxPulled + result.fitnessAgePulled,
+        itemsCreated:
+          result.sleepUpserted +
+          result.daysUpserted +
+          result.vo2maxUpserted +
+          result.fitnessAgeUpserted,
         errorDetail: (result.failedChunks ? { failedChunks: result.failedChunks } : null) as never,
         finishedAt: new Date(),
       },

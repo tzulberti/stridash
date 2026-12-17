@@ -59,6 +59,17 @@ async function listDateKeyed(
   });
 }
 
+function dateKeyRange(from: string | undefined, to: string | undefined) {
+  return from || to
+    ? {
+        dateKey: {
+          ...(from ? { gte: from.slice(0, 10) } : {}),
+          ...(to ? { lte: to.slice(0, 10) } : {}),
+        },
+      }
+    : {};
+}
+
 export function wellnessRoutes(): Hono<AuthenticatedEnv> {
   const routes = new Hono<AuthenticatedEnv>();
 
@@ -87,6 +98,30 @@ export function wellnessRoutes(): Hono<AuthenticatedEnv> {
       q.data.to,
       q.data.limit,
     );
+    return c.json({ items: items.map(serializeRow) });
+  });
+
+  routes.get('/vo2max', async (c) => {
+    const q = rangeQuerySchema.safeParse(c.req.query());
+    if (!q.success)
+      return c.json({ error: 'Invalid query', detail: q.error.flatten().fieldErrors }, 400);
+    const items = await prisma.vo2MaxReading.findMany({
+      where: { userId: c.get('userId'), ...dateKeyRange(q.data.from, q.data.to) },
+      orderBy: [{ dateKey: 'desc' }, { sport: 'asc' }],
+      take: q.data.limit,
+    });
+    return c.json({ items: items.map(serializeRow) });
+  });
+
+  routes.get('/fitness-age', async (c) => {
+    const q = rangeQuerySchema.safeParse(c.req.query());
+    if (!q.success)
+      return c.json({ error: 'Invalid query', detail: q.error.flatten().fieldErrors }, 400);
+    const items = await prisma.fitnessAgeReading.findMany({
+      where: { userId: c.get('userId'), ...dateKeyRange(q.data.from, q.data.to) },
+      orderBy: { dateKey: 'desc' },
+      take: q.data.limit,
+    });
     return c.json({ items: items.map(serializeRow) });
   });
 
