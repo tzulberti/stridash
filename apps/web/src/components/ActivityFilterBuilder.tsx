@@ -322,6 +322,7 @@ export function ActivityFilterBuilder({
       <select
         className="filter-op-select"
         value={id === 'date' ? 'between' : 'anyOf'}
+        onChange={() => undefined}
         aria-label={`${t('search.operator')} ${label}`}
       >
         <option value={id === 'date' ? 'between' : 'anyOf'}>

@@ -1,3 +1,5 @@
+import { afterEach, beforeEach } from 'vitest';
+
 /**
  * Node 26 exposes experimental Web Storage globals, and Vitest's jsdom
  * environment currently leaves both `window.localStorage` and
@@ -51,3 +53,26 @@ if (typeof window !== 'undefined') {
     });
   }
 }
+
+// React logs DOM/prop warnings through console.error instead of throwing, so
+// Vitest would otherwise treat them as harmless noise. Fail the test instead.
+let capturedConsoleErrors: unknown[][] = [];
+let originalConsoleError: typeof console.error | null = null;
+
+beforeEach(() => {
+  capturedConsoleErrors = [];
+  originalConsoleError = console.error;
+  console.error = (...args: unknown[]) => {
+    capturedConsoleErrors.push(args);
+  };
+});
+
+afterEach(() => {
+  if (originalConsoleError) console.error = originalConsoleError;
+  if (capturedConsoleErrors.length > 0) {
+    const message = capturedConsoleErrors
+      .map((args) => args.map((arg) => String(arg)).join(' '))
+      .join('\n');
+    throw new Error(`Unexpected console.error during test:\n${message}`);
+  }
+});
