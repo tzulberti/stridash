@@ -348,10 +348,6 @@ export const ru: Record<MsgKey, string> = {
   'search.benefits': 'Тренировочная польза',
   'search.benefitsHint':
     'Подсчёт учитывает все активности, подходящие под этот поиск, а не только загруженную страницу.',
-  'search.benefitTable': 'Разбивка по пользе',
-  'search.benefitType': 'Тип пользы',
-  'search.benefit': 'Польза',
-  'search.share': 'Доля',
   'search.noBenefits': 'Нет данных о пользе для этих активностей.',
   'search.invalidDistance': 'Минимальная дистанция не может превышать максимальную.',
 

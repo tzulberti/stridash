@@ -25,9 +25,8 @@ averages are derived from those totals in the UI.
 Below the summary is a **Training benefits** widget with full-result counts of
 activities grouped by their humanized Garmin **Aerobic benefit** and
 **Anaerobic benefit** messages. It shows a small horizontal bar list per
-category plus a **Benefit breakdown** table (benefit type, benefit, activity
-count and share of that category's reported benefits). Raw codes that display
-as the same label are merged, and the counts cover the full filtered set.
+category. Raw codes that display as the same label are merged, and the counts
+cover the full filtered set.
 
 Below that are two distance charts, also covering the full filtered set:
 

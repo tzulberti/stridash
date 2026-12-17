@@ -7,7 +7,7 @@ beforeEach(() => setLang('en'));
 afterEach(() => cleanup());
 
 describe('AdvancedSearchBenefits', () => {
-  it('shows aerobic/anaerobic benefit counts and a breakdown table', () => {
+  it('shows aerobic/anaerobic benefit counts as bar lists', () => {
     const { container } = render(
       <AdvancedSearchBenefits
         counts={{
@@ -31,25 +31,23 @@ describe('AdvancedSearchBenefits', () => {
     );
 
     // two raw OVERREACHING_* codes display as the same human label and merge
-    expect(screen.getAllByText('Overreaching')).toHaveLength(2);
-    expect(screen.getAllByText('Recovery')).toHaveLength(2);
-    expect(screen.getAllByText('Improving aerobic base')).toHaveLength(2);
-    expect(screen.getAllByText('No anaerobic benefit')).toHaveLength(2);
+    expect(screen.getAllByText('Overreaching')).toHaveLength(1);
+    expect(screen.getAllByText('Recovery')).toHaveLength(1);
+    expect(screen.getAllByText('Improving aerobic base')).toHaveLength(1);
+    expect(screen.getAllByText('No anaerobic benefit')).toHaveLength(1);
+    expect(screen.queryByRole('table')).toBeNull();
 
-    const table = screen.getByRole('table');
-    const headers = within(table)
-      .getAllByRole('columnheader')
-      .map((th) => th.textContent);
-    expect(headers).toEqual(['Benefit type', 'Benefit', 'Activities', 'Share']);
-    const rows = within(table).getAllByRole('row');
-    expect(rows).toHaveLength(1 + 5);
-    expect(rows[1]!.textContent).toContain('Aerobic benefit');
-    expect(rows[1]!.textContent).toContain('Recovery');
-    expect(rows[1]!.textContent).toContain('3');
-    expect(rows[1]!.textContent).toContain('43%');
-    expect(rows[4]!.textContent).toContain('Anaerobic benefit');
-    expect(rows[4]!.textContent).toContain('No anaerobic benefit');
-    expect(rows[4]!.textContent).toContain('80%');
+    const aerobicList = screen.getByRole('list', { name: 'Aerobic benefit' });
+    const aerobicRows = within(aerobicList).getAllByRole('listitem');
+    expect(aerobicRows).toHaveLength(3);
+    expect(aerobicRows[0]!.textContent).toContain('Recovery');
+    expect(aerobicRows[0]!.textContent).toContain('3');
+
+    const anaerobicList = screen.getByRole('list', { name: 'Anaerobic benefit' });
+    const anaerobicRows = within(anaerobicList).getAllByRole('listitem');
+    expect(anaerobicRows).toHaveLength(2);
+    expect(anaerobicRows[0]!.textContent).toContain('No anaerobic benefit');
+    expect(anaerobicRows[0]!.textContent).toContain('4');
   });
 
   it('renders nothing when there are no reported benefits', () => {

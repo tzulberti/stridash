@@ -341,10 +341,6 @@ export const zh: Record<MsgKey, string> = {
   'search.loadMore': '加载更多',
   'search.benefits': '训练效果',
   'search.benefitsHint': '统计涵盖所有符合此搜索的活动，而不仅是已加载的页面。',
-  'search.benefitTable': '效果明细',
-  'search.benefitType': '效果类型',
-  'search.benefit': '效果',
-  'search.share': '占比',
   'search.noBenefits': '这些活动没有效果数据。',
   'search.invalidDistance': '最小距离不能大于最大距离。',
 

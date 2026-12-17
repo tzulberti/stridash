@@ -160,7 +160,7 @@ describe('AdvancedSearchSection', () => {
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
   });
 
-  it('shows full-result benefit counts as a widget and table', async () => {
+  it('shows full-result benefit counts as a widget', async () => {
     apiMock.mockResolvedValueOnce({
       items: [ride],
       nextCursor: null,
@@ -173,11 +173,10 @@ describe('AdvancedSearchSection', () => {
     render(<AdvancedSearchSection {...baseProps} />);
 
     expect(await screen.findByRole('heading', { name: 'Training benefits' })).toBeTruthy();
-    const breakdown = screen.getByRole('heading', { name: 'Benefit breakdown' });
-    const widget = breakdown.closest('.search-benefits') as HTMLElement;
-    const table = within(widget).getByRole('table');
-    expect(within(table).getByText('Improving aerobic base')).toBeTruthy();
-    expect(within(table).getByText('No anaerobic benefit')).toBeTruthy();
+    const widget = document.querySelector('.search-benefits') as HTMLElement;
+    expect(within(widget).getByText('Improving aerobic base')).toBeTruthy();
+    expect(within(widget).getByText('No anaerobic benefit')).toBeTruthy();
+    expect(within(widget).queryByRole('table')).toBeNull();
   });
 
   it('hydrates every filter from a deep link', async () => {

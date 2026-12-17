@@ -409,10 +409,6 @@ export const en = {
   'search.benefits': 'Training benefits',
   'search.benefitsHint':
     'Counts use all activities matching this search, not just the loaded page.',
-  'search.benefitTable': 'Benefit breakdown',
-  'search.benefitType': 'Benefit type',
-  'search.benefit': 'Benefit',
-  'search.share': 'Share',
   'search.noBenefits': 'No benefit data for these activities.',
   'search.invalidDistance': 'Minimum distance cannot be greater than maximum distance.',
 } as const;

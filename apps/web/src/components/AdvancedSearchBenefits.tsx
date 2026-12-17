@@ -59,26 +59,11 @@ function BenefitPanel({
   );
 }
 
-/** Full-result widget + breakdown table for Garmin aerobic/anaerobic benefits. */
+/** Full-result widget for Garmin aerobic/anaerobic benefit counts. */
 export function AdvancedSearchBenefits({ counts }: { counts: ActivityBenefitCounts }) {
   const aerobic = benefitRows(counts.aerobic);
   const anaerobic = benefitRows(counts.anaerobic);
   if (aerobic.length === 0 && anaerobic.length === 0) return null;
-
-  const aerobicTotal = aerobic.reduce((sum, row) => sum + row.count, 0);
-  const anaerobicTotal = anaerobic.reduce((sum, row) => sum + row.count, 0);
-  const tableRows = [
-    ...aerobic.map((row) => ({
-      type: t('detail.aerobicBenefit'),
-      ...row,
-      total: aerobicTotal,
-    })),
-    ...anaerobic.map((row) => ({
-      type: t('detail.anaerobicBenefit'),
-      ...row,
-      total: anaerobicTotal,
-    })),
-  ];
 
   return (
     <section className="card search-benefits">
@@ -92,30 +77,6 @@ export function AdvancedSearchBenefits({ counts }: { counts: ActivityBenefitCoun
       <div className="search-benefit-grid">
         <BenefitPanel title={t('detail.aerobicBenefit')} rows={aerobic} color="#3e8ef7" />
         <BenefitPanel title={t('detail.anaerobicBenefit')} rows={anaerobic} color="#d29922" />
-      </div>
-
-      <h4 className="search-benefit-table-title">{t('search.benefitTable')}</h4>
-      <div className="table-scroll">
-        <table className="list">
-          <thead>
-            <tr>
-              <th>{t('search.benefitType')}</th>
-              <th>{t('search.benefit')}</th>
-              <th>{t('search.activities')}</th>
-              <th>{t('search.share')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tableRows.map((row) => (
-              <tr key={`${row.type}-${row.label}`}>
-                <td>{row.type}</td>
-                <td>{row.label}</td>
-                <td>{row.count}</td>
-                <td>{row.total > 0 ? Math.round((row.count / row.total) * 100) : 0}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
     </section>
   );

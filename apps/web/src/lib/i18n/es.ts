@@ -349,10 +349,6 @@ export const es: Record<MsgKey, string> = {
   'search.benefits': 'Beneficios de entrenamiento',
   'search.benefitsHint':
     'Los recuentos usan todas las actividades que coinciden con esta búsqueda, no solo la página cargada.',
-  'search.benefitTable': 'Desglose de beneficios',
-  'search.benefitType': 'Tipo de beneficio',
-  'search.benefit': 'Beneficio',
-  'search.share': 'Porcentaje',
   'search.noBenefits': 'Sin datos de beneficios para estas actividades.',
   'search.invalidDistance': 'La distancia mínima no puede ser mayor que la máxima.',
 
