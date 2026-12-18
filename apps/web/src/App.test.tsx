@@ -292,10 +292,17 @@ describe('App auth flow', () => {
     expect(screen.getByRole('link', { name: 'Performance' }).getAttribute('aria-current')).toBe(
       'page',
     );
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString().slice(0, 10);
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',
       token: 'tok',
-      body: { limit: 1 },
+      body: {
+        limit: 1,
+        from: `${yearStart}T00:00:00.000Z`,
+        to: `${today}T23:59:59.999Z`,
+      },
     });
   });
 

@@ -1,4 +1,5 @@
 import type { ActivityQueryRequest, ActivityType } from '@stridash/types';
+import { datePresetRange } from './date-presets';
 import { FEED_TYPES, metersPerUnit, teMessageHuman, trainingStatusHuman } from './format';
 import { t } from './i18n/index';
 
@@ -343,11 +344,14 @@ export function readActivityFilters(search: string): ActivityFilterState {
       : inferredActive.length
         ? inferredActive
         : [...DEFAULT_ACTIVE_FILTERS];
+  const explicitAll = q.get('range') === 'all';
+  const useDefaultRange = active.includes('date') && !explicitAll && !q.has('from') && !q.has('to');
+  const defaultRange = useDefaultRange ? datePresetRange('1y') : null;
 
   return {
     filters: {
-      from: q.get('from') ?? '',
-      to: q.get('to') ?? '',
+      from: defaultRange?.from ?? q.get('from') ?? '',
+      to: defaultRange?.to ?? q.get('to') ?? '',
       types,
       gearIds,
       noGear: q.get('noGear') === '1' && gearIds.length === 0,
@@ -534,6 +538,7 @@ export function syncActivityFiltersUrl(
     active.length === DEFAULT_ACTIVE_FILTERS.length &&
     active.every((id, index) => id === DEFAULT_ACTIVE_FILTERS[index]);
   if (!isDefaultActive) q.set('show', active.join(','));
+  if (active.includes('date') && !filters.from && !filters.to) q.set('range', 'all');
   const s = q.toString();
   window.history.replaceState(null, '', `${basePath}${s ? `?${s}` : ''}`);
 }

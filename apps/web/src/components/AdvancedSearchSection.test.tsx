@@ -99,22 +99,32 @@ function ensureFilter(field: string): void {
   fireEvent.change(selects[selects.length - 1]!, { target: { value: field } });
 }
 
+function defaultRange(): { from: string; to: string } {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString().slice(0, 10);
+  return { from: `${yearStart}T00:00:00.000Z`, to: `${today}T23:59:59.999Z` };
+}
+
 describe('AdvancedSearchSection', () => {
   it('renders the compact dynamic query builder and runs an initial search', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
 
     expect(screen.getByLabelText('Filter field 1')).toHaveProperty('value', 'date');
     expect(screen.getByLabelText('Operator Date range')).toHaveProperty('value', 'between');
-    expect(screen.getByText('from date')).toBeTruthy();
+    const range = defaultRange();
+    expect(screen.getByText(range.from.slice(0, 10))).toBeTruthy();
+    expect(screen.getByText(range.to.slice(0, 10))).toBeTruthy();
     expect(screen.queryByLabelText('Activity Type')).toBeNull();
     ensureFilter('types');
     expect(screen.getByLabelText('Activity Type')).toBeTruthy();
 
+    expect(screen.getByRole('button', { name: '1y' }).className).toContain('active');
     expect(await screen.findByText('1 activities')).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',
       token: 'tok',
-      body: { limit: 100 },
+      body: { limit: 100, ...defaultRange() },
     });
     expect(screen.getByText('Sweet spot')).toBeTruthy();
 
@@ -140,7 +150,7 @@ describe('AdvancedSearchSection', () => {
     expect(rows[2]?.textContent).toContain('Easy run');
   });
 
-  it('shows a per-type distance and time summary before the activity list', async () => {
+  it('shows distance charts without the moved Summary by type card', async () => {
     apiMock.mockResolvedValueOnce({
       items: [ride, run],
       nextCursor: null,
@@ -156,24 +166,8 @@ describe('AdvancedSearchSection', () => {
     });
     render(<AdvancedSearchSection {...baseProps} />);
 
-    const heading = await screen.findByRole('heading', { name: 'Summary by type' });
-    const card = heading.closest('.search-summary') as HTMLElement;
-    const rows = within(card).getAllByRole('row');
-    expect(rows).toHaveLength(3);
-    expect(within(rows[1]!).getByText(/run/i)).toBeTruthy();
-    expect(within(rows[1]!).getByText('2')).toBeTruthy();
-    expect(within(rows[1]!).getByText('15.00 km')).toBeTruthy();
-    expect(within(rows[1]!).getByText('1:30:00')).toBeTruthy();
-    expect(within(rows[1]!).getByText('7.50 km')).toBeTruthy();
-    expect(within(rows[1]!).getByText('45:00')).toBeTruthy();
-    expect(within(rows[2]!).getByText(/ride/i)).toBeTruthy();
-    expect(within(rows[2]!).getAllByText('30.00 km')).toHaveLength(2);
-    expect(within(rows[2]!).getAllByText('1:00:00')).toHaveLength(2);
-
-    const firstResult = screen.getByText('Sweet spot');
-    expect(
-      heading.compareDocumentPosition(firstResult) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    const firstResult = await screen.findByText('Sweet spot');
+    expect(screen.queryByRole('heading', { name: 'Summary by type' })).toBeNull();
 
     expect(screen.getByRole('heading', { name: 'Distance charts' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
@@ -183,6 +177,7 @@ describe('AdvancedSearchSection', () => {
     fireEvent.change(chartType, { target: { value: 'RUN' } });
     expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
+    expect(firstResult).toBeTruthy();
   });
 
   it('does not render the full-result performance widgets in advanced search', async () => {
@@ -198,7 +193,8 @@ describe('AdvancedSearchSection', () => {
     });
     render(<AdvancedSearchSection {...baseProps} />);
 
-    expect(await screen.findByRole('heading', { name: 'Summary by type' })).toBeTruthy();
+    expect(await screen.findByText('Sweet spot')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Summary by type' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Training benefits' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Training status' })).toBeNull();
   });
@@ -230,6 +226,7 @@ describe('AdvancedSearchSection', () => {
         token: 'tok',
         body: {
           limit: 100,
+          ...defaultRange(),
           aerobicBenefit: ['IMPROVING_AEROBIC_BASE', 'RECOVERY'],
           anaerobicBenefit: ['NO_ANAEROBIC_BENEFIT', 'MINOR_ANAEROBIC_BENEFIT'],
           trainingStatus: ['MAINTAINING', 'PRODUCTIVE'],
@@ -345,7 +342,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, distanceMinM: 2000 },
+        body: { limit: 100, ...defaultRange(), distanceMinM: 2000 },
       }),
     );
 
@@ -391,6 +388,7 @@ describe('AdvancedSearchSection', () => {
         token: 'tok',
         body: {
           limit: 100,
+          ...defaultRange(),
           types: ['RUN'],
           gearId: 'g1',
           distanceMinM: 5000,
@@ -417,7 +415,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, distanceMinM: 16093, distanceMaxM: 32187 },
+        body: { limit: 100, ...defaultRange(), distanceMinM: 16093, distanceMaxM: 32187 },
       }),
     );
   });
@@ -439,7 +437,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, durationMinS: 1800, durationMaxS: 5400 },
+        body: { limit: 100, ...defaultRange(), durationMinS: 1800, durationMaxS: 5400 },
       }),
     );
     const params = new URLSearchParams(window.location.search);
@@ -453,7 +451,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, durationMaxS: 2700 },
+        body: { limit: 100, ...defaultRange(), durationMaxS: 2700 },
       }),
     );
     expect(new URLSearchParams(window.location.search).get('durationMaxS')).toBe('2700');
@@ -465,7 +463,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, durationMinS: 3600, durationMaxS: 3600 },
+        body: { limit: 100, ...defaultRange(), durationMinS: 3600, durationMaxS: 3600 },
       }),
     );
 
@@ -509,7 +507,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, distanceMaxM: 10000 },
+        body: { limit: 100, ...defaultRange(), distanceMaxM: 10000 },
       }),
     );
     expect(new URLSearchParams(window.location.search).get('dmaxM')).toBe('10000');
@@ -521,7 +519,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, distanceMinM: 10000, distanceMaxM: 10000 },
+        body: { limit: 100, ...defaultRange(), distanceMinM: 10000, distanceMaxM: 10000 },
       }),
     );
   });
@@ -543,7 +541,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, aerobicTeGte: 3.5, anaerobicTeLte: 1.2 },
+        body: { limit: 100, ...defaultRange(), aerobicTeGte: 3.5, anaerobicTeLte: 1.2 },
       }),
     );
     let params = new URLSearchParams(window.location.search);
@@ -558,7 +556,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, aerobicTeEq: 3.5, anaerobicTeLte: 1.2 },
+        body: { limit: 100, ...defaultRange(), aerobicTeEq: 3.5, anaerobicTeLte: 1.2 },
       }),
     );
     params = new URLSearchParams(window.location.search);
@@ -577,6 +575,7 @@ describe('AdvancedSearchSection', () => {
         token: 'tok',
         body: {
           limit: 100,
+          ...defaultRange(),
           aerobicTeGte: 3,
           aerobicTeLte: 4,
           anaerobicTeLte: 1.2,
@@ -633,7 +632,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, noGear: true },
+        body: { limit: 100, ...defaultRange(), noGear: true },
       }),
     );
     expect(window.location.search).toContain('noGear=1');
@@ -684,6 +683,35 @@ describe('AdvancedSearchSection', () => {
     }
   });
 
+  it('lets the user switch the default 1y range to all and persists it in the URL', async () => {
+    render(<AdvancedSearchSection {...baseProps} />);
+    await screen.findByText('1 activities');
+
+    fireEvent.click(screen.getByRole('button', { name: 'all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100 },
+      }),
+    );
+    expect(new URLSearchParams(window.location.search).get('range')).toBe('all');
+
+    cleanup();
+    window.history.replaceState(null, '', '/search?range=all');
+    apiMock.mockClear();
+    render(<AdvancedSearchSection {...baseProps} />);
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: { limit: 100 },
+      }),
+    );
+    expect(screen.getByRole('button', { name: 'all' }).className).toContain('active');
+  });
+
   it('blocks an inverted distance range', async () => {
     render(<AdvancedSearchSection {...baseProps} />);
     await screen.findByText('1 activities');
@@ -712,7 +740,7 @@ describe('AdvancedSearchSection', () => {
       expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
-        body: { limit: 100, cursor: 'cursor-1' },
+        body: { limit: 100, ...defaultRange(), cursor: 'cursor-1' },
       }),
     );
     expect(await screen.findByText('2 activities')).toBeTruthy();

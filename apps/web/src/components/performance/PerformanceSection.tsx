@@ -4,11 +4,13 @@ import type {
   ActivityPage,
   ActivityPerformancePoint,
   ActivityTrainingStatusCount,
+  ActivityTypeSummary,
 } from '@stridash/types';
 import { api } from '../../lib/api';
 import { ActivityFilterBuilder, type GearOption } from '../ActivityFilterBuilder';
 import { activityQueryBody, type ActivityFilters } from '../../lib/activity-filters';
 import { t } from '../../lib/i18n/index';
+import { ActivityTypeSummaryWidget } from './ActivityTypeSummaryWidget';
 import { BenefitTimelineWidget } from './BenefitTimelineWidget';
 import { TrainingBenefitsWidget } from './TrainingBenefitsWidget';
 import { TrainingStatusTimelineWidget } from './TrainingStatusTimelineWidget';
@@ -29,6 +31,7 @@ export function PerformanceSection({
     [],
   );
   const [performancePoints, setPerformancePoints] = useState<ActivityPerformancePoint[]>([]);
+  const [summary, setSummary] = useState<ActivityTypeSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestSeq = useRef(0);
@@ -45,6 +48,7 @@ export function PerformanceSection({
           body: activityQueryBody(filters, { limit: 1 }),
         });
         if (seq !== requestSeq.current) return false;
+        setSummary(res.summary ?? []);
         setBenefitCounts(res.benefitCounts ?? null);
         setTrainingStatusCounts(res.trainingStatusCounts ?? []);
         setPerformancePoints(res.performancePoints ?? []);
@@ -63,6 +67,7 @@ export function PerformanceSection({
   const hasBenefits =
     (benefitCounts?.aerobic.length ?? 0) + (benefitCounts?.anaerobic.length ?? 0) > 0;
   const hasStatuses = trainingStatusCounts.length > 0;
+  const hasSummary = summary.length > 0;
 
   return (
     <section className="connections-page performance-page">
@@ -79,6 +84,7 @@ export function PerformanceSection({
       />
       {error && <p className="error">{error}</p>}
       {loading && <p>{t('common.loading')}</p>}
+      {!loading && !error && <ActivityTypeSummaryWidget summary={summary} />}
       {!loading && !error && benefitCounts && <TrainingBenefitsWidget counts={benefitCounts} />}
       {!loading && !error && <TrainingStatusWidget counts={trainingStatusCounts} />}
       {!loading && !error && performancePoints.length > 0 && (
@@ -87,7 +93,7 @@ export function PerformanceSection({
           <TrainingStatusTimelineWidget points={performancePoints} />
         </>
       )}
-      {!loading && !error && !hasBenefits && !hasStatuses && (
+      {!loading && !error && !hasBenefits && !hasStatuses && !hasSummary && (
         <p className="empty">{t('performance.empty')}</p>
       )}
     </section>

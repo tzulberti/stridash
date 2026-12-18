@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PerformanceSection } from './PerformanceSection';
 import { setLang } from '../../lib/i18n/index';
 import { setLocale, setUnit } from '../../lib/format';
@@ -36,11 +36,22 @@ function ensureFilter(field: string): void {
   fireEvent.change(allSelects[allSelects.length - 1]!, { target: { value: field } });
 }
 
+function defaultRange(): { from: string; to: string } {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString().slice(0, 10);
+  return { from: `${yearStart}T00:00:00.000Z`, to: `${today}T23:59:59.999Z` };
+}
+
 describe('PerformanceSection', () => {
   it('loads full-history benefit and Training Status counts', async () => {
     apiMock.mockResolvedValueOnce({
       items: [],
       nextCursor: null,
+      summary: [
+        { type: 'RUN', count: 2, distanceM: 15_000, durationS: 5_400 },
+        { type: 'RIDE', count: 1, distanceM: 30_000, durationS: 3_600 },
+      ],
       benefitCounts: {
         aerobic: [{ code: 'IMPROVING_AEROBIC_BASE_8', count: 3 }],
         anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
@@ -66,6 +77,11 @@ describe('PerformanceSection', () => {
     render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: 'Performance' })).toBeTruthy();
+    const summaryHeading = await screen.findByRole('heading', { name: 'Summary by type' });
+    const summaryCard = summaryHeading.closest('.search-summary') as HTMLElement;
+    expect(within(summaryCard).getByText('2')).toBeTruthy();
+    expect(within(summaryCard).getAllByText('15.00 km').length).toBeGreaterThan(0);
+    expect(within(summaryCard).getByText('1:30:00')).toBeTruthy();
     expect(await screen.findByText('Training benefits')).toBeTruthy();
     expect(screen.getAllByText('Improving aerobic base').length).toBeGreaterThan(0);
     expect(screen.getAllByText('No anaerobic benefit').length).toBeGreaterThan(0);
@@ -76,11 +92,11 @@ describe('PerformanceSection', () => {
     expect(screen.getByRole('img', { name: 'Aerobic benefit by date' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Anaerobic benefit by date' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Training status by date' })).toBeTruthy();
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getByRole('table')).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',
       token: 'tok',
-      body: { limit: 1 },
+      body: { limit: 1, ...defaultRange() },
     });
   });
 
@@ -125,6 +141,7 @@ describe('PerformanceSection', () => {
         token: 'tok',
         body: {
           limit: 1,
+          ...defaultRange(),
           types: ['RUN'],
           gearId: 'g1',
           aerobicBenefit: ['IMPROVING_AEROBIC_BASE', 'RECOVERY'],

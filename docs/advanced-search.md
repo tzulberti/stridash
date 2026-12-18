@@ -71,16 +71,14 @@ The result table is paginated 100 rows at a time; **Load more** passes the
 previous `nextCursor` back to the same query. Any data column header can be
 clicked to sort the loaded rows, and clicking it again reverses the order.
 
-Before the rows, the page shows a per-activity-type summary of the **entire
-filtered result set** (not just the loaded page): activity count, total
-distance, total duration, average distance and average duration. The server
-computes the totals with a grouped aggregate alongside the first page; the
-averages are derived from those totals in the UI.
-
-The **Training benefits** and **Training status** count widgets live on the
-separate **Performance** page (`/performance`) instead of cluttering the
-search results. That page uses the shared filter builder and queries the same
-API with `limit: 1`, using the full-result count groups returned for the
+The per-activity-type **Summary by type** card (activity count, total
+distance, total duration, average distance and average duration for the
+**entire filtered result set**, not just the loaded page) lives on the
+**Performance** page (`/performance`) alongside the **Training benefits** and
+**Training status** count widgets. The server computes the summary with a
+grouped aggregate alongside the first page; the averages are derived from
+those totals in the UI. That page uses the shared filter builder and queries
+the same API with `limit: 1`, using the full-result groups returned for the
 filtered result set. It also shows two date-stacked bar charts:
 **Benefits by date** (separate aerobic and anaerobic charts, each segment
 colored by benefit) and **Training status by date** (segments colored by
@@ -106,11 +104,14 @@ returns the chronological `distancePoints` used by these charts.
 These controls are the shared `ActivityFilterBuilder` used by both Advanced Search
 and Performance.
 
-- Only the Date range row is shown by default. Use **+ Add filter** to append a
-  row, change its **filter field** select to choose another field, and use the
-  row's `×` button to remove it. Switching a field clears the old field's value;
-  changing the operation clears the hidden second value for single-value
-  operations.
+- Only the Date range row is shown by default. On a fresh page load with no
+  explicit date bounds in the URL, the Date range defaults to the **1y**
+  preset (current calendar year to date). Use `all` to remove date bounds;
+  explicit all-range links include `range=all` in the URL. Use **+ Add filter**
+  to append a row, change its **filter field** select to choose another field,
+  and use the row's `×` button to remove it. Switching a field clears the old
+  field's value; changing the operation clears the hidden second value for
+  single-value operations.
 - Each field is available once at a time; field pickers only offer unused
   fields. Removing a row clears its value.
 - The date row has the same quick presets as the dashboard: last 7 days,
@@ -127,9 +128,9 @@ and Performance.
   `gearIds` or `noGear=1`, `aerobicBenefit`, `anaerobicBenefit`,
   `trainingStatus` (multi values comma-separated), `aerobicTeGte` /
   `aerobicTeEq` / `aerobicTeLte`, `anaerobicTeGte` / `anaerobicTeEq` /
-  `anaerobicTeLte`, `durationMinS`, `durationMaxS`, `dminM`, `dmaxM`, plus
-  `show` when some filter rows are hidden. Search links are therefore
-  shareable and survive a reload.
+  `anaerobicTeLte`, `durationMinS`, `durationMaxS`, `dminM`, `dmaxM`,
+  `range=all` for an explicit all-date filter, plus `show` when some filter
+  rows are hidden. Search links are therefore shareable and survive a reload.
 - `gearId` and `noGear` are mutually exclusive; combining them returns `400`.
 - Distance values are stored in meters in the URL/API; the inputs display the
   user's selected unit.
