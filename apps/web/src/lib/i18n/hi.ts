@@ -103,6 +103,7 @@ export const hi: Record<MsgKey, string> = {
 
   'chart.noData': 'पर्याप्त डेटा नहीं',
   'chart.axis.distance': 'दूरी ({unit})',
+  'chart.weekOf': '{date} के सप्ताह',
   'chart.axis.elapsed': 'बीता समय',
   'chart.axis.date': 'तारीख',
 
@@ -353,6 +354,13 @@ export const hi: Record<MsgKey, string> = {
   'search.chartsHint':
     'चार्ट खोज से मेल खाने वाली सभी गतिविधियों का उपयोग करते हैं, केवल लोड किया गया पेज नहीं।',
   'search.distanceChart': 'प्रति गतिविधि दूरी',
+  'search.groupBy': 'इसके अनुसार समूहित करें',
+  'search.groupDay': 'दिन',
+  'search.groupWeek': 'सप्ताह',
+  'search.groupMonth': 'महीना',
+  'search.distanceByDay': 'प्रति दिन दूरी',
+  'search.distanceByWeek': 'प्रति सप्ताह दूरी',
+  'search.distanceByMonth': 'प्रति माह दूरी',
   'search.cumulativeChart': 'संचयी दूरी',
   'search.activities': 'गतिविधियाँ',
   'search.avgDistance': 'औसत दूरी',

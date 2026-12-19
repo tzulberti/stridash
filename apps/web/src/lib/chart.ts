@@ -5,7 +5,7 @@
  */
 import { getLocale, metersPerUnit, unitLabel } from './format';
 
-export type Point = { x: number; y: number };
+export type Point = { x: number; y: number; /** optional tooltip label override */ label?: string };
 
 // month names come from Intl in the active locale (en → Jan/Feb/…, ru →
 // янв./февр./…) — cached per locale since the chart renders on every hover

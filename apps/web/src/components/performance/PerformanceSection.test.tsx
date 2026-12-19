@@ -110,7 +110,7 @@ describe('PerformanceSection', () => {
       maxM: 10_100,
     });
     expect(screen.getByRole('heading', { name: 'Distance charts' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Distance per day' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
     expect(await screen.findByText('Training benefits')).toBeTruthy();
     expect(screen.getAllByText('Improving aerobic base').length).toBeGreaterThan(0);

@@ -103,6 +103,7 @@ export const ja: Record<MsgKey, string> = {
 
   'chart.noData': 'データが不足しています',
   'chart.axis.distance': '距離 ({unit})',
+  'chart.weekOf': '{date} の週',
   'chart.axis.elapsed': '経過時間',
   'chart.axis.date': '日付',
 
@@ -355,6 +356,13 @@ export const ja: Record<MsgKey, string> = {
   'search.chartsHint':
     'チャートは読み込み済みページだけでなく、検索に一致するすべてのアクティビティを使用します。',
   'search.distanceChart': 'アクティビティごとの距離',
+  'search.groupBy': 'グループ化',
+  'search.groupDay': '日',
+  'search.groupWeek': '週',
+  'search.groupMonth': '月',
+  'search.distanceByDay': '1日ごとの距離',
+  'search.distanceByWeek': '週ごとの距離',
+  'search.distanceByMonth': '月ごとの距離',
   'search.cumulativeChart': '累積距離',
   'search.activities': 'アクティビティ',
   'search.avgDistance': '平均距離',

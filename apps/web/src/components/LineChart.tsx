@@ -233,7 +233,8 @@ export function LineChart({
           <g transform={`translate(${tipX},${tipY})`}>
             <rect width={tipW} height={tipH} rx={6} className="chart-tip" />
             <text x={8} y={14} className="chart-tip-date">
-              {isDist ? fmtKm(hp.x) : spanDays < 1.5 ? fmtElapsed(hp.x - x0) : fmtDay(hp.x)}
+              {hp.label ??
+                (isDist ? fmtKm(hp.x) : spanDays < 1.5 ? fmtElapsed(hp.x - x0) : fmtDay(hp.x))}
             </text>
             <text x={8} y={28} className="chart-tip-val">
               {fmtVal(hp.y)}

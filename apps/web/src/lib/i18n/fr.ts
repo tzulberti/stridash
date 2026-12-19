@@ -103,6 +103,7 @@ export const fr: Record<MsgKey, string> = {
 
   'chart.noData': 'pas assez de données',
   'chart.axis.distance': 'distance ({unit})',
+  'chart.weekOf': 'Semaine du {date}',
   'chart.axis.elapsed': 'écoulé',
   'chart.axis.date': 'date',
 
@@ -356,6 +357,13 @@ export const fr: Record<MsgKey, string> = {
   'search.chartsHint':
     'Les graphiques utilisent toutes les activités correspondant à la recherche, pas seulement la page chargée.',
   'search.distanceChart': 'Distance par activité',
+  'search.groupBy': 'Regrouper par',
+  'search.groupDay': 'Jour',
+  'search.groupWeek': 'Semaine',
+  'search.groupMonth': 'Mois',
+  'search.distanceByDay': 'Distance par jour',
+  'search.distanceByWeek': 'Distance par semaine',
+  'search.distanceByMonth': 'Distance par mois',
   'search.cumulativeChart': 'Distance cumulée',
   'search.activities': 'Activités',
   'search.avgDistance': 'Distance moy.',

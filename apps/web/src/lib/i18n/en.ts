@@ -113,6 +113,7 @@ export const en = {
   // ─── charts ───────────────────────────────────────────────────────────────
   'chart.noData': 'not enough data',
   'chart.axis.distance': 'distance ({unit})',
+  'chart.weekOf': 'Week of {date}',
   'chart.axis.elapsed': 'elapsed',
   'chart.axis.date': 'date',
 
@@ -415,6 +416,13 @@ export const en = {
   'search.charts': 'Distance charts',
   'search.chartsHint': 'Charts use all activities matching this search, not just the loaded page.',
   'search.distanceChart': 'Distance per activity',
+  'search.groupBy': 'Group by',
+  'search.groupDay': 'Day',
+  'search.groupWeek': 'Week',
+  'search.groupMonth': 'Month',
+  'search.distanceByDay': 'Distance per day',
+  'search.distanceByWeek': 'Distance per week',
+  'search.distanceByMonth': 'Distance per month',
   'search.cumulativeChart': 'Cumulative distance',
   'search.activities': 'Activities',
   'search.avgDistance': 'Avg distance',

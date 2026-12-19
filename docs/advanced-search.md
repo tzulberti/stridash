@@ -98,14 +98,16 @@ and clicking the last isolated item restores all series.
 
 Below the summary are two distance charts, also covering the full filtered set:
 
-- **Distance per activity** — one bar per activity on its start date. Bars are
-  narrowed automatically when activities fall close together so they do not
-  overlap.
-- **Cumulative distance** — running total over the same chronological series.
+- **Distance per day / week / month** — total distance for each grouping
+  bucket. Days are UTC dates, weeks start on Monday UTC, and months are UTC
+  calendar months. Bars are narrowed automatically when buckets fall close
+  together so they do not overlap.
+- **Cumulative distance** — running total over the same grouped series.
 
-Both charts have an activity-type filter. Their X axes use the applied search
-date range, so the charts extend through the end of the filtered period even
-when the last activity happened earlier. The `/activities/query` response
+Both charts have an activity-type filter and a **Group by** selector (default
+**Day**, with **Week** and **Month** options). Their X axes use the applied
+search date range, so the charts extend through the end of the filtered period
+even when the last activity happened earlier. The `/activities/query` response
 returns the chronological `distancePoints` used by these charts.
 
 ## Query-builder behaviour

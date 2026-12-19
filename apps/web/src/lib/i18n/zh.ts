@@ -103,6 +103,7 @@ export const zh: Record<MsgKey, string> = {
 
   'chart.noData': '数据不足',
   'chart.axis.distance': '距离 ({unit})',
+  'chart.weekOf': '{date} 当周',
   'chart.axis.elapsed': '已用时',
   'chart.axis.date': '日期',
 
@@ -348,6 +349,13 @@ export const zh: Record<MsgKey, string> = {
   'search.charts': '距离图表',
   'search.chartsHint': '图表使用与搜索匹配的所有活动，而不仅是已加载页面。',
   'search.distanceChart': '每次活动距离',
+  'search.groupBy': '分组方式',
+  'search.groupDay': '日',
+  'search.groupWeek': '周',
+  'search.groupMonth': '月',
+  'search.distanceByDay': '每日距离',
+  'search.distanceByWeek': '每周距离',
+  'search.distanceByMonth': '每月距离',
   'search.cumulativeChart': '累计距离',
   'search.activities': '活动',
   'search.avgDistance': '平均距离',

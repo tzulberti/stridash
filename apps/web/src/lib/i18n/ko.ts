@@ -103,6 +103,7 @@ export const ko: Record<MsgKey, string> = {
 
   'chart.noData': '데이터가 부족합니다',
   'chart.axis.distance': '거리 ({unit})',
+  'chart.weekOf': '{date} 주',
   'chart.axis.elapsed': '경과 시간',
   'chart.axis.date': '날짜',
 
@@ -353,6 +354,13 @@ export const ko: Record<MsgKey, string> = {
   'search.charts': '거리 차트',
   'search.chartsHint': '차트는 로드된 페이지뿐 아니라 검색과 일치하는 모든 활동을 사용합니다.',
   'search.distanceChart': '활동별 거리',
+  'search.groupBy': '그룹화',
+  'search.groupDay': '일',
+  'search.groupWeek': '주',
+  'search.groupMonth': '월',
+  'search.distanceByDay': '일별 거리',
+  'search.distanceByWeek': '주별 거리',
+  'search.distanceByMonth': '월별 거리',
   'search.cumulativeChart': '누적 거리',
   'search.activities': '활동',
   'search.avgDistance': '평균 거리',

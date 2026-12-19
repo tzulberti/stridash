@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ActivityDistancePoint, ActivityType } from '@stridash/types';
+import { fmtDay, monthShort, type Point } from '../lib/chart';
+import { groupDistancePoints, type DistanceGrouping } from '../lib/distance-chart';
 import { FEED_TYPES, metersPerUnit, unitLabel } from '../lib/format';
 import { t } from '../lib/i18n/index';
 import { BarChart } from './BarChart';
@@ -19,6 +21,7 @@ export function AdvancedSearchCharts({
   to?: string;
 }) {
   const [type, setType] = useState<TypeFilter>('');
+  const [grouping, setGrouping] = useState<DistanceGrouping>('day');
 
   const availableTypes = useMemo(() => {
     const seen = new Set(points.map((point) => point.type));
@@ -45,32 +48,46 @@ export function AdvancedSearchCharts({
     const end = Number.isFinite(toMs) ? Math.max(toMs, last) : last;
     return { start, end };
   }, [filtered, from, to]);
-  const activityPoints = useMemo(
-    () =>
-      filtered.map((point) => ({
-        x: Date.parse(point.startTime),
-        y: (point.distanceM ?? 0) / unitM,
-      })),
-    [filtered, unitM],
-  );
-  const cumulativePoints = useMemo(() => {
-    if (filtered.length === 0) return [];
+  const grouped = useMemo(() => groupDistancePoints(filtered, grouping), [filtered, grouping]);
+  const clampX = (timeMs: number): number => {
+    let x = timeMs;
+    if (Number.isFinite(domain.start)) x = Math.max(x, domain.start);
+    if (Number.isFinite(domain.end)) x = Math.min(x, domain.end);
+    return x;
+  };
+  const bucketLabel = (timeMs: number): string => {
+    if (grouping === 'week') return t('chart.weekOf', { date: fmtDay(timeMs) });
+    if (grouping === 'month') {
+      const d = new Date(timeMs);
+      return `${monthShort(d)} ${d.getUTCFullYear()}`;
+    }
+    return fmtDay(timeMs);
+  };
+  const activityPoints = grouped.map((bucket) => ({
+    x: clampX(bucket.timeMs),
+    y: bucket.distanceM / unitM,
+    label: bucketLabel(bucket.timeMs),
+  }));
+  const cumulativePoints = (() => {
+    if (grouped.length === 0) return [];
     let total = 0;
-    const out = [
-      {
-        x: Number.isFinite(domain.start) ? domain.start : Date.parse(filtered[0]!.startTime) - 1,
-        y: 0,
-      },
-    ];
-    for (const point of filtered) {
-      total += (point.distanceM ?? 0) / unitM;
-      out.push({ x: Date.parse(point.startTime), y: total });
+    const startX = Number.isFinite(domain.start) ? domain.start : clampX(grouped[0]!.timeMs);
+    const out: Point[] = [{ x: startX, y: 0, label: fmtDay(startX) }];
+    for (const bucket of grouped) {
+      total += bucket.distanceM / unitM;
+      out.push({ x: clampX(bucket.timeMs), y: total, label: bucketLabel(bucket.timeMs) });
     }
     if (Number.isFinite(domain.end) && domain.end > out[out.length - 1]!.x) {
       out.push({ x: domain.end, y: total });
     }
     return out;
-  }, [filtered, unitM, domain]);
+  })();
+  const distanceTitle =
+    grouping === 'day'
+      ? t('search.distanceByDay')
+      : grouping === 'week'
+        ? t('search.distanceByWeek')
+        : t('search.distanceByMonth');
 
   if (points.length === 0) return null;
 
@@ -81,30 +98,44 @@ export function AdvancedSearchCharts({
           <h3>{t('search.charts')}</h3>
           <p className="muted">{t('search.chartsHint')}</p>
         </div>
-        <label className="search-chart-filter">
-          <span>{t('feed.type')}</span>
-          <select
-            value={type}
-            onChange={(e) => setType(e.target.value as TypeFilter)}
-            aria-label={t('feed.type')}
-          >
-            <option value="">{t('dash.allTypes')}</option>
-            {availableTypes.map((option) => (
-              <option key={option} value={option}>
-                {option.toLowerCase().replaceAll('_', ' ')}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="search-charts-controls">
+          <label className="search-chart-filter">
+            <span>{t('feed.type')}</span>
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value as TypeFilter)}
+              aria-label={t('feed.type')}
+            >
+              <option value="">{t('dash.allTypes')}</option>
+              {availableTypes.map((option) => (
+                <option key={option} value={option}>
+                  {option.toLowerCase().replaceAll('_', ' ')}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="search-chart-filter">
+            <span>{t('search.groupBy')}</span>
+            <select
+              value={grouping}
+              onChange={(e) => setGrouping(e.target.value as DistanceGrouping)}
+              aria-label={t('search.groupBy')}
+            >
+              <option value="day">{t('search.groupDay')}</option>
+              <option value="week">{t('search.groupWeek')}</option>
+              <option value="month">{t('search.groupMonth')}</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       <section className="search-chart">
-        <h4>{t('search.distanceChart')}</h4>
+        <h4>{distanceTitle}</h4>
         <BarChart
           points={activityPoints}
           color="#30a46c"
           label={unitLabel()}
-          ariaLabel={t('search.distanceChart')}
+          ariaLabel={distanceTitle}
           unit={` ${unitLabel()}`}
           xMin={Number.isFinite(domain.start) ? domain.start : undefined}
           xMax={Number.isFinite(domain.end) ? domain.end : undefined}

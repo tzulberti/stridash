@@ -103,6 +103,7 @@ export const nl: Record<MsgKey, string> = {
 
   'chart.noData': 'niet genoeg gegevens',
   'chart.axis.distance': 'afstand ({unit})',
+  'chart.weekOf': 'Week van {date}',
   'chart.axis.elapsed': 'verstreken',
   'chart.axis.date': 'datum',
 
@@ -357,6 +358,13 @@ export const nl: Record<MsgKey, string> = {
   'search.chartsHint':
     'De grafieken gebruiken alle activiteiten die bij de zoekopdracht passen, niet alleen de geladen pagina.',
   'search.distanceChart': 'Afstand per activiteit',
+  'search.groupBy': 'Groeperen op',
+  'search.groupDay': 'Dag',
+  'search.groupWeek': 'Week',
+  'search.groupMonth': 'Maand',
+  'search.distanceByDay': 'Afstand per dag',
+  'search.distanceByWeek': 'Afstand per week',
+  'search.distanceByMonth': 'Afstand per maand',
   'search.cumulativeChart': 'Cumulatieve afstand',
   'search.activities': 'Activiteiten',
   'search.avgDistance': 'Gem. afstand',

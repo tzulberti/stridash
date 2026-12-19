@@ -169,7 +169,7 @@ describe('AdvancedSearchSection', () => {
     expect(await screen.findByText('Sweet spot')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Summary by type' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Distance charts' })).toBeNull();
-    expect(screen.queryByRole('img', { name: 'Distance per activity' })).toBeNull();
+    expect(screen.queryByRole('img', { name: 'Distance per day' })).toBeNull();
     expect(screen.queryByRole('img', { name: 'Cumulative distance' })).toBeNull();
   });
 

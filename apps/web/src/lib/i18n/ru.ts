@@ -103,6 +103,7 @@ export const ru: Record<MsgKey, string> = {
 
   'chart.noData': 'недостаточно данных',
   'chart.axis.distance': 'дистанция ({unit})',
+  'chart.weekOf': 'Неделя с {date}',
   'chart.axis.elapsed': 'прошло',
   'chart.axis.date': 'дата',
 
@@ -354,6 +355,13 @@ export const ru: Record<MsgKey, string> = {
   'search.chartsHint':
     'Графики используют все активности, подходящие под запрос, а не только загруженную страницу.',
   'search.distanceChart': 'Дистанция за активность',
+  'search.groupBy': 'Группировать по',
+  'search.groupDay': 'День',
+  'search.groupWeek': 'Неделя',
+  'search.groupMonth': 'Месяц',
+  'search.distanceByDay': 'Дистанция по дням',
+  'search.distanceByWeek': 'Дистанция по неделям',
+  'search.distanceByMonth': 'Дистанция по месяцам',
   'search.cumulativeChart': 'Накопленная дистанция',
   'search.activities': 'Активности',
   'search.avgDistance': 'Средняя дистанция',

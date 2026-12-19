@@ -2071,6 +2071,12 @@ footer {
   margin: 0;
   font-size: 12px;
 }
+.search-charts-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .search-chart-filter {
   display: inline-flex;
   align-items: center;
