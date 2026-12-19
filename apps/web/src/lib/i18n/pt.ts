@@ -387,6 +387,8 @@ export const pt: Record<MsgKey, string> = {
   'records.intro': 'Tempos de corrida mais rápidos para distâncias padrão no período selecionado.',
   'records.heading': 'Recordes de corrida',
   'records.timeRange': 'Período',
+  'records.filtered': 'Período selecionado',
+  'records.allTime': 'Todo o período',
   'records.record': 'Melhor tempo',
   'records.activity': 'Atividade',
   'records.date': 'Data',

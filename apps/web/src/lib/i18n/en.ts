@@ -446,6 +446,8 @@ export const en = {
   'records.intro': 'Fastest running times for standard distance marks in the selected time range.',
   'records.heading': 'Running records',
   'records.timeRange': 'Time range',
+  'records.filtered': 'Selected range',
+  'records.allTime': 'All time',
   'records.record': 'Fastest time',
   'records.activity': 'Activity',
   'records.date': 'Date',

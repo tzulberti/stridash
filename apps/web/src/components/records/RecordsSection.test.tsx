@@ -8,7 +8,7 @@ import { setLocale, setUnit } from '../../lib/format';
 const { apiMock } = vi.hoisted(() => ({ apiMock: vi.fn() }));
 vi.mock('../../lib/api', () => ({ api: apiMock }));
 
-const points: ActivityDistancePoint[] = [
+const filteredPoints: ActivityDistancePoint[] = [
   {
     id: 'slow-5k',
     headline: 'Slow 5k',
@@ -51,6 +51,34 @@ const points: ActivityDistancePoint[] = [
   },
 ];
 
+const allTimePoints: ActivityDistancePoint[] = [
+  ...filteredPoints,
+  {
+    id: 'old-5k',
+    headline: 'Old 5k record',
+    type: 'RUN',
+    startTime: '2025-05-01T08:00:00.000Z',
+    distanceM: 5_050,
+    durationS: 1_400,
+  },
+  {
+    id: 'all-10k',
+    headline: 'All 10k',
+    type: 'RUN',
+    startTime: '2025-06-01T08:00:00.000Z',
+    distanceM: 10_050,
+    durationS: 3_000,
+  },
+  {
+    id: 'old-half',
+    headline: 'Old half',
+    type: 'RUN',
+    startTime: '2025-07-01T08:00:00.000Z',
+    distanceM: 21_150,
+    durationS: 5_100,
+  },
+];
+
 function defaultRange(): { from: string; to: string } {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
@@ -63,14 +91,24 @@ beforeEach(() => {
   setLocale('en');
   setUnit('km');
   apiMock.mockReset();
-  apiMock.mockResolvedValue({ items: [], nextCursor: null, distancePoints: points });
+  apiMock.mockImplementation(
+    async (_path: string, opts?: { body?: { from?: string; to?: string } }) => ({
+      items: [],
+      nextCursor: null,
+      distancePoints: opts?.body?.from || opts?.body?.to ? filteredPoints : allTimePoints,
+    }),
+  );
   window.history.replaceState(null, '', '/records');
 });
 
 afterEach(() => cleanup());
 
+function tbodyRows(table: HTMLElement): HTMLElement[] {
+  return within(table.querySelector('tbody') as HTMLElement).getAllByRole('row');
+}
+
 describe('RecordsSection', () => {
-  it('loads fastest running records for the default 1y range', async () => {
+  it('compares filtered records with all-time records for the default 1y range', async () => {
     const openActivity = vi.fn();
     render(<RecordsSection token="tok" openActivity={openActivity} />);
 
@@ -81,19 +119,35 @@ describe('RecordsSection', () => {
       token: 'tok',
       body: { limit: 1, types: ['RUN'], ...defaultRange() },
     });
+    expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+      method: 'QUERY',
+      token: 'tok',
+      body: { limit: 1, types: ['RUN'] },
+    });
+    expect(within(table).getByText('Selected range')).toBeTruthy();
+    expect(within(table).getByText('All time')).toBeTruthy();
 
-    const rows = within(table).getAllByRole('row').slice(1);
+    const rows = tbodyRows(table);
     expect(rows).toHaveLength(5);
-    expect(within(rows[0]!).getByText('25:00')).toBeTruthy();
-    expect(within(rows[0]!).getByText('Fast 5k')).toBeTruthy();
-    expect(within(rows[1]!).getAllByText('—').length).toBeGreaterThan(0);
-    expect(within(rows[2]!).getAllByText('—').length).toBeGreaterThan(0);
-    expect(within(rows[3]!).getByText('1:30:00')).toBeTruthy();
-    expect(within(rows[3]!).getByText('Half PR')).toBeTruthy();
-    expect(within(rows[4]!).getByText('3:00:00')).toBeTruthy();
-    expect(within(rows[4]!).getByText('Marathon PR')).toBeTruthy();
-    expect(screen.queryByText('Fast ride 5k')).toBeNull();
 
+    const fiveK = within(rows[0]!).getAllByRole('cell');
+    expect(fiveK[1]?.textContent).toBe('25:00');
+    expect(fiveK[2]?.textContent).toBe('Fast 5k');
+    expect(fiveK[4]?.textContent).toBe('23:20');
+    expect(fiveK[5]?.textContent).toBe('Old 5k record');
+
+    const tenK = within(rows[1]!).getAllByRole('cell');
+    expect(tenK[1]?.textContent).toBe('—');
+    expect(tenK[4]?.textContent).toBe('50:00');
+    expect(tenK[5]?.textContent).toBe('All 10k');
+
+    const half = within(rows[3]!).getAllByRole('cell');
+    expect(half[1]?.textContent).toBe('1:30:00');
+    expect(half[2]?.textContent).toBe('Half PR');
+    expect(half[4]?.textContent).toBe('1:25:00');
+    expect(half[5]?.textContent).toBe('Old half');
+
+    expect(screen.queryByText('Fast ride 5k')).toBeNull();
     fireEvent.click(within(table).getByRole('link', { name: 'Fast 5k' }));
     expect(openActivity).toHaveBeenCalledWith('fast-5k');
   });
@@ -107,7 +161,7 @@ describe('RecordsSection', () => {
     const today = now.toISOString().slice(0, 10);
     const from7d = new Date(now.getTime() - 7 * 86_400_000).toISOString().slice(0, 10);
     await waitFor(() =>
-      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
         body: {
@@ -122,7 +176,7 @@ describe('RecordsSection', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'all' }));
     await waitFor(() =>
-      expect(apiMock).toHaveBeenLastCalledWith('/activities/query', {
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
         method: 'QUERY',
         token: 'tok',
         body: { limit: 1, types: ['RUN'] },
@@ -132,7 +186,7 @@ describe('RecordsSection', () => {
   });
 
   it('shows an empty state and surfaces errors', async () => {
-    apiMock.mockResolvedValueOnce({ items: [], nextCursor: null, distancePoints: [] });
+    apiMock.mockResolvedValue({ items: [], nextCursor: null, distancePoints: [] });
     const { unmount } = render(<RecordsSection token="tok" openActivity={vi.fn()} />);
     expect(await screen.findByText('No running records match this time range.')).toBeTruthy();
     unmount();

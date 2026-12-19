@@ -389,6 +389,8 @@ export const fr: Record<MsgKey, string> = {
     'Meilleurs temps de course pour les distances standard dans la période sélectionnée.',
   'records.heading': 'Records de course',
   'records.timeRange': 'Période',
+  'records.filtered': 'Période sélectionnée',
+  'records.allTime': 'Toutes périodes',
   'records.record': 'Meilleur temps',
   'records.activity': 'Activité',
   'records.date': 'Date',

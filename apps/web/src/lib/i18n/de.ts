@@ -389,6 +389,8 @@ export const de: Record<MsgKey, string> = {
   'records.intro': 'Schnellste Laufzeiten für Standarddistanzen im ausgewählten Zeitraum.',
   'records.heading': 'Laufrekorde',
   'records.timeRange': 'Zeitraum',
+  'records.filtered': 'Ausgewählter Zeitraum',
+  'records.allTime': 'Alle Zeiten',
   'records.record': 'Schnellste Zeit',
   'records.activity': 'Aktivität',
   'records.date': 'Datum',

@@ -25,14 +25,23 @@ breakdown, but only the five record marks are shown:
 | Half marathon | 21.1–21.3 km |
 | Full marathon | 42–43 km |
 
-Only activities of type `RUN` are considered. For each mark the page selects
-the lowest `durationS`; equal durations keep the earlier activity. Missing
-records display `—`. Each record links to its activity detail page.
+Only activities of type `RUN` are considered. For each mark the page compares
+two sets of columns:
+
+- **Selected range** — fastest time (plus activity and date) within the
+  selected time filter.
+- **All time** — fastest time (plus activity and date) over the complete
+  history.
+
+For each set the page selects the lowest `durationS`; equal durations keep
+the earlier activity. Missing records display `—`. Each record links to its
+activity detail page.
 
 ## API usage
 
-The page sends a first-page `QUERY /api/activities/query` request with
-`limit: 1`, `types: ["RUN"]` and the selected `from` / `to` bounds. The
-full-result `distancePoints` rows include `id`, `headline`, `type`,
+The page sends two first-page `QUERY /api/activities/query` requests with
+`limit: 1` and `types: ["RUN"]`: one with the selected `from` / `to` bounds
+for the filtered columns, and one without date bounds for all-time columns.
+The full-result `distancePoints` rows include `id`, `headline`, `type`,
 `startTime`, `distanceM`, and `durationS`, which are used to compute the
 records client-side.

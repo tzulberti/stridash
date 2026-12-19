@@ -378,6 +378,8 @@ export const zh: Record<MsgKey, string> = {
   'records.intro': '所选时间范围内标准距离的最快跑步成绩。',
   'records.heading': '跑步纪录',
   'records.timeRange': '时间范围',
+  'records.filtered': '所选时间范围',
+  'records.allTime': '全部时间',
   'records.record': '最快用时',
   'records.activity': '活动',
   'records.date': '日期',

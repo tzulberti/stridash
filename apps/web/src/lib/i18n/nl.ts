@@ -389,6 +389,8 @@ export const nl: Record<MsgKey, string> = {
   'records.intro': 'Snelste looptijden voor standaardafstanden in het geselecteerde tijdsbereik.',
   'records.heading': 'Hardlooprecords',
   'records.timeRange': 'Tijdsbereik',
+  'records.filtered': 'Geselecteerd bereik',
+  'records.allTime': 'Alle tijden',
   'records.record': 'Snelste tijd',
   'records.activity': 'Activiteit',
   'records.date': 'Datum',

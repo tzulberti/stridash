@@ -364,7 +364,7 @@ describe('App auth flow', () => {
 
     expect(await screen.findByRole('heading', { name: 'Records' })).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'Running records' })).toBeTruthy();
-    expect(await screen.findByText('Morning run')).toBeTruthy();
+    expect((await screen.findAllByText('Morning run')).length).toBeGreaterThan(0);
     const now = new Date();
     const today = now.toISOString().slice(0, 10);
     const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString().slice(0, 10);

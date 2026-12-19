@@ -386,6 +386,8 @@ export const ja: Record<MsgKey, string> = {
   'records.intro': '選択した期間内の標準距離における最速のランニングタイム。',
   'records.heading': 'ランニング記録',
   'records.timeRange': '期間',
+  'records.filtered': '選択した期間',
+  'records.allTime': '全期間',
   'records.record': '最速タイム',
   'records.activity': 'アクティビティ',
   'records.date': '日付',

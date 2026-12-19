@@ -386,6 +386,8 @@ export const ru: Record<MsgKey, string> = {
   'records.intro': 'Лучшее время бега на стандартных дистанциях за выбранный период.',
   'records.heading': 'Беговые рекорды',
   'records.timeRange': 'Период',
+  'records.filtered': 'Выбранный период',
+  'records.allTime': 'За всё время',
   'records.record': 'Лучшее время',
   'records.activity': 'Активность',
   'records.date': 'Дата',

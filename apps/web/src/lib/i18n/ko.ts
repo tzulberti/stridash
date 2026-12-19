@@ -383,6 +383,8 @@ export const ko: Record<MsgKey, string> = {
   'records.intro': '선택한 기간의 표준 거리별 최고 러닝 기록.',
   'records.heading': '러닝 기록',
   'records.timeRange': '기간',
+  'records.filtered': '선택한 기간',
+  'records.allTime': '전체 기간',
   'records.record': '최고 기록',
   'records.activity': '활동',
   'records.date': '날짜',

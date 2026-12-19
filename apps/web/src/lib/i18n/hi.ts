@@ -383,6 +383,8 @@ export const hi: Record<MsgKey, string> = {
   'records.intro': 'चयनित समय सीमा में मानक दूरियों के लिए सबसे तेज़ दौड़ समय।',
   'records.heading': 'रनिंग रिकॉर्ड',
   'records.timeRange': 'समय सीमा',
+  'records.filtered': 'चयनित अवधि',
+  'records.allTime': 'सभी समय',
   'records.record': 'सबसे तेज़ समय',
   'records.activity': 'गतिविधि',
   'records.date': 'तारीख',

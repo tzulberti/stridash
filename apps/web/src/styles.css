@@ -1944,6 +1944,11 @@ footer {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
+.records-table thead th[colspan] {
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
 .performance-widget {
   margin-bottom: 14px;
   padding: 14px;

@@ -37,7 +37,8 @@ export function RecordsSection({
   const [initial] = useState(() => readRecordTimeRange(window.location.search));
   const [from, setFrom] = useState(initial.from);
   const [to, setTo] = useState(initial.to);
-  const [records, setRecords] = useState<RunningRecords | null>(null);
+  const [filteredRecords, setFilteredRecords] = useState<RunningRecords | null>(null);
+  const [allTimeRecords, setAllTimeRecords] = useState<RunningRecords | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestSeq = useRef(0);
@@ -57,13 +58,18 @@ export function RecordsSection({
     const seq = ++requestSeq.current;
     setLoading(true);
     setError(null);
-    const body: ActivityQueryRequest = { limit: 1, types: ['RUN'] as ActivityType[] };
-    if (from) body.from = `${from}T00:00:00.000Z`;
-    if (to) body.to = `${to}T23:59:59.999Z`;
-    api<ActivityPage>('/activities/query', { method: 'QUERY', token, body })
-      .then((res) => {
+    const rangeBody: ActivityQueryRequest = { limit: 1, types: ['RUN'] as ActivityType[] };
+    if (from) rangeBody.from = `${from}T00:00:00.000Z`;
+    if (to) rangeBody.to = `${to}T23:59:59.999Z`;
+    const allTimeBody: ActivityQueryRequest = { limit: 1, types: ['RUN'] as ActivityType[] };
+    Promise.all([
+      api<ActivityPage>('/activities/query', { method: 'QUERY', token, body: rangeBody }),
+      api<ActivityPage>('/activities/query', { method: 'QUERY', token, body: allTimeBody }),
+    ])
+      .then(([rangeRes, allRes]) => {
         if (seq !== requestSeq.current) return;
-        setRecords(findRunningRecords(res.distancePoints ?? []));
+        setFilteredRecords(findRunningRecords(rangeRes.distancePoints ?? []));
+        setAllTimeRecords(findRunningRecords(allRes.distancePoints ?? []));
       })
       .catch((err: unknown) => {
         if (seq !== requestSeq.current) return;
@@ -85,7 +91,10 @@ export function RecordsSection({
     setTo(next.to);
   }
 
-  const hasAnyRecord = records ? RECORD_BUCKET_IDS.some((id) => records[id] !== null) : false;
+  const hasAnyRecord =
+    filteredRecords && allTimeRecords
+      ? RECORD_BUCKET_IDS.some((id) => filteredRecords[id] !== null || allTimeRecords[id] !== null)
+      : false;
 
   return (
     <section className="connections-page records-page">
@@ -130,7 +139,7 @@ export function RecordsSection({
 
       {error && <p className="error">{error}</p>}
       {loading && <p>{t('common.loading')}</p>}
-      {!loading && !error && records && (
+      {!loading && !error && filteredRecords && allTimeRecords && (
         <div className="card records-card">
           <h3>{t('records.heading')}</h3>
           {!hasAnyRecord ? (
@@ -140,7 +149,14 @@ export function RecordsSection({
               <table className="list records-table" aria-label={t('records.heading')}>
                 <thead>
                   <tr>
-                    <th>{t('feed.distance')}</th>
+                    <th rowSpan={2}>{t('feed.distance')}</th>
+                    <th colSpan={3}>{t('records.filtered')}</th>
+                    <th colSpan={3}>{t('records.allTime')}</th>
+                  </tr>
+                  <tr>
+                    <th>{t('records.record')}</th>
+                    <th>{t('records.activity')}</th>
+                    <th>{t('records.date')}</th>
                     <th>{t('records.record')}</th>
                     <th>{t('records.activity')}</th>
                     <th>{t('records.date')}</th>
@@ -148,15 +164,10 @@ export function RecordsSection({
                 </thead>
                 <tbody>
                   {RECORD_BUCKETS.map((bucket) => {
-                    const record = records[bucket.id];
-                    return (
-                      <tr key={bucket.id}>
-                        <td>
-                          <span className="distance-bucket">
-                            <span>{t(bucket.label)}</span>
-                            <span className="muted">{bucket.range}</span>
-                          </span>
-                        </td>
+                    const filtered = filteredRecords[bucket.id];
+                    const allTime = allTimeRecords[bucket.id];
+                    const recordCells = (record: RunningRecords[RecordBucketId]) => (
+                      <>
                         <td className="records-time">{record ? fmtMin(record.durationS) : '—'}</td>
                         <td>
                           {record ? (
@@ -174,6 +185,18 @@ export function RecordsSection({
                           )}
                         </td>
                         <td>{record ? fmtDate(record.startTime) : '—'}</td>
+                      </>
+                    );
+                    return (
+                      <tr key={bucket.id}>
+                        <td>
+                          <span className="distance-bucket">
+                            <span>{t(bucket.label)}</span>
+                            <span className="muted">{bucket.range}</span>
+                          </span>
+                        </td>
+                        {recordCells(filtered)}
+                        {recordCells(allTime)}
                       </tr>
                     );
                   })}
