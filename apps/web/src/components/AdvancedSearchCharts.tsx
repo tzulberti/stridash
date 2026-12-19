@@ -139,6 +139,7 @@ export function AdvancedSearchCharts({
           unit={` ${unitLabel()}`}
           xMin={Number.isFinite(domain.start) ? domain.start : undefined}
           xMax={Number.isFinite(domain.end) ? domain.end : undefined}
+          xTickMode={grouping === 'month' ? 'points' : 'time'}
         />
       </section>
 

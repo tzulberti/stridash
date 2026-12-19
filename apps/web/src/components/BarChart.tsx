@@ -12,6 +12,7 @@ export function BarChart({
   unit,
   xMin,
   xMax,
+  xTickMode = 'time',
 }: {
   points: Point[];
   color: string;
@@ -22,6 +23,8 @@ export function BarChart({
   /** Optional axis bounds, e.g. the applied search date range. */
   xMin?: number;
   xMax?: number;
+  /** "points" places tick labels under the bars (using point.label when set). */
+  xTickMode?: 'time' | 'points';
 }) {
   const [hover, setHover] = useState<number | null>(null);
   if (points.length === 0) return <div className="empty">{t('chart.noData')}</div>;
@@ -78,12 +81,25 @@ export function BarChart({
   const yTicks = niceTicks(y0, y1, 4);
   const xTickCount = Math.max(2, Math.round(plotW / 170));
   const xTicks =
-    spanX > 0
-      ? Array.from({ length: xTickCount }, (_, i) => {
-          const value = x0 + (spanX * i) / (xTickCount - 1);
-          return { x: value, label: fmtTick(value, spanDays, x0) };
-        })
-      : [{ x: x0, label: fmtDay(x0) }];
+    xTickMode === 'points'
+      ? (() => {
+          const byX = new Map<number, string>();
+          for (const point of points) {
+            if (!byX.has(point.x)) byX.set(point.x, point.label ?? fmtDay(point.x));
+          }
+          const ordered = [...byX.entries()].sort((a, b) => a[0] - b[0]);
+          const maxLabels = Math.max(1, Math.floor(plotW / 60));
+          const stride = Math.max(1, Math.ceil(ordered.length / maxLabels));
+          return ordered
+            .filter((_, index) => index % stride === 0)
+            .map(([x, label]) => ({ x, label }));
+        })()
+      : spanX > 0
+        ? Array.from({ length: xTickCount }, (_, i) => {
+            const value = x0 + (spanX * i) / (xTickCount - 1);
+            return { x: value, label: fmtTick(value, spanDays, x0) };
+          })
+        : [{ x: x0, label: fmtDay(x0) }];
 
   const svgMove = (e: ReactMouseEvent<SVGSVGElement>): void => {
     const rect = e.currentTarget.getBoundingClientRect();

@@ -39,7 +39,18 @@ describe('AdvancedSearchCharts', () => {
     expect(container.querySelectorAll('.chart-bar')).toHaveLength(4);
 
     fireEvent.change(grouping, { target: { value: 'month' } });
-    expect(screen.getByRole('img', { name: 'Distance per month' })).toBeTruthy();
+    const monthChart = screen.getByRole('img', { name: 'Distance per month' });
+    expect(monthChart).toBeTruthy();
     expect(container.querySelectorAll('.chart-bar')).toHaveLength(3);
+    const bars = monthChart.querySelectorAll('.chart-bar');
+    for (const [index, label] of ['Jan 2026', 'Feb 2026', 'Mar 2026'].entries()) {
+      const labelEl = [...monthChart.querySelectorAll('text')].find(
+        (el) => el.textContent === label,
+      );
+      expect(labelEl).toBeTruthy();
+      const bar = bars[index]!;
+      const barCenter = Number(bar.getAttribute('x')) + Number(bar.getAttribute('width')) / 2;
+      expect(Number(labelEl!.getAttribute('x'))).toBeCloseTo(barCenter, 5);
+    }
   });
 });

@@ -100,8 +100,10 @@ Below the summary are two distance charts, also covering the full filtered set:
 
 - **Distance per day / week / month** — total distance for each grouping
   bucket. Days are UTC dates, weeks start on Monday UTC, and months are UTC
-  calendar months. Bars are narrowed automatically when buckets fall close
-  together so they do not overlap.
+  calendar months. Monthly axis labels sit directly under their bar columns
+  (thinned when there are too many months to label without overlap). Bars are
+  narrowed automatically when buckets fall close together so they do not
+  overlap.
 - **Cumulative distance** — running total over the same grouped series.
 
 Both charts have an activity-type filter and a **Group by** selector (default
