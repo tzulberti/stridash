@@ -1,8 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { Activity, ActivityDistancePoint, ActivityPage } from '@stridash/types';
+import type { Activity, ActivityPage } from '@stridash/types';
 import { api } from '../lib/api';
 import { ActivityFilterBuilder, type GearOption } from './ActivityFilterBuilder';
-import { AdvancedSearchCharts } from './AdvancedSearchCharts';
 import { activityQueryBody, type ActivityFilters } from '../lib/activity-filters';
 import { TYPE_EMOJI, fmtDate, fmtKm, fmtMin, fmtSpeed } from '../lib/format';
 import { t } from '../lib/i18n/index';
@@ -23,7 +22,6 @@ export function AdvancedSearchSection(props: {
   const { token, gear, openActivity, onBack } = props;
   const [applied, setApplied] = useState<ActivityFilters | null>(null);
   const [items, setItems] = useState<Activity[]>([]);
-  const [distancePoints, setDistancePoints] = useState<ActivityDistancePoint[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [activitySort, setActivitySort] = useState<ActivitySortState>(DEFAULT_ACTIVITY_SORT);
   const [loading, setLoading] = useState(false);
@@ -55,9 +53,6 @@ export function AdvancedSearchSection(props: {
         });
         if (seq !== requestSeq.current) return false;
         setItems((prev) => (cursor ? [...prev, ...res.items] : res.items));
-        if (!cursor) {
-          setDistancePoints(res.distancePoints ?? []);
-        }
         setNextCursor(res.nextCursor);
         setApplied(next);
         setRan(true);
@@ -98,13 +93,6 @@ export function AdvancedSearchSection(props: {
             <h3>{t('search.results')}</h3>
             {ran && <span className="muted">{countLabel}</span>}
           </div>
-          {ran && (
-            <AdvancedSearchCharts
-              points={distancePoints}
-              from={applied?.from ?? ''}
-              to={applied?.to ?? ''}
-            />
-          )}
           {loading && items.length === 0 && <p>{t('common.loading')}</p>}
           {ran && items.length === 0 && <p className="empty">{t('search.none')}</p>}
           {items.length > 0 && (

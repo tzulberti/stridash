@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type {
   ActivityBenefitCounts,
+  ActivityDistancePoint,
   ActivityPage,
   ActivityPerformancePoint,
   ActivityTrainingStatusCount,
@@ -8,6 +9,7 @@ import type {
 } from '@stridash/types';
 import { api } from '../../lib/api';
 import { ActivityFilterBuilder, type GearOption } from '../ActivityFilterBuilder';
+import { AdvancedSearchCharts } from '../AdvancedSearchCharts';
 import { activityQueryBody, type ActivityFilters } from '../../lib/activity-filters';
 import { t } from '../../lib/i18n/index';
 import { ActivityTypeSummaryWidget } from './ActivityTypeSummaryWidget';
@@ -32,6 +34,8 @@ export function PerformanceSection({
   );
   const [performancePoints, setPerformancePoints] = useState<ActivityPerformancePoint[]>([]);
   const [summary, setSummary] = useState<ActivityTypeSummary[]>([]);
+  const [distancePoints, setDistancePoints] = useState<ActivityDistancePoint[]>([]);
+  const [applied, setApplied] = useState<ActivityFilters | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestSeq = useRef(0);
@@ -49,9 +53,11 @@ export function PerformanceSection({
         });
         if (seq !== requestSeq.current) return false;
         setSummary(res.summary ?? []);
+        setDistancePoints(res.distancePoints ?? []);
         setBenefitCounts(res.benefitCounts ?? null);
         setTrainingStatusCounts(res.trainingStatusCounts ?? []);
         setPerformancePoints(res.performancePoints ?? []);
+        setApplied(filters);
         return true;
       } catch (err) {
         if (seq !== requestSeq.current) return false;
@@ -85,6 +91,13 @@ export function PerformanceSection({
       {error && <p className="error">{error}</p>}
       {loading && <p>{t('common.loading')}</p>}
       {!loading && !error && <ActivityTypeSummaryWidget summary={summary} />}
+      {!loading && !error && distancePoints.length > 0 && (
+        <AdvancedSearchCharts
+          points={distancePoints}
+          from={applied?.from ?? ''}
+          to={applied?.to ?? ''}
+        />
+      )}
       {!loading && !error && benefitCounts && <TrainingBenefitsWidget counts={benefitCounts} />}
       {!loading && !error && <TrainingStatusWidget counts={trainingStatusCounts} />}
       {!loading && !error && performancePoints.length > 0 && (

@@ -150,7 +150,7 @@ describe('AdvancedSearchSection', () => {
     expect(rows[2]?.textContent).toContain('Easy run');
   });
 
-  it('shows distance charts without the moved Summary by type card', async () => {
+  it('does not render the moved Summary by type or distance charts in advanced search', async () => {
     apiMock.mockResolvedValueOnce({
       items: [ride, run],
       nextCursor: null,
@@ -166,18 +166,11 @@ describe('AdvancedSearchSection', () => {
     });
     render(<AdvancedSearchSection {...baseProps} />);
 
-    const firstResult = await screen.findByText('Sweet spot');
+    expect(await screen.findByText('Sweet spot')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Summary by type' })).toBeNull();
-
-    expect(screen.getByRole('heading', { name: 'Distance charts' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
-
-    const chartType = screen.getByRole('combobox', { name: 'Activity Type' });
-    fireEvent.change(chartType, { target: { value: 'RUN' } });
-    expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
-    expect(firstResult).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Distance charts' })).toBeNull();
+    expect(screen.queryByRole('img', { name: 'Distance per activity' })).toBeNull();
+    expect(screen.queryByRole('img', { name: 'Cumulative distance' })).toBeNull();
   });
 
   it('does not render the full-result performance widgets in advanced search', async () => {

@@ -57,6 +57,11 @@ describe('PerformanceSection', () => {
         anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
       },
       trainingStatusCounts: [{ status: 'MAINTAINING_2', count: 5 }],
+      distancePoints: [
+        { type: 'RUN', startTime: '2026-12-01T08:00:00.000Z', distanceM: 4_000 },
+        { type: 'RIDE', startTime: '2026-12-02T08:00:00.000Z', distanceM: 30_000 },
+        { type: 'RUN', startTime: '2026-12-03T08:00:00.000Z', distanceM: 11_000 },
+      ],
       performancePoints: [
         {
           type: 'RUN',
@@ -82,6 +87,9 @@ describe('PerformanceSection', () => {
     expect(within(summaryCard).getByText('2')).toBeTruthy();
     expect(within(summaryCard).getAllByText('15.00 km').length).toBeGreaterThan(0);
     expect(within(summaryCard).getByText('1:30:00')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Distance charts' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
     expect(await screen.findByText('Training benefits')).toBeTruthy();
     expect(screen.getAllByText('Improving aerobic base').length).toBeGreaterThan(0);
     expect(screen.getAllByText('No anaerobic benefit').length).toBeGreaterThan(0);

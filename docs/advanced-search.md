@@ -73,19 +73,19 @@ clicked to sort the loaded rows, and clicking it again reverses the order.
 
 The per-activity-type **Summary by type** card (activity count, total
 distance, total duration, average distance and average duration for the
-**entire filtered result set**, not just the loaded page) lives on the
-**Performance** page (`/performance`) alongside the **Training benefits** and
-**Training status** count widgets. The server computes the summary with a
-grouped aggregate alongside the first page; the averages are derived from
-those totals in the UI. That page uses the shared filter builder and queries
-the same API with `limit: 1`, using the full-result groups returned for the
-filtered result set. It also shows two date-stacked bar charts:
-**Benefits by date** (separate aerobic and anaerobic charts, each segment
-colored by benefit) and **Training status by date** (segments colored by
-status). Each bar is one UTC date, with a legend and hover breakdown.
-Legend items and count-list rows are clickable like Datadog series toggles:
-clicking one isolates it, further clicks add/remove categories, and clicking
-the last isolated item restores all series.
+**entire filtered result set**, not just the loaded page) and the two
+**Distance charts** live on the **Performance** page (`/performance`)
+alongside the **Training benefits** and **Training status** count widgets.
+The server computes the summary with a grouped aggregate alongside the first
+page; the averages are derived from those totals in the UI. That page uses the
+shared filter builder and queries the same API with `limit: 1`, using the
+full-result groups returned for the filtered result set. It also shows two
+date-stacked bar charts: **Benefits by date** (separate aerobic and anaerobic
+charts, each segment colored by benefit) and **Training status by date**
+(segments colored by status). Each bar is one UTC date, with a legend and
+hover breakdown. Legend items and count-list rows are clickable like Datadog
+series toggles: clicking one isolates it, further clicks add/remove categories,
+and clicking the last isolated item restores all series.
 
 Below the summary are two distance charts, also covering the full filtered set:
 
