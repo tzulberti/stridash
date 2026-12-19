@@ -327,6 +327,7 @@ export const nl: Record<MsgKey, string> = {
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': 'Geavanceerd zoeken',
   'nav.performance': 'Prestaties',
+  'nav.records': 'Records',
   'search.intro': 'Bouw een query om activiteiten in je volledige geschiedenis te vinden.',
   'search.builder': 'Querybouwer',
   'search.hint': 'Alle voorwaarden worden gecombineerd met EN.',
@@ -384,6 +385,14 @@ export const nl: Record<MsgKey, string> = {
   'performance.timelineHint':
     'Elke balk stapelt de activiteiten van die datum, gekleurd per categorie.',
   'performance.byDate': 'per datum',
+  'records.intro': 'Snelste looptijden voor standaardafstanden in het geselecteerde tijdsbereik.',
+  'records.heading': 'Hardlooprecords',
+  'records.timeRange': 'Tijdsbereik',
+  'records.record': 'Snelste tijd',
+  'records.activity': 'Activiteit',
+  'records.date': 'Datum',
+  'records.empty': 'Geen hardlooprecords in dit tijdsbereik.',
+  'records.marathon': 'Volledige marathon',
   'search.invalidDistance': 'De minimumafstand mag niet groter zijn dan de maximumafstand.',
   'search.invalidDuration': 'Duur moet een geldige tijd zijn (bijvoorbeeld 01:30 of 00:45).',
   'search.invalidDurationRange': 'Minimale duur mag niet groter zijn dan maximale duur.',

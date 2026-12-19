@@ -303,9 +303,13 @@ export interface ActivityTypeSummary {
 
 /** One matching activity's distance for the advanced-search charts. */
 export interface ActivityDistancePoint {
+  /** Activity id/headline/duration are included on QUERY full-result rows. */
+  id?: string;
+  headline?: string;
   type: ActivityType;
   startTime: string;
   distanceM: number | null;
+  durationS?: number;
 }
 
 /** One activity's date/type and Garmin training categories for timeline charts. */

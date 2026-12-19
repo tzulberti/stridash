@@ -26,6 +26,7 @@ import { GearSection } from './components/GearSection';
 import { ActivityDetail } from './components/ActivityDetail';
 import { AdvancedSearchSection } from './components/AdvancedSearchSection';
 import { PerformanceSection } from './components/performance/PerformanceSection';
+import { RecordsSection } from './components/records/RecordsSection';
 import { PublicActivityPage } from './components/PublicActivityPage';
 import { DashboardView } from './components/DashboardView';
 import {
@@ -313,6 +314,11 @@ export default function App() {
     window.history.pushState(null, '', '/performance');
     setRoute({ name: 'performance' });
   }
+  function openRecords(): void {
+    if (route.name === 'records') return;
+    window.history.pushState(null, '', '/records');
+    setRoute({ name: 'records' });
+  }
   function openDistanceSearch(
     type: ActivityType,
     range: { from: string; to: string; minM: number; maxM: number },
@@ -563,6 +569,7 @@ export default function App() {
       goHome={goHome}
       openSearch={openSearch}
       openPerformance={openPerformance}
+      openRecords={openRecords}
       openConnections={openConnections}
       openGear={openGear}
       openShares={openShares}
@@ -601,6 +608,17 @@ export default function App() {
           onBack={goHome}
           onOpenDistanceSearch={openDistanceSearch}
         />
+        {footer}
+      </main>
+    );
+  }
+
+  // the running-records page is its own URL: /records
+  if (route.name === 'records') {
+    return (
+      <main>
+        {header}
+        <RecordsSection token={token ?? ''} onBack={goHome} openActivity={openActivity} />
         {footer}
       </main>
     );

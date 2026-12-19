@@ -6,6 +6,7 @@ export function AppHeader(props: {
   goHome: () => void;
   openSearch: () => void;
   openPerformance: () => void;
+  openRecords: () => void;
   openConnections: () => void;
   openGear: () => void;
   openShares: () => void;
@@ -17,6 +18,7 @@ export function AppHeader(props: {
     goHome,
     openSearch,
     openPerformance,
+    openRecords,
     openConnections,
     openGear,
     openShares,
@@ -99,6 +101,17 @@ export function AppHeader(props: {
               }}
             >
               {t('nav.performance')}
+            </a>
+            <a
+              href="/records"
+              className={active('records')}
+              aria-current={current === 'records' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(openRecords);
+              }}
+            >
+              {t('nav.records')}
             </a>
             <a
               href="/connections"

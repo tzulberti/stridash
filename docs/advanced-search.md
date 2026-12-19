@@ -181,8 +181,9 @@ accepts comma-separated `gearIds`, `aerobicBenefit`, `anaerobicBenefit` and
 `trainingStatus` values. `summary` contains one
 `{ type, count, distanceM, durationS }` row per matching activity type and
 always covers the full filtered set, not only the current page.
-`distancePoints` is the chronological `{ type, startTime, distanceM }` list used
-by the two distance charts. `benefitCounts` is
+`distancePoints` is the chronological
+`{ id, headline, type, startTime, distanceM, durationS }` list used by the
+distance charts and the Records page. `benefitCounts` is
 `{ aerobic: [{ code, count }], anaerobic: [{ code, count }] }`, with counts
 taken across the full filtered result set and raw codes sorted by count.
 `trainingStatusCounts` is `[{ status, count }]`, using raw Training Status

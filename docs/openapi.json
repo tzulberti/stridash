@@ -1864,11 +1864,21 @@
                       "items": {
                         "type": "object",
                         "required": [
+                          "id",
+                          "headline",
                           "type",
                           "startTime",
-                          "distanceM"
+                          "distanceM",
+                          "durationS"
                         ],
                         "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "headline": {
+                            "type": "string"
+                          },
                           "type": {
                             "type": "string",
                             "enum": [
@@ -1891,6 +1901,9 @@
                               "number",
                               "null"
                             ]
+                          },
+                          "durationS": {
+                            "type": "integer"
                           }
                         }
                       }

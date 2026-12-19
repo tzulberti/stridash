@@ -8,6 +8,7 @@ const baseProps = {
   goHome: vi.fn(),
   openSearch: vi.fn(),
   openPerformance: vi.fn(),
+  openRecords: vi.fn(),
   openConnections: vi.fn(),
   openGear: vi.fn(),
   openShares: vi.fn(),
@@ -39,6 +40,10 @@ describe('AppHeader', () => {
     fireEvent.click(menu);
     fireEvent.click(screen.getByRole('link', { name: 'Performance' }));
     expect(baseProps.openPerformance).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(menu);
+    fireEvent.click(screen.getByRole('link', { name: 'Records' }));
+    expect(baseProps.openRecords).toHaveBeenCalledTimes(1);
 
     fireEvent.click(menu);
     fireEvent.click(screen.getByRole('link', { name: 'Providers Sync' }));
@@ -86,6 +91,9 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Performance' }).getAttribute('aria-current')).toBe(
       'page',
     );
+
+    rerender(<AppHeader {...baseProps} current="records" />);
+    expect(screen.getByRole('link', { name: 'Records' }).getAttribute('aria-current')).toBe('page');
 
     rerender(<AppHeader {...baseProps} current="gear" />);
     expect(screen.getByRole('link', { name: 'Gear' }).getAttribute('aria-current')).toBe('page');

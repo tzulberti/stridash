@@ -1138,7 +1138,14 @@ describe('activities list', () => {
     expect(body.nextCursor).toBeNull();
     expect(body.summary).toEqual([{ type: 'RUN', count: 1, distanceM: 5_100, durationS: 1_800 }]);
     expect(body.distancePoints).toEqual([
-      { type: 'RUN', startTime: '2026-11-01T07:00:00.000Z', distanceM: 5_100 },
+      {
+        id: runId,
+        headline: 'Morning run',
+        type: 'RUN',
+        startTime: '2026-11-01T07:00:00.000Z',
+        distanceM: 5_100,
+        durationS: 1_800,
+      },
     ]);
   });
 

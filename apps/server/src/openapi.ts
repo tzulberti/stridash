@@ -171,14 +171,17 @@ const activityQueryResponse = jsonResponse({
       description: 'Chronological per-activity distances for the search charts',
       items: {
         type: 'object',
-        required: ['type', 'startTime', 'distanceM'],
+        required: ['id', 'headline', 'type', 'startTime', 'distanceM', 'durationS'],
         properties: {
+          id: { type: 'string', format: 'uuid' },
+          headline: { type: 'string' },
           type: {
             type: 'string',
             enum: ['RUN', 'RIDE', 'VIRTUAL_RIDE', 'WALK', 'HIKE', 'SWIM', 'WORKOUT', 'OTHER'],
           },
           startTime: { type: 'string', format: 'date-time' },
           distanceM: { type: ['number', 'null'] },
+          durationS: { type: 'integer' },
         },
       },
     },

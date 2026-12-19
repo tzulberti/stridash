@@ -152,9 +152,12 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
         ? prisma.activity.findMany({
             where,
             select: {
+              id: true,
+              headline: true,
               type: true,
               startTime: true,
               distanceM: true,
+              durationS: true,
               aerobicTeMessage: true,
               anaerobicTeMessage: true,
               trainingStatus: true,
@@ -193,9 +196,12 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
               durationS: row._sum.durationS ?? 0,
             })),
             distancePoints: distanceRows.map((row) => ({
+              id: row.id,
+              headline: row.headline,
               type: row.type,
               startTime: row.startTime.toISOString(),
               distanceM: row.distanceM === null ? null : Number(row.distanceM),
+              durationS: row.durationS,
             })),
             benefitCounts: countActivityBenefits(distanceRows),
             trainingStatusCounts: countTrainingStatuses(distanceRows),

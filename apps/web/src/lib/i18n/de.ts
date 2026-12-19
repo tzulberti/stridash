@@ -327,6 +327,7 @@ export const de: Record<MsgKey, string> = {
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': 'Erweiterte Suche',
   'nav.performance': 'Leistung',
+  'nav.records': 'Rekorde',
   'search.intro': 'Erstelle eine Abfrage, um Aktivitäten in deinem gesamten Verlauf zu finden.',
   'search.builder': 'Abfrage-Generator',
   'search.hint': 'Alle Bedingungen werden mit UND kombiniert.',
@@ -384,6 +385,14 @@ export const de: Record<MsgKey, string> = {
   'performance.timelineHint':
     'Jeder Balken stapelt die Aktivitäten dieses Datums, nach Kategorie eingefärbt.',
   'performance.byDate': 'nach Datum',
+  'records.intro': 'Schnellste Laufzeiten für Standarddistanzen im ausgewählten Zeitraum.',
+  'records.heading': 'Laufrekorde',
+  'records.timeRange': 'Zeitraum',
+  'records.record': 'Schnellste Zeit',
+  'records.activity': 'Aktivität',
+  'records.date': 'Datum',
+  'records.empty': 'Keine Laufrekorde in diesem Zeitraum.',
+  'records.marathon': 'Vollmarathon',
   'search.invalidDistance': 'Die Mindestdistanz darf nicht größer als die Höchstdistanz sein.',
   'search.invalidDuration': 'Die Dauer muss eine gültige Zeit sein (z. B. 01:30 oder 00:45).',
   'search.invalidDurationRange': 'Die Mindestdauer darf nicht größer als die Höchstdauer sein.',

@@ -324,6 +324,7 @@ export const ru: Record<MsgKey, string> = {
   // ─── advanced search ──────────────────────────────────────────────────────
   'nav.search': 'Расширенный поиск',
   'nav.performance': 'Эффективность',
+  'nav.records': 'Рекорды',
   'search.intro': 'Составьте запрос, чтобы найти активности за всю историю.',
   'search.builder': 'Конструктор запроса',
   'search.hint': 'Все условия объединяются через И.',
@@ -381,6 +382,14 @@ export const ru: Record<MsgKey, string> = {
   'performance.timelineHint':
     'Каждый столбец показывает активности за эту дату, окрашенные по категориям.',
   'performance.byDate': 'по датам',
+  'records.intro': 'Лучшее время бега на стандартных дистанциях за выбранный период.',
+  'records.heading': 'Беговые рекорды',
+  'records.timeRange': 'Период',
+  'records.record': 'Лучшее время',
+  'records.activity': 'Активность',
+  'records.date': 'Дата',
+  'records.empty': 'В этом периоде нет беговых рекордов.',
+  'records.marathon': 'Полный марафон',
   'search.invalidDistance': 'Минимальная дистанция не может превышать максимальную.',
   'search.invalidDuration':
     'Длительность должна быть корректным временем (например 1:30 или 0:45).',

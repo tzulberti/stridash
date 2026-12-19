@@ -111,7 +111,16 @@ function mockApi() {
         items: [activity],
         nextCursor: null,
         summary: [{ type: 'RUN', count: 1, distanceM: 5_050, durationS: 1_800 }],
-        distancePoints: [{ type: 'RUN', startTime: '2026-12-01T08:00:00.000Z', distanceM: 5_050 }],
+        distancePoints: [
+          {
+            id: 'a1',
+            headline: 'Morning run',
+            type: 'RUN',
+            startTime: '2026-12-01T08:00:00.000Z',
+            distanceM: 5_050,
+            durationS: 1_800,
+          },
+        ],
         benefitCounts: {
           aerobic: [{ code: 'IMPROVING_AEROBIC_BASE_8', count: 3 }],
           anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
@@ -343,6 +352,36 @@ describe('App auth flow', () => {
         },
       }),
     );
+  });
+
+  it('opens the records page from the hamburger menu', async () => {
+    readToken.mockReturnValue('tok');
+    render(<App />);
+    await screen.findByText('Latest weight');
+
+    fireEvent.click(screen.getByRole('button', { name: 'menu' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Records' }));
+
+    expect(await screen.findByRole('heading', { name: 'Records' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Running records' })).toBeTruthy();
+    expect(await screen.findByText('Morning run')).toBeTruthy();
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString().slice(0, 10);
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: {
+          limit: 1,
+          types: ['RUN'],
+          from: `${yearStart}T00:00:00.000Z`,
+          to: `${today}T23:59:59.999Z`,
+        },
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'menu' }));
+    expect(screen.getByRole('link', { name: 'Records' }).getAttribute('aria-current')).toBe('page');
   });
 
   it('opens the shared-links page from the hamburger menu', async () => {

@@ -206,6 +206,7 @@ export type Route =
   | { name: 'share'; id: string }
   | { name: 'search' }
   | { name: 'performance' }
+  | { name: 'records' }
   | { name: 'connections' }
   | { name: 'gear' }
   | { name: 'shares' }
@@ -217,6 +218,7 @@ export function parseRoute(pathname: string): Route {
   if (share?.[1]) return { name: 'share', id: share[1] };
   if (/^\/search\/?$/.test(pathname)) return { name: 'search' };
   if (/^\/performance\/?$/.test(pathname)) return { name: 'performance' };
+  if (/^\/records\/?$/.test(pathname)) return { name: 'records' };
   if (/^\/connections\/?$/.test(pathname)) return { name: 'connections' };
   if (/^\/gear\/?$/.test(pathname)) return { name: 'gear' };
   if (/^\/shares\/?$/.test(pathname)) return { name: 'shares' };

@@ -88,6 +88,7 @@ See [`docs/roadmap.md`](docs/roadmap.md) for the full plan. Milestone summary:
 - [Strava](docs/strava.md) — OAuth setup, scopes and sync behaviour
 - [Provider ToS risk](docs/provider-tos-risk.md) — per-provider terms/risk notes
 - [Advanced search](docs/advanced-search.md) — query builder and activity API filters
+- [Running records](docs/records.md) — fastest running times for standard distance marks
 - [OpenAPI](docs/openapi.json) — API spec (also served at `/api/openapi.json`)
 - [API tokens](docs/api-tokens.md) — long-lived tokens for MCP/automation
 - [MCP server](docs/mcp.md) — read-only LLM tools over stdio

@@ -1922,6 +1922,28 @@ footer {
   color: var(--muted);
   font-size: 11px;
 }
+.records-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+}
+.records-filter .date-presets {
+  flex: 0 1 auto;
+}
+.records-card {
+  padding: 12px 14px;
+}
+.records-card h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.records-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
 .performance-widget {
   margin-bottom: 14px;
   padding: 14px;
