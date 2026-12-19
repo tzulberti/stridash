@@ -24,12 +24,10 @@ import { TrainingStatusWidget } from './TrainingStatusWidget';
 export function PerformanceSection({
   token,
   gear,
-  onBack,
   onOpenDistanceSearch,
 }: {
   token: string;
   gear: readonly GearOption[];
-  onBack: () => void;
   onOpenDistanceSearch?: (
     type: ActivityType,
     range: { from: string; to: string; minM: number; maxM: number },
@@ -93,9 +91,6 @@ export function PerformanceSection({
 
   return (
     <section className="connections-page performance-page">
-      <button type="button" className="btn ghost" onClick={onBack}>
-        {t('nav.backDashboard')}
-      </button>
       <h2>{t('nav.performance')}</h2>
       <p className="muted">{t('performance.intro')}</p>
       <ActivityFilterBuilder

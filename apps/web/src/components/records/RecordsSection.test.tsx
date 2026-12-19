@@ -72,7 +72,7 @@ afterEach(() => cleanup());
 describe('RecordsSection', () => {
   it('loads fastest running records for the default 1y range', async () => {
     const openActivity = vi.fn();
-    render(<RecordsSection token="tok" onBack={vi.fn()} openActivity={openActivity} />);
+    render(<RecordsSection token="tok" openActivity={openActivity} />);
 
     expect(screen.getByRole('heading', { name: 'Records' })).toBeTruthy();
     const table = await screen.findByRole('table', { name: 'Running records' });
@@ -99,7 +99,7 @@ describe('RecordsSection', () => {
   });
 
   it('re-queries with calendar presets and persists all in the URL', async () => {
-    render(<RecordsSection token="tok" onBack={vi.fn()} openActivity={vi.fn()} />);
+    render(<RecordsSection token="tok" openActivity={vi.fn()} />);
     await screen.findByRole('table', { name: 'Running records' });
 
     fireEvent.click(screen.getByRole('button', { name: '7d' }));
@@ -133,14 +133,12 @@ describe('RecordsSection', () => {
 
   it('shows an empty state and surfaces errors', async () => {
     apiMock.mockResolvedValueOnce({ items: [], nextCursor: null, distancePoints: [] });
-    const { unmount } = render(
-      <RecordsSection token="tok" onBack={vi.fn()} openActivity={vi.fn()} />,
-    );
+    const { unmount } = render(<RecordsSection token="tok" openActivity={vi.fn()} />);
     expect(await screen.findByText('No running records match this time range.')).toBeTruthy();
     unmount();
 
     apiMock.mockRejectedValueOnce(new Error('records down'));
-    render(<RecordsSection token="tok" onBack={vi.fn()} openActivity={vi.fn()} />);
+    render(<RecordsSection token="tok" openActivity={vi.fn()} />);
     expect(await screen.findByText('records down')).toBeTruthy();
   });
 });

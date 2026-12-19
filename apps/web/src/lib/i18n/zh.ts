@@ -6,6 +6,7 @@ export const zh: Record<MsgKey, string> = {
   'nav.menu': '菜单',
   'nav.brandTitle': '返回仪表盘',
   'nav.providers': '同步',
+  'nav.dashboard': '仪表盘',
   'nav.gear': '装备',
   'nav.shares': '分享链接',
   'nav.settings': '设置',

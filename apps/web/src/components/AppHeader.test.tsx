@@ -33,6 +33,12 @@ describe('AppHeader', () => {
 
     fireEvent.click(menu);
     expect(menu.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(screen.getByRole('link', { name: 'Dashboard' }));
+    expect(baseProps.goHome).toHaveBeenCalledTimes(1);
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(menu);
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(screen.getByRole('link', { name: 'Advanced search' }));
     expect(baseProps.openSearch).toHaveBeenCalledTimes(1);
     expect(menu.getAttribute('aria-expanded')).toBe('false');
@@ -67,9 +73,13 @@ describe('AppHeader', () => {
   });
 
   it('marks the active page with aria-current inside the menu', () => {
-    const { rerender } = render(<AppHeader {...baseProps} current="settings" />);
+    const { rerender } = render(<AppHeader {...baseProps} current="dashboard" />);
     fireEvent.click(screen.getByRole('button', { name: 'menu' }));
+    expect(screen.getByRole('link', { name: 'Dashboard' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
 
+    rerender(<AppHeader {...baseProps} current="settings" />);
     expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('aria-current')).toBe(
       'page',
     );

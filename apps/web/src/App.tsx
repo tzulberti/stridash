@@ -605,7 +605,6 @@ export default function App() {
         <PerformanceSection
           token={token ?? ''}
           gear={gear}
-          onBack={goHome}
           onOpenDistanceSearch={openDistanceSearch}
         />
         {footer}
@@ -618,7 +617,7 @@ export default function App() {
     return (
       <main>
         {header}
-        <RecordsSection token={token ?? ''} onBack={goHome} openActivity={openActivity} />
+        <RecordsSection token={token ?? ''} openActivity={openActivity} />
         {footer}
       </main>
     );
@@ -629,12 +628,7 @@ export default function App() {
     return (
       <main>
         {header}
-        <AdvancedSearchSection
-          token={token ?? ''}
-          gear={gear}
-          openActivity={openActivity}
-          onBack={goHome}
-        />
+        <AdvancedSearchSection token={token ?? ''} gear={gear} openActivity={openActivity} />
         {footer}
       </main>
     );

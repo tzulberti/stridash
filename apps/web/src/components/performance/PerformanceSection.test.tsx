@@ -81,12 +81,7 @@ describe('PerformanceSection', () => {
     });
     const onOpenDistanceSearch = vi.fn();
     render(
-      <PerformanceSection
-        token="tok"
-        gear={gear}
-        onBack={vi.fn()}
-        onOpenDistanceSearch={onOpenDistanceSearch}
-      />,
+      <PerformanceSection token="tok" gear={gear} onOpenDistanceSearch={onOpenDistanceSearch} />,
     );
 
     expect(screen.getByRole('heading', { name: 'Performance' })).toBeTruthy();
@@ -137,7 +132,7 @@ describe('PerformanceSection', () => {
       benefitCounts: { aerobic: [], anaerobic: [] },
       trainingStatusCounts: [],
     });
-    render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
+    render(<PerformanceSection token="tok" gear={gear} />);
     await screen.findByRole('heading', { name: 'Query builder' });
     await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(1));
 
@@ -205,14 +200,14 @@ describe('PerformanceSection', () => {
       benefitCounts: { aerobic: [], anaerobic: [] },
       trainingStatusCounts: [],
     });
-    render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
+    render(<PerformanceSection token="tok" gear={gear} />);
 
     expect(await screen.findByText('No performance data matches these filters.')).toBeTruthy();
   });
 
   it('surfaces load errors', async () => {
     apiMock.mockRejectedValueOnce(new Error('performance down'));
-    render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
+    render(<PerformanceSection token="tok" gear={gear} />);
 
     expect(await screen.findByText('performance down')).toBeTruthy();
   });

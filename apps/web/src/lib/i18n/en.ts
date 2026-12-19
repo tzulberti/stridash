@@ -11,6 +11,7 @@ export const en = {
   'nav.menu': 'menu',
   'nav.brandTitle': 'back to the dashboard',
   'nav.providers': 'Providers Sync',
+  'nav.dashboard': 'Dashboard',
   'nav.gear': 'Gear',
   'nav.shares': 'Shared links',
   'nav.settings': 'Settings',

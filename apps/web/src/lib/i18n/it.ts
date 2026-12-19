@@ -6,6 +6,7 @@ export const it: Record<MsgKey, string> = {
   'nav.menu': 'menu',
   'nav.brandTitle': 'torna alla dashboard',
   'nav.providers': 'Sincronizzazione',
+  'nav.dashboard': 'Dashboard',
   'nav.gear': 'Attrezzatura',
   'nav.shares': 'Link condivisi',
   'nav.settings': 'Impostazioni',

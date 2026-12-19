@@ -29,11 +29,9 @@ const RECORD_BUCKETS: ReadonlyArray<{ id: RecordBucketId; label: MsgKey; range: 
 /** Fastest running times for standard distance marks in a selected time range. */
 export function RecordsSection({
   token,
-  onBack,
   openActivity,
 }: {
   token: string;
-  onBack: () => void;
   openActivity: (id: string) => void;
 }) {
   const [initial] = useState(() => readRecordTimeRange(window.location.search));
@@ -91,9 +89,6 @@ export function RecordsSection({
 
   return (
     <section className="connections-page records-page">
-      <button type="button" className="btn ghost" onClick={onBack}>
-        {t('nav.backDashboard')}
-      </button>
       <h2>{t('nav.records')}</h2>
       <p className="muted">{t('records.intro')}</p>
 

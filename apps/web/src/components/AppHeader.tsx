@@ -81,6 +81,17 @@ export function AppHeader(props: {
         {menuOpen && (
           <nav id="primary-navigation" className="menu" aria-label="Primary">
             <a
+              href="/"
+              className={active('dashboard')}
+              aria-current={current === 'dashboard' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(goHome);
+              }}
+            >
+              {t('nav.dashboard')}
+            </a>
+            <a
               href="/search"
               className={active('search')}
               aria-current={current === 'search' ? 'page' : undefined}

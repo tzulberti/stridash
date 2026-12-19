@@ -6,6 +6,7 @@ export const ru: Record<MsgKey, string> = {
   'nav.menu': 'меню',
   'nav.brandTitle': 'вернуться на панель',
   'nav.providers': 'Синхронизация',
+  'nav.dashboard': 'Дашборд',
   'nav.gear': 'Инвентарь',
   'nav.shares': 'Общие ссылки',
   'nav.settings': 'Настройки',

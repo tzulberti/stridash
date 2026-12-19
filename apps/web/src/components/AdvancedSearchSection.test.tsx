@@ -62,7 +62,6 @@ const baseProps = {
   token: 'tok',
   gear: [{ id: 'g1', name: 'Road bike' }],
   openActivity: vi.fn(),
-  onBack: vi.fn(),
 };
 
 beforeEach(() => {

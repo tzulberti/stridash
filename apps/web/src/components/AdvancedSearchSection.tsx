@@ -17,9 +17,8 @@ export function AdvancedSearchSection(props: {
   token: string;
   gear: GearOption[];
   openActivity: (id: string) => void;
-  onBack: () => void;
 }) {
-  const { token, gear, openActivity, onBack } = props;
+  const { token, gear, openActivity } = props;
   const [applied, setApplied] = useState<ActivityFilters | null>(null);
   const [items, setItems] = useState<Activity[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -72,9 +71,6 @@ export function AdvancedSearchSection(props: {
 
   return (
     <section className="connections-page advanced-search">
-      <button type="button" className="btn ghost" onClick={onBack}>
-        {t('nav.backDashboard')}
-      </button>
       <h2>{t('nav.search')}</h2>
       <p className="muted">{t('search.intro')}</p>
 

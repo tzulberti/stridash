@@ -6,6 +6,7 @@ export const nl: Record<MsgKey, string> = {
   'nav.menu': 'menu',
   'nav.brandTitle': 'terug naar het dashboard',
   'nav.providers': 'Synchronisatie',
+  'nav.dashboard': 'Dashboard',
   'nav.gear': 'Uitrusting',
   'nav.shares': 'Gedeelde links',
   'nav.settings': 'Instellingen',
