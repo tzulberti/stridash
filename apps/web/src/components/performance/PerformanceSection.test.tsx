@@ -60,7 +60,7 @@ describe('PerformanceSection', () => {
       distancePoints: [
         { type: 'RUN', startTime: '2026-12-01T08:00:00.000Z', distanceM: 4_000 },
         { type: 'RIDE', startTime: '2026-12-02T08:00:00.000Z', distanceM: 30_000 },
-        { type: 'RUN', startTime: '2026-12-03T08:00:00.000Z', distanceM: 11_000 },
+        { type: 'RUN', startTime: '2026-12-03T08:00:00.000Z', distanceM: 10_050 },
       ],
       performancePoints: [
         {
@@ -87,6 +87,12 @@ describe('PerformanceSection', () => {
     expect(within(summaryCard).getByText('2')).toBeTruthy();
     expect(within(summaryCard).getAllByText('15.00 km').length).toBeGreaterThan(0);
     expect(within(summaryCard).getByText('1:30:00')).toBeTruthy();
+    fireEvent.click(within(summaryCard).getByRole('button', { name: /run/i }));
+    const breakdown = screen.getByRole('table', { name: 'Distance breakdown run' });
+    const breakdownRows = within(breakdown).getAllByRole('row').slice(1);
+    expect(breakdownRows).toHaveLength(7);
+    expect(within(breakdownRows[1]!).getAllByRole('cell')[1]?.textContent).toBe('1');
+    expect(within(breakdownRows[6]!).getAllByRole('cell')[1]?.textContent).toBe('1');
     expect(screen.getByRole('heading', { name: 'Distance charts' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();
@@ -100,7 +106,7 @@ describe('PerformanceSection', () => {
     expect(screen.getByRole('img', { name: 'Aerobic benefit by date' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Anaerobic benefit by date' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Training status by date' })).toBeTruthy();
-    expect(screen.getByRole('table')).toBeTruthy();
+    expect(screen.getAllByRole('table')).toHaveLength(2);
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',
       token: 'tok',

@@ -90,7 +90,9 @@ export function PerformanceSection({
       />
       {error && <p className="error">{error}</p>}
       {loading && <p>{t('common.loading')}</p>}
-      {!loading && !error && <ActivityTypeSummaryWidget summary={summary} />}
+      {!loading && !error && (
+        <ActivityTypeSummaryWidget summary={summary} points={distancePoints} />
+      )}
       {!loading && !error && distancePoints.length > 0 && (
         <AdvancedSearchCharts
           points={distancePoints}

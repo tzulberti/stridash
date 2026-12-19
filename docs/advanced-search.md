@@ -76,6 +76,11 @@ distance, total duration, average distance and average duration for the
 **entire filtered result set**, not just the loaded page) and the two
 **Distance charts** live on the **Performance** page (`/performance`)
 alongside the **Training benefits** and **Training status** count widgets.
+Clicking a type row in the summary toggles a second **Distance breakdown**
+table for that type, counted from the full-set `distancePoints`: 5 km mark
+(`5`–`5.1 km`), 10 km (`10`–`10.1 km`), 15 km (`15`–`15.2 km`), half marathon
+(`21.1`–`21.3 km`), more than half marathon (`21.3`–`42 km`), marathon
+(`42`–`43 km`), and **Other** for every other or unknown distance.
 The server computes the summary with a grouped aggregate alongside the first
 page; the averages are derived from those totals in the UI. That page uses the
 shared filter builder and queries the same API with `limit: 1`, using the
