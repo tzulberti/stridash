@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivityDistancePoint } from '@stridash/types';
-import { classifyDistance, countDistanceBuckets } from './distance-buckets';
+import { classifyDistance, countDistanceBuckets, DISTANCE_BUCKET_RANGES } from './distance-buckets';
 
 describe('classifyDistance', () => {
   it('uses the fixed 5/10/15 km, half marathon and marathon windows', () => {
@@ -22,6 +22,15 @@ describe('classifyDistance', () => {
     expect(classifyDistance(43_001)).toBe('other');
     expect(classifyDistance(4_999)).toBe('other');
     expect(classifyDistance(null)).toBe('other');
+  });
+
+  it('exposes the inclusive filter ranges used for drill-down links', () => {
+    expect(DISTANCE_BUCKET_RANGES['5k']).toEqual({ minM: 5_000, maxM: 5_100 });
+    expect(DISTANCE_BUCKET_RANGES['10k']).toEqual({ minM: 10_000, maxM: 10_100 });
+    expect(DISTANCE_BUCKET_RANGES['15k']).toEqual({ minM: 15_000, maxM: 15_200 });
+    expect(DISTANCE_BUCKET_RANGES.half).toEqual({ minM: 21_100, maxM: 21_300 });
+    expect(DISTANCE_BUCKET_RANGES.overHalf).toEqual({ minM: 21_300, maxM: 42_000 });
+    expect(DISTANCE_BUCKET_RANGES.marathon).toEqual({ minM: 42_000, maxM: 43_000 });
   });
 });
 

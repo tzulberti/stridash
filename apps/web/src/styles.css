@@ -1901,6 +1901,27 @@ footer {
 .distance-bucket .muted {
   font-size: 11px;
 }
+.distance-bucket-row.clickable {
+  cursor: pointer;
+}
+.distance-bucket-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.distance-bucket-row.clickable:hover .distance-bucket-button {
+  color: var(--accent);
+}
+.distance-bucket-arrow {
+  color: var(--muted);
+  font-size: 11px;
+}
 .performance-widget {
   margin-bottom: 14px;
   padding: 14px;

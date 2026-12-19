@@ -2,6 +2,8 @@ import type { ActivityDistancePoint, ActivityType } from '@stridash/types';
 
 export type DistanceBucketId = '5k' | '10k' | '15k' | 'half' | 'overHalf' | 'marathon' | 'other';
 
+export type KnownDistanceBucketId = Exclude<DistanceBucketId, 'other'>;
+
 export const DISTANCE_BUCKET_IDS: readonly DistanceBucketId[] = [
   '5k',
   '10k',
@@ -11,6 +13,18 @@ export const DISTANCE_BUCKET_IDS: readonly DistanceBucketId[] = [
   'marathon',
   'other',
 ];
+
+/** Inclusive meter bounds used for the distance filter when drilling into a
+ * known bucket (matches the range shown in the breakdown table). */
+export const DISTANCE_BUCKET_RANGES: Record<KnownDistanceBucketId, { minM: number; maxM: number }> =
+  {
+    '5k': { minM: 5_000, maxM: 5_100 },
+    '10k': { minM: 10_000, maxM: 10_100 },
+    '15k': { minM: 15_000, maxM: 15_200 },
+    half: { minM: 21_100, maxM: 21_300 },
+    overHalf: { minM: 21_300, maxM: 42_000 },
+    marathon: { minM: 42_000, maxM: 43_000 },
+  };
 
 const KM = 1000;
 

@@ -80,7 +80,11 @@ Clicking a type row in the summary toggles a second **Distance breakdown**
 table for that type, counted from the full-set `distancePoints`: 5 km mark
 (`5`–`5.1 km`), 10 km (`10`–`10.1 km`), 15 km (`15`–`15.2 km`), half marathon
 (`21.1`–`21.3 km`), more than half marathon (`21.3`–`42 km`), marathon
-(`42`–`43 km`), and **Other** for every other or unknown distance.
+(`42`–`43 km`), and **Other** for every other or unknown distance. Clicking any
+known bucket except **Other** navigates to Advanced Search with the same date
+range, the selected activity type (for example `RUN` from the running
+breakdown), the matching distance bounds in meters, and only the date/type/
+distance filter rows shown.
 The server computes the summary with a grouped aggregate alongside the first
 page; the averages are derived from those totals in the UI. That page uses the
 shared filter builder and queries the same API with `limit: 1`, using the

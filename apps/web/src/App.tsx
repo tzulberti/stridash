@@ -7,10 +7,11 @@
  */
 
 import { useEffect, useMemo, useState, useCallback } from 'react';
-import type { MeResponse, ChartChannelConfig, ChartProvider } from '@stridash/types';
+import type { ActivityType, MeResponse, ChartChannelConfig, ChartProvider } from '@stridash/types';
 import { clearTokens, readToken, storedRefreshToken } from './lib/token-storage';
 import { summarizeSyncStatus, type SyncStatusJson } from './lib/sync-summary';
 import { api, setTokenListener, tryRefresh } from './lib/api';
+import { distanceSearchPath } from './lib/activity-filters';
 
 // (fmtPace / fmtSplitTime moved to lib/format.ts)
 
@@ -312,6 +313,13 @@ export default function App() {
     window.history.pushState(null, '', '/performance');
     setRoute({ name: 'performance' });
   }
+  function openDistanceSearch(
+    type: ActivityType,
+    range: { from: string; to: string; minM: number; maxM: number },
+  ): void {
+    window.history.pushState(null, '', distanceSearchPath({ type, ...range }));
+    setRoute({ name: 'search' });
+  }
   function openGear(): void {
     window.history.pushState(null, '', '/gear');
     setRoute({ name: 'gear' });
@@ -587,7 +595,12 @@ export default function App() {
     return (
       <main>
         {header}
-        <PerformanceSection token={token ?? ''} gear={gear} onBack={goHome} />
+        <PerformanceSection
+          token={token ?? ''}
+          gear={gear}
+          onBack={goHome}
+          onOpenDistanceSearch={openDistanceSearch}
+        />
         {footer}
       </main>
     );

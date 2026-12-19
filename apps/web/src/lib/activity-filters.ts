@@ -467,6 +467,25 @@ export function activityQueryBody(
   return body;
 }
 
+/** Build an Advanced Search URL for a known breakdown bucket. */
+export function distanceSearchPath(input: {
+  type: ActivityType;
+  from?: string;
+  to?: string;
+  minM: number;
+  maxM: number;
+}): string {
+  const q = new URLSearchParams();
+  if (input.from) q.set('from', input.from);
+  if (input.to) q.set('to', input.to);
+  q.set('types', input.type);
+  q.set('dminM', String(Math.round(input.minM)));
+  q.set('dmaxM', String(Math.round(input.maxM)));
+  q.set('show', 'date,types,distance');
+  if (!input.from && !input.to) q.set('range', 'all');
+  return `/search?${q.toString()}`;
+}
+
 /** Write the current filter state to the shared URL parameter shape. */
 export function syncActivityFiltersUrl(
   basePath: string,

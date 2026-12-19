@@ -79,7 +79,15 @@ describe('PerformanceSection', () => {
         },
       ],
     });
-    render(<PerformanceSection token="tok" gear={gear} onBack={vi.fn()} />);
+    const onOpenDistanceSearch = vi.fn();
+    render(
+      <PerformanceSection
+        token="tok"
+        gear={gear}
+        onBack={vi.fn()}
+        onOpenDistanceSearch={onOpenDistanceSearch}
+      />,
+    );
 
     expect(screen.getByRole('heading', { name: 'Performance' })).toBeTruthy();
     const summaryHeading = await screen.findByRole('heading', { name: 'Summary by type' });
@@ -93,6 +101,14 @@ describe('PerformanceSection', () => {
     expect(breakdownRows).toHaveLength(7);
     expect(within(breakdownRows[1]!).getAllByRole('cell')[1]?.textContent).toBe('1');
     expect(within(breakdownRows[6]!).getAllByRole('cell')[1]?.textContent).toBe('1');
+    fireEvent.click(within(breakdownRows[1]!).getByRole('button', { name: /10 km/i }));
+    const appliedRange = defaultRange();
+    expect(onOpenDistanceSearch).toHaveBeenCalledWith('RUN', {
+      from: appliedRange.from.slice(0, 10),
+      to: appliedRange.to.slice(0, 10),
+      minM: 10_000,
+      maxM: 10_100,
+    });
     expect(screen.getByRole('heading', { name: 'Distance charts' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Distance per activity' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Cumulative distance' })).toBeTruthy();

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
 import { setLang } from './lib/i18n/index';
 import { setLocale, setUnit } from './lib/format';
@@ -110,6 +110,8 @@ function mockApi() {
       return {
         items: [activity],
         nextCursor: null,
+        summary: [{ type: 'RUN', count: 1, distanceM: 5_050, durationS: 1_800 }],
+        distancePoints: [{ type: 'RUN', startTime: '2026-12-01T08:00:00.000Z', distanceM: 5_050 }],
         benefitCounts: {
           aerobic: [{ code: 'IMPROVING_AEROBIC_BASE_8', count: 3 }],
           anaerobic: [{ code: 'NO_ANAEROBIC_BENEFIT_0', count: 2 }],
@@ -304,6 +306,43 @@ describe('App auth flow', () => {
         to: `${today}T23:59:59.999Z`,
       },
     });
+  });
+
+  it('drills from a Performance distance bucket into filtered Advanced Search', async () => {
+    readToken.mockReturnValue('tok');
+    window.history.replaceState(null, '', '/performance');
+    render(<App />);
+
+    const summaryHeading = await screen.findByRole('heading', { name: 'Summary by type' });
+    const summaryCard = summaryHeading.closest('.search-summary') as HTMLElement;
+    fireEvent.click(within(summaryCard).getByRole('button', { name: /run/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^5 km/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Advanced search' })).toBeTruthy();
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)).toISOString().slice(0, 10);
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get('from')).toBe(yearStart);
+    expect(params.get('to')).toBe(today);
+    expect(params.get('types')).toBe('RUN');
+    expect(params.get('dminM')).toBe('5000');
+    expect(params.get('dmaxM')).toBe('5100');
+    expect(params.get('show')).toBe('date,types,distance');
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: {
+          limit: 100,
+          from: `${yearStart}T00:00:00.000Z`,
+          to: `${today}T23:59:59.999Z`,
+          types: ['RUN'],
+          distanceMinM: 5000,
+          distanceMaxM: 5100,
+        },
+      }),
+    );
   });
 
   it('opens the shared-links page from the hamburger menu', async () => {

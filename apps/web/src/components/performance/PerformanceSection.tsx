@@ -5,12 +5,14 @@ import type {
   ActivityPage,
   ActivityPerformancePoint,
   ActivityTrainingStatusCount,
+  ActivityType,
   ActivityTypeSummary,
 } from '@stridash/types';
 import { api } from '../../lib/api';
 import { ActivityFilterBuilder, type GearOption } from '../ActivityFilterBuilder';
 import { AdvancedSearchCharts } from '../AdvancedSearchCharts';
 import { activityQueryBody, type ActivityFilters } from '../../lib/activity-filters';
+import { DISTANCE_BUCKET_RANGES, type KnownDistanceBucketId } from '../../lib/distance-buckets';
 import { t } from '../../lib/i18n/index';
 import { ActivityTypeSummaryWidget } from './ActivityTypeSummaryWidget';
 import { BenefitTimelineWidget } from './BenefitTimelineWidget';
@@ -23,10 +25,15 @@ export function PerformanceSection({
   token,
   gear,
   onBack,
+  onOpenDistanceSearch,
 }: {
   token: string;
   gear: readonly GearOption[];
   onBack: () => void;
+  onOpenDistanceSearch?: (
+    type: ActivityType,
+    range: { from: string; to: string; minM: number; maxM: number },
+  ) => void;
 }) {
   const [benefitCounts, setBenefitCounts] = useState<ActivityBenefitCounts | null>(null);
   const [trainingStatusCounts, setTrainingStatusCounts] = useState<ActivityTrainingStatusCount[]>(
@@ -70,6 +77,15 @@ export function PerformanceSection({
     [token],
   );
 
+  function handleDistanceClick(type: ActivityType, bucket: KnownDistanceBucketId): void {
+    const range = DISTANCE_BUCKET_RANGES[bucket];
+    onOpenDistanceSearch?.(type, {
+      from: applied?.from ?? '',
+      to: applied?.to ?? '',
+      ...range,
+    });
+  }
+
   const hasBenefits =
     (benefitCounts?.aerobic.length ?? 0) + (benefitCounts?.anaerobic.length ?? 0) > 0;
   const hasStatuses = trainingStatusCounts.length > 0;
@@ -91,7 +107,11 @@ export function PerformanceSection({
       {error && <p className="error">{error}</p>}
       {loading && <p>{t('common.loading')}</p>}
       {!loading && !error && (
-        <ActivityTypeSummaryWidget summary={summary} points={distancePoints} />
+        <ActivityTypeSummaryWidget
+          summary={summary}
+          points={distancePoints}
+          onDistanceClick={handleDistanceClick}
+        />
       )}
       {!loading && !error && distancePoints.length > 0 && (
         <AdvancedSearchCharts

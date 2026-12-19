@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ActivityDistancePoint, ActivityTypeSummary } from '@stridash/types';
 import { ActivityTypeSummaryWidget } from './ActivityTypeSummaryWidget';
@@ -34,7 +34,14 @@ function countCells(): string[] {
 
 describe('ActivityTypeSummaryWidget', () => {
   it('shows the distance breakdown when a type row is clicked and toggles it', () => {
-    render(<ActivityTypeSummaryWidget summary={summary} points={points} />);
+    const onDistanceClick = vi.fn();
+    render(
+      <ActivityTypeSummaryWidget
+        summary={summary}
+        points={points}
+        onDistanceClick={onDistanceClick}
+      />,
+    );
 
     const summaryTable = screen.getByRole('table', { name: 'Summary by type' });
     expect(within(summaryTable).getByRole('button', { name: /run/i })).toBeTruthy();
@@ -49,5 +56,14 @@ describe('ActivityTypeSummaryWidget', () => {
 
     fireEvent.click(within(summaryTable).getByRole('button', { name: /ride/i }));
     expect(countCells()).toEqual(['0', '1', '0', '0', '0', '0', '0']);
+
+    fireEvent.click(within(summaryTable).getByRole('button', { name: /run/i }));
+    const breakdown = screen.getByRole('table', { name: /Distance breakdown/i });
+    const rows = within(breakdown).getAllByRole('row').slice(1);
+    fireEvent.click(within(rows[0]!).getByRole('button', { name: /5 km/i }));
+    expect(onDistanceClick).toHaveBeenLastCalledWith('RUN', '5k');
+    expect(within(rows[6]!).queryByRole('button')).toBeNull();
+    fireEvent.click(rows[6]!);
+    expect(onDistanceClick).toHaveBeenCalledTimes(1);
   });
 });

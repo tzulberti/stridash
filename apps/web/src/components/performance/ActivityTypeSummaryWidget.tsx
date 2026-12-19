@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ActivityDistancePoint, ActivityType, ActivityTypeSummary } from '@stridash/types';
-import { countDistanceBuckets, type DistanceBucketId } from '../../lib/distance-buckets';
+import {
+  countDistanceBuckets,
+  type DistanceBucketId,
+  type KnownDistanceBucketId,
+} from '../../lib/distance-buckets';
 import { FEED_TYPES, TYPE_EMOJI, fmtKm, fmtMin } from '../../lib/format';
 import { t, type MsgKey } from '../../lib/i18n/index';
 
@@ -27,9 +31,11 @@ const BUCKETS: ReadonlyArray<{
 export function ActivityTypeSummaryWidget({
   summary,
   points,
+  onDistanceClick,
 }: {
   summary: readonly ActivityTypeSummary[];
   points: readonly ActivityDistancePoint[];
+  onDistanceClick?: (type: ActivityType, bucket: KnownDistanceBucketId) => void;
 }) {
   const [selectedType, setSelectedType] = useState<ActivityType | null>(null);
   const orderedSummary = useMemo(() => {
@@ -127,17 +133,55 @@ export function ActivityTypeSummaryWidget({
                 </tr>
               </thead>
               <tbody>
-                {BUCKETS.map((bucket) => (
-                  <tr key={bucket.id}>
-                    <td>
-                      <span className="distance-bucket">
-                        <span>{t(bucket.label)}</span>
-                        {bucket.range && <span className="muted">{bucket.range}</span>}
+                {BUCKETS.map((bucket) => {
+                  const knownBucket = bucket.id === 'other' ? null : bucket.id;
+                  const clickable = knownBucket !== null && !!onDistanceClick;
+                  const activate = (): void => {
+                    if (knownBucket !== null) onDistanceClick?.(selectedType, knownBucket);
+                  };
+                  const content = (
+                    <span className="distance-bucket">
+                      <span>
+                        {t(bucket.label)}
+                        {clickable && (
+                          <span className="distance-bucket-arrow" aria-hidden="true">
+                            {' '}
+                            ↗
+                          </span>
+                        )}
                       </span>
-                    </td>
-                    <td>{bucketCounts[bucket.id]}</td>
-                  </tr>
-                ))}
+                      {bucket.range && <span className="muted">{bucket.range}</span>}
+                    </span>
+                  );
+                  return (
+                    <tr
+                      key={bucket.id}
+                      className={
+                        clickable ? 'distance-bucket-row clickable' : 'distance-bucket-row'
+                      }
+                      onClick={clickable ? activate : undefined}
+                    >
+                      <td>
+                        {clickable ? (
+                          <button
+                            type="button"
+                            className="distance-bucket-button"
+                            aria-label={`${t(bucket.label)} ${bucket.range}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              activate();
+                            }}
+                          >
+                            {content}
+                          </button>
+                        ) : (
+                          content
+                        )}
+                      </td>
+                      <td>{bucketCounts[bucket.id]}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
