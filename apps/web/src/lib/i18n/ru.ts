@@ -391,6 +391,10 @@ export const ru: Record<MsgKey, string> = {
   'performance.timelineHint':
     'Каждый столбец показывает активности за эту дату, окрашенные по категориям.',
   'performance.byDate': 'по датам',
+  'performance.metricsTimeline': 'Тренировочная нагрузка и VO2 max',
+  'performance.metricsHint':
+    'Тренировочная нагрузка и VO2 max подходящих активностей, где они записаны.',
+  'performance.byActivity': 'по активностям',
   'records.intro': 'Лучшее время бега на стандартных дистанциях за выбранный период.',
   'records.heading': 'Беговые рекорды',
   'records.timeRange': 'Период',

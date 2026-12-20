@@ -16,6 +16,7 @@ import { DISTANCE_BUCKET_RANGES, type KnownDistanceBucketId } from '../../lib/di
 import { t } from '../../lib/i18n/index';
 import { ActivityTypeSummaryWidget } from './ActivityTypeSummaryWidget';
 import { BenefitTimelineWidget } from './BenefitTimelineWidget';
+import { PerformanceMetricsWidget } from './PerformanceMetricsWidget';
 import { TrainingBenefitsWidget } from './TrainingBenefitsWidget';
 import { TrainingStatusTimelineWidget } from './TrainingStatusTimelineWidget';
 import { TrainingStatusWidget } from './TrainingStatusWidget';
@@ -111,6 +112,13 @@ export function PerformanceSection({
       {!loading && !error && distancePoints.length > 0 && (
         <AdvancedSearchCharts
           points={distancePoints}
+          from={applied?.from ?? ''}
+          to={applied?.to ?? ''}
+        />
+      )}
+      {!loading && !error && performancePoints.length > 0 && (
+        <PerformanceMetricsWidget
+          points={performancePoints}
           from={applied?.from ?? ''}
           to={applied?.to ?? ''}
         />

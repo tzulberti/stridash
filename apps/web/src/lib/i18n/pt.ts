@@ -392,6 +392,10 @@ export const pt: Record<MsgKey, string> = {
   'performance.timelineHint':
     'Cada barra empilha as atividades dessa data, coloridas por categoria.',
   'performance.byDate': 'por data',
+  'performance.metricsTimeline': 'Carga de treino e VO2 máx',
+  'performance.metricsHint':
+    'Carga de treino e VO2 máx das atividades correspondentes que os registraram.',
+  'performance.byActivity': 'por atividade',
   'records.intro': 'Tempos de corrida mais rápidos para distâncias padrão no período selecionado.',
   'records.heading': 'Recordes de corrida',
   'records.timeRange': 'Período',

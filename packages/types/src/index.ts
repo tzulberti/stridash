@@ -319,6 +319,10 @@ export interface ActivityPerformancePoint {
   aerobicTeMessage: string | null;
   anaerobicTeMessage: string | null;
   trainingStatus: string | null;
+  /** Garmin activity training load (null when the provider did not report one). */
+  trainingLoad?: number | null;
+  /** Garmin activity VO2 max in mL/kg/min (0 means unavailable for that activity). */
+  vo2max?: number | null;
 }
 
 /** One Garmin training-effect benefit code and how many matching activities carry it. */

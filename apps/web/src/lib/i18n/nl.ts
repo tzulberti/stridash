@@ -394,6 +394,10 @@ export const nl: Record<MsgKey, string> = {
   'performance.timelineHint':
     'Elke balk stapelt de activiteiten van die datum, gekleurd per categorie.',
   'performance.byDate': 'per datum',
+  'performance.metricsTimeline': 'Trainingsbelasting & VO2 max',
+  'performance.metricsHint':
+    'Trainingsbelasting en VO2 max van overeenkomende activiteiten die deze hebben geregistreerd.',
+  'performance.byActivity': 'per activiteit',
   'records.intro': 'Snelste looptijden voor standaardafstanden in het geselecteerde tijdsbereik.',
   'records.heading': 'Hardlooprecords',
   'records.timeRange': 'Tijdsbereik',

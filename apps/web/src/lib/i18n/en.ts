@@ -451,6 +451,10 @@ export const en = {
   'performance.statusTimeline': 'Training status by date',
   'performance.timelineHint': 'Each bar stacks the activities from that date, colored by category.',
   'performance.byDate': 'by date',
+  'performance.metricsTimeline': 'Training load & VO2 max',
+  'performance.metricsHint':
+    'Training load and VO2 max for matching activities that recorded them.',
+  'performance.byActivity': 'by activity',
   'records.intro': 'Fastest running times for standard distance marks in the selected time range.',
   'records.heading': 'Running records',
   'records.timeRange': 'Time range',

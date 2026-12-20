@@ -394,6 +394,10 @@ export const de: Record<MsgKey, string> = {
   'performance.timelineHint':
     'Jeder Balken stapelt die Aktivitäten dieses Datums, nach Kategorie eingefärbt.',
   'performance.byDate': 'nach Datum',
+  'performance.metricsTimeline': 'Trainingsbelastung & VO2max',
+  'performance.metricsHint':
+    'Trainingsbelastung und VO2max passender Aktivitäten, die sie aufgezeichnet haben.',
+  'performance.byActivity': 'pro Aktivität',
   'records.intro': 'Schnellste Laufzeiten für Standarddistanzen im ausgewählten Zeitraum.',
   'records.heading': 'Laufrekorde',
   'records.timeRange': 'Zeitraum',

@@ -161,6 +161,8 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
               aerobicTeMessage: true,
               anaerobicTeMessage: true,
               trainingStatus: true,
+              trainingLoad: true,
+              vo2max: true,
             },
             orderBy: { startTime: 'asc' },
           })
@@ -211,6 +213,8 @@ export function activityRoutes(env: Env): Hono<AuthenticatedEnv> {
               aerobicTeMessage: row.aerobicTeMessage,
               anaerobicTeMessage: row.anaerobicTeMessage,
               trainingStatus: row.trainingStatus,
+              trainingLoad: row.trainingLoad,
+              vo2max: row.vo2max,
             })),
           }
         : {}),

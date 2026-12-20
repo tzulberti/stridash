@@ -69,6 +69,8 @@ describe('PerformanceSection', () => {
           aerobicTeMessage: 'IMPROVING_AEROBIC_BASE_8',
           anaerobicTeMessage: 'NO_ANAEROBIC_BENEFIT_0',
           trainingStatus: 'MAINTAINING_2',
+          trainingLoad: 88,
+          vo2max: 49.3,
         },
         {
           type: 'RUN',
@@ -76,6 +78,8 @@ describe('PerformanceSection', () => {
           aerobicTeMessage: 'RECOVERY_5',
           anaerobicTeMessage: 'MINOR_ANAEROBIC_BENEFIT_15',
           trainingStatus: 'PRODUCTIVE_6',
+          trainingLoad: 122,
+          vo2max: 50.4,
         },
       ],
     });
@@ -114,9 +118,14 @@ describe('PerformanceSection', () => {
     expect(screen.getAllByText('Maintaining').length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { name: 'Benefits by date' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Training status by date' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Training load & VO2 max' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Training load' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Vo2 max' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Aerobic benefit by date' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Anaerobic benefit by date' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Training status by date' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Training load by activity' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Vo2 max by activity' })).toBeTruthy();
     expect(screen.getAllByRole('table')).toHaveLength(2);
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',

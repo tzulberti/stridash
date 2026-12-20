@@ -1235,6 +1235,7 @@ describe('activities list', () => {
         aerobicTeMessage: 'IMPROVING_LACTATE_THRESHOLD_12',
         anaerobicTeMessage: 'MINOR_ANAEROBIC_BENEFIT_15',
         trainingStatus: 'MAINTAINING_2',
+        trainingLoad: 88,
         vo2max: 49.36,
         recoveryMinutes: 1584,
         normalizedPowerW: 400,
@@ -1247,6 +1248,7 @@ describe('activities list', () => {
     expect(a.anaerobicTe).toBeCloseTo(1.2, 5);
     expect(a.aerobicTeMessage).toBe('IMPROVING_LACTATE_THRESHOLD_12');
     expect(a.anaerobicTeMessage).toBe('MINOR_ANAEROBIC_BENEFIT_15');
+    expect(a.trainingLoad).toBe(88);
     expect(a.vo2max).toBeCloseTo(49.36, 2);
     expect(a.recoveryMinutes).toBe(1584);
     expect(a.normalizedPowerW).toBe(400);
@@ -1280,6 +1282,8 @@ describe('activities list', () => {
         aerobicTeMessage: 'IMPROVING_LACTATE_THRESHOLD_12',
         anaerobicTeMessage: 'MINOR_ANAEROBIC_BENEFIT_15',
         trainingStatus: 'MAINTAINING_2',
+        trainingLoad: 88,
+        vo2max: 49.36,
       },
     ]);
 
