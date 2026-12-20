@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { fmtDate } from '../lib/format';
-import { t } from '../lib/i18n/index';
+import { t, type MsgKey } from '../lib/i18n/index';
 
 export interface ConnectionRow {
   id: string;
@@ -12,6 +12,7 @@ export interface ConnectionRow {
 }
 
 type SyncLogRow = {
+  kind?: string;
   status: string;
   itemsPulled: number;
   itemsCreated: number;
@@ -23,8 +24,128 @@ type SyncLogRow = {
 
 function failedCount(detail: unknown): number {
   if (!detail || typeof detail !== 'object') return 0;
-  const failed = (detail as { failed?: unknown }).failed;
-  return Array.isArray(failed) ? failed.length : 1;
+  const record = detail as { failed?: unknown; failedChunks?: unknown };
+  if (Array.isArray(record.failed)) return record.failed.length;
+  if (typeof record.failedChunks === 'number') return record.failedChunks;
+  return 1;
+}
+
+function detailText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (value === null) return 'null';
+  try {
+    return JSON.stringify(value, null, 2) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+
+type SyncDetailRow =
+  | { kind: 'list'; labelKey: MsgKey; items: string[] }
+  | { kind: 'value'; labelKey?: MsgKey; label?: string; value: string }
+  | { kind: 'raw'; value: string };
+
+function extractSyncDetails(detail: unknown): SyncDetailRow[] {
+  if (detail === null || detail === undefined) return [];
+  if (typeof detail !== 'object' || Array.isArray(detail)) {
+    const value = detailText(detail);
+    return value ? [{ kind: 'raw', value }] : [];
+  }
+  const record = detail as Record<string, unknown>;
+  const rows: SyncDetailRow[] = [];
+  const consumed = new Set<string>();
+  if (Array.isArray(record.failed)) {
+    const items = record.failed.map(detailText).filter((item) => item.length > 0);
+    if (items.length) rows.push({ kind: 'list', labelKey: 'conn.syncFailedItems', items });
+    consumed.add('failed');
+  } else if (typeof record.failed === 'string' && record.failed) {
+    rows.push({ kind: 'value', labelKey: 'conn.syncFailedItems', value: record.failed });
+    consumed.add('failed');
+  }
+  if (typeof record.failedChunks === 'number') {
+    rows.push({
+      kind: 'value',
+      labelKey: 'conn.syncFailedChunks',
+      value: String(record.failedChunks),
+    });
+    consumed.add('failedChunks');
+  }
+  if (record.error !== undefined) {
+    rows.push({ kind: 'value', labelKey: 'conn.syncError', value: detailText(record.error) });
+    consumed.add('error');
+  } else if (record.message !== undefined) {
+    rows.push({ kind: 'value', labelKey: 'conn.syncError', value: detailText(record.message) });
+    consumed.add('message');
+  }
+  for (const [key, value] of Object.entries(record)) {
+    if (consumed.has(key) || value === undefined || value === null) continue;
+    const labelKey: MsgKey | undefined =
+      key === 'note'
+        ? 'conn.syncNote'
+        : key === 'providerDetail'
+          ? 'conn.syncProviderDetail'
+          : undefined;
+    rows.push({ kind: 'value', labelKey, label: key, value: detailText(value) });
+  }
+  if (rows.length === 0) {
+    const raw = detailText(record);
+    if (raw && raw !== '{}') rows.push({ kind: 'raw', value: raw });
+  }
+  return rows;
+}
+
+function SyncIssueDetails({ log }: { log: SyncLogRow }) {
+  const rows = extractSyncDetails(log.errorDetail);
+  const kindLabel = log.kind ? log.kind.replaceAll('_', ' ').toLowerCase() : null;
+  return (
+    <details className="conn-sync-details">
+      <summary>{t('conn.syncDetails')}</summary>
+      <div className="conn-sync-detail-body">
+        {kindLabel || rows.length > 0 ? (
+          <dl className="conn-sync-detail-list">
+            {kindLabel && (
+              <div className="conn-sync-detail-row">
+                <dt>{t('conn.syncKind')}</dt>
+                <dd>{kindLabel}</dd>
+              </div>
+            )}
+            {rows.map((row, index) => (
+              <div className="conn-sync-detail-row" key={`${row.kind}-${index}`}>
+                {row.kind === 'list' ? (
+                  <>
+                    <dt>{t(row.labelKey)}</dt>
+                    <dd>
+                      <ul className="conn-sync-failed-list">
+                        {row.items.map((item, itemIndex) => (
+                          <li key={`${item}-${itemIndex}`}>
+                            <code>{item}</code>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </>
+                ) : row.kind === 'value' ? (
+                  <>
+                    <dt>{row.labelKey ? t(row.labelKey) : row.label}</dt>
+                    <dd className="conn-sync-detail-value">{row.value}</dd>
+                  </>
+                ) : (
+                  <>
+                    <dt>{t('conn.syncDetails')}</dt>
+                    <dd>
+                      <pre className="conn-sync-raw">{row.value}</pre>
+                    </dd>
+                  </>
+                )}
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {rows.length === 0 && <p className="conn-sync-no-details">{t('conn.syncNoDetails')}</p>}
+      </div>
+    </details>
+  );
 }
 
 const PROVIDER_LABEL: Record<string, string> = {
@@ -227,13 +348,16 @@ export function ConnectionsSection(props: {
                 })}
               </div>
               {history[c.id] && history[c.id]?.status !== 'OK' ? (
-                <p className="conn-msg err">
-                  {t('conn.lastSyncIssue', {
-                    status: history[c.id]!.status.toLowerCase(),
-                    pulled: history[c.id]!.itemsPulled,
-                    failed: failedCount(history[c.id]!.errorDetail),
-                  })}
-                </p>
+                <>
+                  <p className="conn-msg err">
+                    {t('conn.lastSyncIssue', {
+                      status: history[c.id]!.status.toLowerCase(),
+                      pulled: history[c.id]!.itemsPulled,
+                      failed: failedCount(history[c.id]!.errorDetail),
+                    })}
+                  </p>
+                  <SyncIssueDetails log={history[c.id]!} />
+                </>
               ) : null}
               {(() => {
                 const msg = syncMsg[c.id];

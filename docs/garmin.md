@@ -125,7 +125,11 @@ MIT `fit-file-parser` used for iGPSPORT rides. Scalar averages
 derive from the same records so summary and series can never disagree; when
 the FIT is unavailable the list summary is stored with
 `raw.approximateStartTime: true` and the sync continues as OK/PARTIAL with
-the failed ids in `errorDetail.failed`.
+the failed ids in `errorDetail.failed`. On the Connections page, non-OK sync
+cards expose a **view sync details** disclosure with the sync kind and the
+persisted `errorDetail` (failed ids/chunks, error, note, or provider detail).
+`GET /api/connections/:id/syncs` returns the latest 50 logs with the same
+`kind` and `errorDetail` fields.
 
 Dedup is identical to the other providers: prefer the user-level key
 (`userId, startTime, type, distance`) so the same ride from Garmin and

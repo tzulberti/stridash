@@ -1358,6 +1358,74 @@ footer {
 .conn-msg.err {
   color: var(--danger);
 }
+.conn-sync-details {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.conn-sync-details summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--accent);
+  padding: 2px 0;
+}
+.conn-sync-details summary:hover {
+  text-decoration: underline;
+}
+.conn-sync-details[open] summary {
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.conn-sync-detail-body {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+.conn-sync-detail-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.conn-sync-detail-row {
+  display: grid;
+  grid-template-columns: minmax(80px, max-content) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.conn-sync-detail-row dt {
+  color: var(--muted);
+}
+.conn-sync-detail-row dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.conn-sync-failed-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 18px;
+}
+.conn-sync-failed-list code,
+.conn-sync-raw {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+.conn-sync-raw {
+  max-height: 180px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.conn-sync-no-details {
+  margin: 0;
+  color: var(--muted);
+}
 .conn-actions {
   display: flex;
   gap: 8px;

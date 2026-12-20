@@ -101,6 +101,155 @@ describe('ConnectionsSection', () => {
     expect(await screen.findByText(/last sync partial — 3 pulled, 2 failed/)).toBeTruthy();
   });
 
+  it('shows Garmin partial failure details, including sync type and failed items', async () => {
+    apiMock.mockImplementation(async (path: string) => {
+      if (path === '/connections/c1/syncs') {
+        return {
+          items: [
+            {
+              kind: 'MEASUREMENTS',
+              status: 'PARTIAL',
+              itemsPulled: 0,
+              itemsCreated: 0,
+              itemsUpdated: 0,
+              errorDetail: { failed: ['bloodPressure'] },
+              startedAt: '2026-12-20T06:53:28.880Z',
+            },
+          ],
+        };
+      }
+      return { items: [] };
+    });
+    renderSection();
+
+    expect(await screen.findByText(/last sync partial — 0 pulled, 1 failed/)).toBeTruthy();
+    const summary = screen.getByText('view sync details');
+    const details = summary.closest('details');
+    expect(details).toBeTruthy();
+    expect(details!.open).toBe(false);
+
+    fireEvent.click(summary);
+    expect(details!.open).toBe(true);
+    expect(screen.getByText('sync type')).toBeTruthy();
+    expect(screen.getByText('measurements')).toBeTruthy();
+    expect(screen.getByText('failed items')).toBeTruthy();
+    expect(screen.getByText('bloodPressure')).toBeTruthy();
+  });
+
+  it('lists failed activity and gear entries from a Garmin partial sync', async () => {
+    apiMock.mockImplementation(async (path: string) => {
+      if (path === '/connections/c1/syncs') {
+        return {
+          items: [
+            {
+              kind: 'ACTIVITIES',
+              status: 'PARTIAL',
+              itemsPulled: 5,
+              itemsCreated: 2,
+              itemsUpdated: 1,
+              errorDetail: { failed: ['page:1', 'gear:list', '1234567890'] },
+              startedAt: '2026-12-20T06:53:01.000Z',
+            },
+          ],
+        };
+      }
+      return { items: [] };
+    });
+    renderSection();
+
+    expect(await screen.findByText(/last sync partial — 5 pulled, 3 failed/)).toBeTruthy();
+    expect(screen.getByText('page:1')).toBeTruthy();
+    expect(screen.getByText('gear:list')).toBeTruthy();
+    expect(screen.getByText('1234567890')).toBeTruthy();
+  });
+
+  it('renders failed chunks, provider errors and unknown detail shapes safely', async () => {
+    apiMock.mockImplementation(async (path: string) => {
+      if (path === '/connections/c1/syncs') {
+        return {
+          items: [
+            {
+              kind: 'WELLNESS',
+              status: 'PARTIAL',
+              itemsPulled: 12,
+              itemsCreated: 10,
+              itemsUpdated: 0,
+              errorDetail: { failedChunks: 2 },
+              startedAt: '2026-12-20T06:53:20.000Z',
+            },
+          ],
+        };
+      }
+      if (path === '/connections/c2/syncs') {
+        return {
+          items: [
+            {
+              kind: 'ACTIVITIES',
+              status: 'ERROR',
+              itemsPulled: 0,
+              itemsCreated: 0,
+              itemsUpdated: 0,
+              errorDetail: {
+                error: 'token expired',
+                providerDetail: { status: 401 },
+              },
+              startedAt: '2026-12-20T06:53:00.000Z',
+            },
+          ],
+        };
+      }
+      if (path === '/connections/c3/syncs') {
+        return {
+          items: [
+            {
+              status: 'PARTIAL',
+              itemsPulled: 0,
+              itemsCreated: 0,
+              itemsUpdated: 0,
+              errorDetail: { custom: { nested: true } },
+              startedAt: '2026-12-20T06:53:00.000Z',
+            },
+          ],
+        };
+      }
+      return { items: [] };
+    });
+    renderSection();
+
+    expect(await screen.findByText(/last sync partial — 12 pulled, 2 failed/)).toBeTruthy();
+    expect(screen.getByText('failed chunks')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByText('token expired')).toBeTruthy();
+    expect(screen.getByText('provider detail')).toBeTruthy();
+    expect(screen.getByText(/"status": 401/)).toBeTruthy();
+    expect(screen.getByText('custom')).toBeTruthy();
+    expect(screen.getByText(/"nested": true/)).toBeTruthy();
+  });
+
+  it('shows a fallback when a non-OK sync has no error detail', async () => {
+    apiMock.mockImplementation(async (path: string) => {
+      if (path === '/connections/c1/syncs') {
+        return {
+          items: [
+            {
+              status: 'ERROR',
+              itemsPulled: 0,
+              itemsCreated: 0,
+              itemsUpdated: 0,
+              errorDetail: null,
+              startedAt: '2026-12-20T06:53:00.000Z',
+            },
+          ],
+        };
+      }
+      return { items: [] };
+    });
+    renderSection();
+
+    expect(await screen.findByText(/last sync error — 0 pulled, 0 failed/)).toBeTruthy();
+    expect(screen.getByText('no extra details were recorded for this sync')).toBeTruthy();
+  });
+
   it('runs a sync and renders the result on that card', async () => {
     baseProps.syncConnection.mockResolvedValueOnce({ ok: false, text: 'boom' });
     renderSection();
