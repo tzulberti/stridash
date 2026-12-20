@@ -24,9 +24,12 @@ jobs:
       - run: npm ci
       # Production-dependency gate: fails on high/critical advisories unless
       # scripts/audit-allowlist.json records a reviewed, unreachable build-chain
-      # finding (currently the Expo CLI glob/minimatch chain).
-      - name: Dependency audit
+      # finding.
+      - name: Dependency audit gate (production)
         run: npm run audit:ci
+      # Full audit catches dev-only and low/moderate advisories too.
+      - name: Full dependency audit
+        run: npm run audit:full
       - name: Prettier
         run: npm run format:check
       - name: ESLint

@@ -20,6 +20,7 @@
     "coverage:gate": "node scripts/coverage-gate.mjs",
     "coverage:update": "node scripts/coverage-gate.mjs --update",
     "audit:ci": "node scripts/audit-gate.mjs",
+    "audit:full": "npm audit --audit-level=low",
     "openapi:client": "openapi-typescript docs/openapi.json -o packages/types/src/openapi.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
