@@ -24,7 +24,6 @@ export function SettingsSection(props: {
   chartChannels: Partial<Record<ChartProvider, ChartChannelConfig[]>>;
   onChartChannelsChange: (provider: ChartProvider, channels: ChartChannelConfig[]) => void;
   onDeleted: () => void;
-  onBack: () => void;
 }) {
   const {
     token,
@@ -37,7 +36,6 @@ export function SettingsSection(props: {
     chartChannels,
     onChartChannelsChange,
     onDeleted,
-    onBack,
   } = props;
   const [me, setMe] = useState<MeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -155,9 +153,6 @@ export function SettingsSection(props: {
 
   return (
     <section className="connections-page">
-      <button type="button" className="btn ghost" onClick={onBack}>
-        {t('nav.backDashboard')}
-      </button>
       <h2>{t('settings.heading')}</h2>
       {error && <p className="error">{error}</p>}
       {note && !error && <p className="muted">{note}</p>}

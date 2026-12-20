@@ -48,7 +48,6 @@ export function ConnectionsSection(props: {
   syncingId: string | null;
   syncConnection: (id: string) => Promise<{ ok: boolean; text: string }>;
   reload: () => void;
-  onBack: () => void;
   /** OAuth navigation is injectable so DOM tests never touch jsdom's Location. */
   navigate?: (url: string) => void;
 }) {
@@ -58,7 +57,6 @@ export function ConnectionsSection(props: {
     syncingId,
     syncConnection,
     reload,
-    onBack,
     navigate = (url: string) => window.location.assign(url),
   } = props;
   // add-connection form
@@ -197,10 +195,6 @@ export function ConnectionsSection(props: {
 
   return (
     <section className="connections-page">
-      <button type="button" className="btn ghost" onClick={onBack}>
-        {t('nav.backDashboard')}
-      </button>
-
       <h2>{t('conn.heading')}</h2>
       <p className="page-hint">{t('conn.hint')}</p>
       {oauthResult === 'connected' ? (

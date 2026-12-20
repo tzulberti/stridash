@@ -1380,6 +1380,35 @@ footer {
 .conn-form input,
 .conn-form select {
   width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  color: var(--text);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+}
+.conn-form select {
+  padding-right: 30px;
+  cursor: pointer;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) 50%,
+    calc(100% - 10px) 50%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+}
+.conn-form input:hover,
+.conn-form select:hover {
+  border-color: var(--accent);
+}
+.conn-form input::placeholder {
+  color: var(--muted);
 }
 .conn-field-hint {
   display: grid;

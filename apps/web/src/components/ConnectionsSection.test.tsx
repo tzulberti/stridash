@@ -36,7 +36,6 @@ const baseProps = {
   syncingId: null as string | null,
   syncConnection: vi.fn(),
   reload: vi.fn(),
-  onBack: vi.fn(),
   navigate: vi.fn(),
 };
 
@@ -49,7 +48,6 @@ beforeEach(() => {
   baseProps.syncConnection.mockReset();
   baseProps.syncConnection.mockResolvedValue({ ok: true, text: 'queued' });
   baseProps.reload.mockReset();
-  baseProps.onBack.mockReset();
   baseProps.navigate.mockReset();
   apiMock.mockReset();
   apiMock.mockResolvedValue({});

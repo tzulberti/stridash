@@ -21,7 +21,6 @@ export function ActivityDetail({
   id,
   token,
   preview,
-  onBack,
   chartChannels,
 }: {
   id: string;
@@ -29,7 +28,6 @@ export function ActivityDetail({
   /** summary row known from the dashboard list — instant header on click; a
    * deep-linked URL has none and just starts with the fetch */
   preview: Activity | null;
-  onBack: () => void;
   /** per-provider chart visibility/order from the user's Settings */
   chartChannels: Partial<Record<ChartProvider, ChartChannelConfig[]>>;
 }) {
@@ -77,9 +75,6 @@ export function ActivityDetail({
 
   return (
     <div>
-      <button type="button" className="btn ghost" onClick={onBack}>
-        {t('nav.backDetail')}
-      </button>
       <ActivitySummary
         act={act}
         canResync={canResync}

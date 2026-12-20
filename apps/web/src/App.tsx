@@ -588,7 +588,6 @@ export default function App() {
           id={route.id}
           token={token ?? ''}
           preview={activities.find((a) => a.id === route.id) ?? null}
-          onBack={goHome}
           chartChannels={chartChannels}
         />
         {loading && <p>{t('common.loading')}</p>}
@@ -639,7 +638,7 @@ export default function App() {
     return (
       <main>
         {header}
-        <GearSection token={token ?? ''} onBack={goHome} />
+        <GearSection token={token ?? ''} />
         {footer}
       </main>
     );
@@ -651,9 +650,6 @@ export default function App() {
       <main>
         {header}
         <section className="connections-page">
-          <button type="button" className="btn ghost" onClick={goHome}>
-            {t('nav.backDashboard')}
-          </button>
           <h2>{t('nav.shares')}</h2>
           <SharedActivityLinks token={token ?? ''} />
         </section>
@@ -697,7 +693,6 @@ export default function App() {
             clearTokens();
             setToken(null);
           }}
-          onBack={goHome}
         />
         {footer}
       </main>
@@ -718,7 +713,6 @@ export default function App() {
           reload={() => {
             void load(token);
           }}
-          onBack={goHome}
         />
         {loading && <p>{t('common.loading')}</p>}
         {footer}

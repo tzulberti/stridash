@@ -124,7 +124,6 @@ const baseProps = {
   id: 'a1',
   token: 'tok',
   preview: null,
-  onBack: vi.fn(),
   chartChannels: {},
 };
 
@@ -132,7 +131,6 @@ beforeEach(() => {
   setLang('en');
   setLocale('en');
   setUnit('km');
-  baseProps.onBack.mockReset();
   apiMock.mockReset();
 });
 

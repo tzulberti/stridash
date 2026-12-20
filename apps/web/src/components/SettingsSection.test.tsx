@@ -24,7 +24,6 @@ const baseProps = {
   chartChannels: {} as Partial<Record<ChartProvider, ChartChannelConfig[]>>,
   onChartChannelsChange: vi.fn(),
   onDeleted: vi.fn(),
-  onBack: vi.fn(),
 };
 
 function renderSettings(over: Partial<typeof baseProps> = {}) {
@@ -39,7 +38,6 @@ beforeEach(() => {
     baseProps.onLangChange,
     baseProps.onChartChannelsChange,
     baseProps.onDeleted,
-    baseProps.onBack,
   ]) {
     fn.mockReset();
   }

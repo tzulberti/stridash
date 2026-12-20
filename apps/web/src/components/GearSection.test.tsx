@@ -44,12 +44,11 @@ const gear = [
   },
 ];
 
-const baseProps = { token: 'tok', onBack: vi.fn() };
+const baseProps = { token: 'tok' };
 
 beforeEach(() => {
   setLang('en');
   setUnit('km');
-  baseProps.onBack.mockReset();
   apiMock.mockReset();
   apiMock.mockImplementation(async (path: string, opts?: { method?: string }) => {
     if (path === '/gear' && !opts?.method) return { items: gear };

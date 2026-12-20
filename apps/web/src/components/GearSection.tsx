@@ -68,8 +68,8 @@ function usageLine(u: GearUsageJson): string {
   return parts.join(' · ');
 }
 
-export function GearSection(props: { token: string; onBack: () => void }) {
-  const { token, onBack } = props;
+export function GearSection(props: { token: string }) {
+  const { token } = props;
   const [gear, setGear] = useState<GearJson[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // add-component form state, keyed by gear id
@@ -133,9 +133,6 @@ export function GearSection(props: { token: string; onBack: () => void }) {
 
   return (
     <section className="connections-page">
-      <button type="button" className="btn ghost" onClick={onBack}>
-        {t('nav.backDashboard')}
-      </button>
       <h2>{t('gear.heading')}</h2>
       <p className="muted">{t('gear.intro')}</p>
       {error && <p className="error">{error}</p>}
