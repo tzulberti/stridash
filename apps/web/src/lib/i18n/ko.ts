@@ -391,6 +391,8 @@ export const ko: Record<MsgKey, string> = {
   'performance.metricsTimeline': '트레이닝 부하 및 VO2 max',
   'performance.metricsHint': '값이 기록된 일치 활동의 트레이닝 부하와 VO2 max입니다.',
   'performance.byActivity': '활동별',
+  'performance.teScatterTitle': '유산소 및 무산소 트레이닝 효과',
+  'performance.teScatterHint': '각 점은 두 트레이닝 효과 값이 모두 기록된 일치 활동입니다.',
   'records.intro': '선택한 기간의 표준 거리별 최고 러닝 기록.',
   'records.heading': '러닝 기록',
   'records.timeRange': '기간',

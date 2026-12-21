@@ -386,6 +386,8 @@ export const zh: Record<MsgKey, string> = {
   'performance.metricsTimeline': '训练负荷与最大摄氧量',
   'performance.metricsHint': '符合条件的活动中记录了数值的训练负荷和最大摄氧量。',
   'performance.byActivity': '按活动',
+  'performance.teScatterTitle': '有氧与无氧训练效果',
+  'performance.teScatterHint': '每个点代表一项同时记录了两种训练效果值的符合条件活动。',
   'records.intro': '所选时间范围内标准距离的最快跑步成绩。',
   'records.heading': '跑步纪录',
   'records.timeRange': '时间范围',

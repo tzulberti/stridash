@@ -1284,6 +1284,8 @@ describe('activities list', () => {
         trainingStatus: 'MAINTAINING_2',
         trainingLoad: 88,
         vo2max: 49.36,
+        aerobicTe: 3.6,
+        anaerobicTe: 1.2,
       },
     ]);
 

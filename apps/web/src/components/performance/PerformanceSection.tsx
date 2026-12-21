@@ -17,6 +17,7 @@ import { t } from '../../lib/i18n/index';
 import { ActivityTypeSummaryWidget } from './ActivityTypeSummaryWidget';
 import { BenefitTimelineWidget } from './BenefitTimelineWidget';
 import { PerformanceMetricsWidget } from './PerformanceMetricsWidget';
+import { TrainingEffectScatterWidget } from './TrainingEffectScatterWidget';
 import { TrainingBenefitsWidget } from './TrainingBenefitsWidget';
 import { TrainingStatusTimelineWidget } from './TrainingStatusTimelineWidget';
 import { TrainingStatusWidget } from './TrainingStatusWidget';
@@ -122,6 +123,9 @@ export function PerformanceSection({
           from={applied?.from ?? ''}
           to={applied?.to ?? ''}
         />
+      )}
+      {!loading && !error && performancePoints.length > 0 && (
+        <TrainingEffectScatterWidget points={performancePoints} />
       )}
       {!loading && !error && benefitCounts && <TrainingBenefitsWidget counts={benefitCounts} />}
       {!loading && !error && <TrainingStatusWidget counts={trainingStatusCounts} />}

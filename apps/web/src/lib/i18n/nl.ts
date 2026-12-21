@@ -398,6 +398,9 @@ export const nl: Record<MsgKey, string> = {
   'performance.metricsHint':
     'Trainingsbelasting en VO2 max van overeenkomende activiteiten die deze hebben geregistreerd.',
   'performance.byActivity': 'per activiteit',
+  'performance.teScatterTitle': 'Aeroob vs anaeroob trainingseffect',
+  'performance.teScatterHint':
+    'Elke stip is een overeenkomende activiteit met beide vastgelegde trainings-effectwaarden.',
   'records.intro': 'Snelste looptijden voor standaardafstanden in het geselecteerde tijdsbereik.',
   'records.heading': 'Hardlooprecords',
   'records.timeRange': 'Tijdsbereik',

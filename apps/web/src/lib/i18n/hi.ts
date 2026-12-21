@@ -391,6 +391,8 @@ export const hi: Record<MsgKey, string> = {
   'performance.metricsTimeline': 'ट्रेनिंग लोड और VO2 मैक्स',
   'performance.metricsHint': 'मेल खाती गतिविधियों का ट्रेनिंग लोड और VO2 मैक्स जिन्होंने उन्हें रिकॉर्ड किया है।',
   'performance.byActivity': 'गतिविधि के अनुसार',
+  'performance.teScatterTitle': 'एरोबिक बनाम एनारोबिक ट्रेनिंग प्रभाव',
+  'performance.teScatterHint': 'प्रत्येक बिंदु एक मेल खाती गतिविधि है जिसमें दोनों ट्रेनिंग प्रभाव मान दर्ज हैं।',
   'records.intro': 'चयनित समय सीमा में मानक दूरियों के लिए सबसे तेज़ दौड़ समय।',
   'records.heading': 'रनिंग रिकॉर्ड',
   'records.timeRange': 'समय सीमा',

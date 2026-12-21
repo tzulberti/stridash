@@ -394,6 +394,9 @@ export const ja: Record<MsgKey, string> = {
   'performance.metricsTimeline': 'トレーニング負荷とVO2 max',
   'performance.metricsHint': '記録された一致アクティビティのトレーニング負荷とVO2 max。',
   'performance.byActivity': 'アクティビティ別',
+  'performance.teScatterTitle': '有酸素性と無酸素性のトレーニング効果',
+  'performance.teScatterHint':
+    '各点は、両方のトレーニング効果値が記録された一致アクティビティです。',
   'records.intro': '選択した期間内の標準距離における最速のランニングタイム。',
   'records.heading': 'ランニング記録',
   'records.timeRange': '期間',

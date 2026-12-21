@@ -398,6 +398,9 @@ export const de: Record<MsgKey, string> = {
   'performance.metricsHint':
     'Trainingsbelastung und VO2max passender Aktivitäten, die sie aufgezeichnet haben.',
   'performance.byActivity': 'pro Aktivität',
+  'performance.teScatterTitle': 'Aerober vs. anaerober Trainingseffekt',
+  'performance.teScatterHint':
+    'Jeder Punkt ist eine passende Aktivität, für die beide Trainingseffekt-Werte aufgezeichnet wurden.',
   'records.intro': 'Schnellste Laufzeiten für Standarddistanzen im ausgewählten Zeitraum.',
   'records.heading': 'Laufrekorde',
   'records.timeRange': 'Zeitraum',

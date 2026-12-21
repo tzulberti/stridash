@@ -245,6 +245,16 @@ footer {
   font-size: 12px;
   font-weight: 600;
 }
+.scatter-point {
+  fill-opacity: 0.72;
+}
+.scatter-point.hover {
+  fill-opacity: 1;
+}
+.scatter-tip-type {
+  fill: var(--muted);
+  font-size: 10px;
+}
 
 .list {
   width: 100%;

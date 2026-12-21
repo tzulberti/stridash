@@ -397,6 +397,9 @@ export const it: Record<MsgKey, string> = {
   'performance.metricsHint':
     'Carico di allenamento e VO2 max delle attività corrispondenti che li hanno registrati.',
   'performance.byActivity': 'per attività',
+  'performance.teScatterTitle': 'Effetto aerobico vs anaerobico dell’allenamento',
+  'performance.teScatterHint':
+    'Ogni punto è un’attività corrispondente con entrambi i valori di effetto allenamento registrati.',
   'records.intro':
     'Tempi di corsa più veloci per le distanze standard nell’intervallo di tempo selezionato.',
   'records.heading': 'Record di corsa',

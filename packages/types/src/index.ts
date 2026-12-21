@@ -323,6 +323,10 @@ export interface ActivityPerformancePoint {
   trainingLoad?: number | null;
   /** Garmin activity VO2 max in mL/kg/min (0 means unavailable for that activity). */
   vo2max?: number | null;
+  /** Garmin aerobic Training Effect score (0–5). */
+  aerobicTe?: number | null;
+  /** Garmin anaerobic Training Effect score (0–5). */
+  anaerobicTe?: number | null;
 }
 
 /** One Garmin training-effect benefit code and how many matching activities carry it. */

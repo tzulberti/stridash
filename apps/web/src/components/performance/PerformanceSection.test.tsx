@@ -71,6 +71,8 @@ describe('PerformanceSection', () => {
           trainingStatus: 'MAINTAINING_2',
           trainingLoad: 88,
           vo2max: 49.3,
+          aerobicTe: 3.6,
+          anaerobicTe: 1.2,
         },
         {
           type: 'RUN',
@@ -80,6 +82,8 @@ describe('PerformanceSection', () => {
           trainingStatus: 'PRODUCTIVE_6',
           trainingLoad: 122,
           vo2max: 50.4,
+          aerobicTe: 4.8,
+          anaerobicTe: 2.7,
         },
       ],
     });
@@ -126,6 +130,10 @@ describe('PerformanceSection', () => {
     expect(screen.getByRole('img', { name: 'Training status by date' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Training load by activity' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Vo2 max by activity' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Aerobic vs anaerobic training effect' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Aerobic vs anaerobic training effect' })).toBeTruthy();
     expect(screen.getAllByRole('table')).toHaveLength(2);
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',

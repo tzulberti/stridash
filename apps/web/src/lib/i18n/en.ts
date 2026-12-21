@@ -455,6 +455,9 @@ export const en = {
   'performance.metricsHint':
     'Training load and VO2 max for matching activities that recorded them.',
   'performance.byActivity': 'by activity',
+  'performance.teScatterTitle': 'Aerobic vs anaerobic training effect',
+  'performance.teScatterHint':
+    'Each dot is a matching activity with both Training Effect values recorded.',
   'records.intro': 'Fastest running times for standard distance marks in the selected time range.',
   'records.heading': 'Running records',
   'records.timeRange': 'Time range',

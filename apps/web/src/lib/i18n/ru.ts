@@ -395,6 +395,9 @@ export const ru: Record<MsgKey, string> = {
   'performance.metricsHint':
     'Тренировочная нагрузка и VO2 max подходящих активностей, где они записаны.',
   'performance.byActivity': 'по активностям',
+  'performance.teScatterTitle': 'Аэробный и анаэробный тренировочный эффект',
+  'performance.teScatterHint':
+    'Каждая точка — подходящая активность с обоими записанными значениями тренировочного эффекта.',
   'records.intro': 'Лучшее время бега на стандартных дистанциях за выбранный период.',
   'records.heading': 'Беговые рекорды',
   'records.timeRange': 'Период',
