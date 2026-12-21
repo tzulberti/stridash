@@ -58,6 +58,8 @@
     "effect": "3.22.5",
     "archiver": "8.0.0",
     "cross-spawn": "^7.1.2",
+    "mysql2": "3.27.0",
+    "plist": "5.0.1",
     "@expo/fingerprint": {
       "minimatch": "11.0.19"
     },
