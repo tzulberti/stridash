@@ -350,7 +350,12 @@ describe('ActivityDetail', () => {
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',
       token: 'tok',
-      body: expect.objectContaining({ limit: 25 }),
+      body: expect.objectContaining({
+        limit: 25,
+        types: ['RIDE'],
+        distanceMinM: 29_900,
+        distanceMaxM: 30_100,
+      }),
     });
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Compare Other Ride' }));

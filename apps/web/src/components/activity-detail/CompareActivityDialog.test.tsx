@@ -53,7 +53,7 @@ const other: Activity = {
   id: 'a2',
   headline: 'Other Ride',
   startTime: '2026-11-21T08:00:00.000Z',
-  distanceM: 31_000,
+  distanceM: 30_050,
 };
 
 function renderDialog(overrides: Partial<Parameters<typeof CompareActivityDialog>[0]> = {}) {
@@ -63,6 +63,8 @@ function renderDialog(overrides: Partial<Parameters<typeof CompareActivityDialog
     <CompareActivityDialog
       token="tok"
       baseId="a1"
+      baseType="RIDE"
+      baseDistanceM={30_000}
       gear={[]}
       onSelect={onSelect}
       onClose={onClose}
@@ -92,7 +94,12 @@ describe('CompareActivityDialog', () => {
     const dialog = screen.getByRole('dialog', { name: 'Compare with another activity' });
     expect(dialog).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Query builder' })).toBeTruthy();
-    expect(screen.getByLabelText('Filter field 1')).toHaveProperty('value', 'date');
+    expect(
+      screen.getAllByLabelText(/^Filter field/).map((el) => (el as HTMLSelectElement).value),
+    ).toEqual(['date', 'types', 'distance']);
+    expect(screen.getByLabelText('Activity Type').textContent).toContain('ride');
+    expect(screen.getByLabelText('min distance')).toHaveProperty('value', '29.9');
+    expect(screen.getByLabelText('max distance')).toHaveProperty('value', '30.1');
 
     expect(await screen.findByText('Other Ride')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Compare Morning Ride/ })).toBeNull();
@@ -100,11 +107,49 @@ describe('CompareActivityDialog', () => {
     expect(apiMock).toHaveBeenCalledWith('/activities/query', {
       method: 'QUERY',
       token: 'tok',
-      body: expect.objectContaining({ limit: 25 }),
+      body: expect.objectContaining({
+        limit: 25,
+        types: ['RIDE'],
+        distanceMinM: 29_900,
+        distanceMaxM: 30_100,
+      }),
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Compare Other Ride' }));
     expect(onSelect).toHaveBeenCalledWith('a2');
+  });
+
+  it('uses miles for the ±0.1 distance band when the unit setting is miles', async () => {
+    setUnit('mi');
+    renderDialog({ baseDistanceM: 20 * 1609.344 });
+    await screen.findByText('Other Ride');
+
+    expect(screen.getByLabelText('min distance')).toHaveProperty('value', '19.9');
+    expect(screen.getByLabelText('max distance')).toHaveProperty('value', '20.1');
+    await waitFor(() =>
+      expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+        method: 'QUERY',
+        token: 'tok',
+        body: expect.objectContaining({
+          types: ['RIDE'],
+          distanceMinM: 32_026,
+          distanceMaxM: 32_348,
+        }),
+      }),
+    );
+  });
+
+  it('skips the distance filter when the base activity has no distance', async () => {
+    renderDialog({ baseDistanceM: null });
+    await screen.findByText('Other Ride');
+
+    expect(
+      screen.getAllByLabelText(/^Filter field/).map((el) => (el as HTMLSelectElement).value),
+    ).toEqual(['date', 'types']);
+    expect(screen.queryByLabelText('min distance')).toBeNull();
+    const call = apiMock.mock.calls[0] as [string, { body: Record<string, unknown> }];
+    expect(call[1].body).toMatchObject({ limit: 25, types: ['RIDE'] });
+    expect(call[1].body).not.toHaveProperty('distanceMinM');
   });
 
   it('keeps the activity URL intact when searching from the popup', async () => {

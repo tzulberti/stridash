@@ -19,6 +19,7 @@ import {
   readActivityFilters,
   syncActivityFiltersUrl,
   trainingEffectError,
+  type ActivityFilterState,
   type ActivityFilters,
   type NumericOp,
   type SearchFilterId,
@@ -136,6 +137,7 @@ export function ActivityFilterBuilder({
   loading,
   onSearch,
   syncUrl = true,
+  initialState,
 }: {
   basePath: string;
   gear: readonly GearOption[];
@@ -144,8 +146,12 @@ export function ActivityFilterBuilder({
   onSearch: (filters: ActivityFilters) => Promise<boolean>;
   /** Set false inside modal pickers that shouldn't rewrite the page URL. */
   syncUrl?: boolean;
+  /** Prefilled filters/rows for embedded pickers (defaults to URL state). */
+  initialState?: ActivityFilterState;
 }) {
-  const [initial] = useState(() => readActivityFilters(window.location.search));
+  const [initial] = useState<ActivityFilterState>(
+    () => initialState ?? readActivityFilters(window.location.search),
+  );
   const [filters, setFilters] = useState<ActivityFilters>(initial.filters);
   const [active, setActive] = useState<SearchFilterId[]>(initial.active);
   const [submitting, setSubmitting] = useState(false);

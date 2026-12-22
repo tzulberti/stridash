@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { Activity, ActivityPage } from '@stridash/types';
+import type { Activity, ActivityPage, ActivityType } from '@stridash/types';
 import { api } from '../../lib/api';
-import { activityQueryBody, type ActivityFilters } from '../../lib/activity-filters';
-import { TYPE_EMOJI, fmtDate, fmtKm, fmtMin } from '../../lib/format';
+import {
+  activityQueryBody,
+  readActivityFilters,
+  type ActivityFilterState,
+  type ActivityFilters,
+} from '../../lib/activity-filters';
+import { TYPE_EMOJI, fmtDate, fmtKm, fmtMin, metersPerUnit } from '../../lib/format';
 import { t } from '../../lib/i18n/index';
 import { ActivityFilterBuilder, type GearOption } from '../ActivityFilterBuilder';
 
@@ -10,12 +15,16 @@ import { ActivityFilterBuilder, type GearOption } from '../ActivityFilterBuilder
 export function CompareActivityDialog({
   token,
   baseId,
+  baseType,
+  baseDistanceM,
   gear,
   onSelect,
   onClose,
 }: {
   token: string;
   baseId: string;
+  baseType: ActivityType;
+  baseDistanceM: number | null;
   gear: readonly GearOption[];
   onSelect: (id: string) => void;
   onClose: () => void;
@@ -29,6 +38,26 @@ export function CompareActivityDialog({
   const requestSeq = useRef(0);
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const initialState = useMemo<ActivityFilterState>(() => {
+    const defaults = readActivityFilters('');
+    const filters: ActivityFilters = { ...defaults.filters, types: [baseType] };
+    const active = ['date', 'types'] as ActivityFilterState['active'];
+    if (baseDistanceM === null || !Number.isFinite(baseDistanceM)) {
+      return { filters, active };
+    }
+    const unitM = metersPerUnit();
+    const halfBandM = 0.1 * unitM;
+    const toDisplay = (meters: number): string => String(Number((meters / unitM).toFixed(2)));
+    return {
+      filters: {
+        ...filters,
+        distanceOp: 'between',
+        distanceValue: toDisplay(Math.max(0, baseDistanceM - halfBandM)),
+        distanceValue2: toDisplay(baseDistanceM + halfBandM),
+      },
+      active: [...active, 'distance'],
+    };
+  }, [baseType, baseDistanceM]);
 
   useEffect(() => {
     dialogRef.current?.focus();
@@ -113,6 +142,7 @@ export function CompareActivityDialog({
           loading={loading}
           onSearch={handleSearch}
           syncUrl={false}
+          initialState={initialState}
         />
 
         {error && <p className="error">{error}</p>}

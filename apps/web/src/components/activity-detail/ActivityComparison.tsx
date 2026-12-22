@@ -53,6 +53,8 @@ export function ActivityComparison({
         <CompareActivityDialog
           token={token}
           baseId={act.id}
+          baseType={act.type}
+          baseDistanceM={act.distanceM}
           gear={gear}
           onClose={() => setPickerOpen(false)}
           onSelect={(id) => {
