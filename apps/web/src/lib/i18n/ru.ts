@@ -166,6 +166,12 @@ export const ru: Record<MsgKey, string> = {
   'detail.noChannelData': 'Нет данных в этой активности: {channels}',
   'compare.title': 'Сравнение',
   'compare.pick': 'Сравнить с…',
+  'compare.searchTitle': 'Сравнить с другой активностью',
+  'compare.searchHint':
+    'Используйте расширенные фильтры поиска, чтобы найти активность для сравнения.',
+  'compare.results': 'Подходящие активности',
+  'compare.activity': 'Активность',
+  'compare.select': 'Сравнить',
   'compare.none':
     'Похожих активностей пока нет — активности того же типа с похожей дистанцией (±25%) появятся здесь после синхронизации.',
   'compare.metric': 'Показатель',

@@ -589,6 +589,7 @@ export default function App() {
           token={token ?? ''}
           preview={activities.find((a) => a.id === route.id) ?? null}
           chartChannels={chartChannels}
+          gear={gear}
         />
         {loading && <p>{t('common.loading')}</p>}
         {footer}

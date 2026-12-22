@@ -166,6 +166,11 @@ export const ko: Record<MsgKey, string> = {
   'detail.noChannelData': '이 활동에 데이터가 없습니다: {channels}',
   'compare.title': '비교',
   'compare.pick': '…와 비교',
+  'compare.searchTitle': '다른 활동과 비교',
+  'compare.searchHint': '고급 검색 필터로 비교할 활동을 찾으세요.',
+  'compare.results': '일치하는 활동',
+  'compare.activity': '활동',
+  'compare.select': '비교',
   'compare.none':
     '아직 유사한 활동이 없습니다 — 같은 종류의 비슷한 거리(±25%) 활동이 동기화 후 여기에 표시됩니다.',
   'compare.metric': '항목',

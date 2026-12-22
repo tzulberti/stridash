@@ -167,6 +167,12 @@ export const de: Record<MsgKey, string> = {
   'detail.noChannelData': 'Keine Daten in dieser Aktivität: {channels}',
   'compare.title': 'Vergleichen',
   'compare.pick': 'Vergleichen mit…',
+  'compare.searchTitle': 'Mit einer anderen Aktivität vergleichen',
+  'compare.searchHint':
+    'Nutze die erweiterten Suchfilter, um die Aktivität zum Vergleich zu finden.',
+  'compare.results': 'Passende Aktivitäten',
+  'compare.activity': 'Aktivität',
+  'compare.select': 'Vergleichen',
   'compare.none':
     'Noch keine ähnlichen Aktivitäten — gleichartige Aktivitäten mit ähnlicher Distanz (±25 %) erscheinen hier nach dem Sync.',
   'compare.metric': 'Metrik',

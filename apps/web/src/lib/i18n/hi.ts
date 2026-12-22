@@ -166,6 +166,11 @@ export const hi: Record<MsgKey, string> = {
   'detail.noChannelData': 'इस गतिविधि में कोई डेटा नहीं: {channels}',
   'compare.title': 'तुलना',
   'compare.pick': 'इसके साथ तुलना करें…',
+  'compare.searchTitle': 'दूसरी गतिविधि से तुलना करें',
+  'compare.searchHint': 'तुलना करने के लिए गतिविधि खोजने हेतु उन्नत खोज फ़िल्टर का उपयोग करें।',
+  'compare.results': 'मेल खाती गतिविधियाँ',
+  'compare.activity': 'गतिविधि',
+  'compare.select': 'तुलना करें',
   'compare.none':
     'अभी कोई समान गतिविधि नहीं — समान प्रकार की मिलती-जुलती दूरी (±25%) वाली गतिविधियाँ सिंक के बाद यहाँ दिखेंगी।',
   'compare.metric': 'मापदंड',

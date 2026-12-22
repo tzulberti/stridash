@@ -1226,6 +1226,55 @@ footer {
   flex-wrap: wrap;
   margin-bottom: 0.4rem;
 }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+  background: rgb(0 0 0 / 65%);
+}
+.modal {
+  width: min(960px, 100%);
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 50%);
+}
+.modal:focus {
+  outline: none;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.modal-head h3 {
+  margin: 0 0 4px;
+}
+.modal-head p {
+  margin: 0;
+  font-size: 13px;
+}
+.compare-search-results {
+  margin-top: 16px;
+}
+.compare-search-results .results-head {
+  align-items: center;
+}
+.compare-search-results h4 {
+  margin: 0;
+  font-size: 13px;
+}
+.compare-results-table {
+  margin-top: 8px;
+}
 
 /* disabled toggles (e.g. 'distance' axis with no distance stream) */
 .btn:disabled {
@@ -2304,6 +2353,12 @@ footer {
   }
   .conn-form {
     max-width: none;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal {
+    padding: 12px;
   }
   .query-builder {
     padding: 12px;

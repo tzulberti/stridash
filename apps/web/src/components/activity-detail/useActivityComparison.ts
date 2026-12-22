@@ -13,7 +13,7 @@ import {
 import type { MsgKey } from '../../lib/i18n/index';
 import { buildKmSplits, COMPARE_A, COMPARE_B, type KmSplit, type Point } from '../../lib/chart';
 import { orderedChannels } from '../../lib/chart-config';
-import type { ActivityDetailRow, ActivitySeriesRow, SimilarRow } from './types';
+import type { ActivityDetailRow, ActivitySeriesRow } from './types';
 
 export function useActivityComparison({
   id,
@@ -30,29 +30,16 @@ export function useActivityComparison({
   splits: KmSplit[] | null;
   chartChannels: Partial<Record<ChartProvider, ChartChannelConfig[]>>;
 }) {
-  const [similar, setSimilar] = useState<SimilarRow[] | null>(null);
   const [compareId, setCompareId] = useState('');
   const [compareAct, setCompareAct] = useState<
     (ActivityDetailRow & { series: ActivitySeriesRow[] }) | null
   >(null);
 
-  // candidates refresh with the activity; picking one resets the old compare
+  // switching activity resets the comparison target
   useEffect(() => {
-    let alive = true;
-    setSimilar(null);
     setCompareId('');
     setCompareAct(null);
-    api<{ items: SimilarRow[] }>(`/activities/${id}/similar`, { token })
-      .then((r) => {
-        if (alive) setSimilar(r.items);
-      })
-      .catch(() => {
-        if (alive) setSimilar([]);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [id, token]);
+  }, [id]);
 
   useEffect(() => {
     if (!compareId) {
@@ -285,7 +272,6 @@ export function useActivityComparison({
   }, [compareSplitRows]);
 
   return {
-    similar,
     compareId,
     setCompareId,
     compareAct,

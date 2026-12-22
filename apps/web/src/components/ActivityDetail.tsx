@@ -14,6 +14,7 @@ import { ActivityWeatherSection } from './activity-detail/ActivityWeather';
 import { useActivityComparison } from './activity-detail/useActivityComparison';
 import { useActivityDetail } from './activity-detail/useActivityDetail';
 import { useActivityResync } from './activity-detail/useActivityResync';
+import type { GearOption } from './ActivityFilterBuilder';
 
 export { weatherIcon } from './activity-detail/ActivityWeather';
 
@@ -22,6 +23,7 @@ export function ActivityDetail({
   token,
   preview,
   chartChannels,
+  gear = [],
 }: {
   id: string;
   token: string;
@@ -30,6 +32,8 @@ export function ActivityDetail({
   preview: Activity | null;
   /** per-provider chart visibility/order from the user's Settings */
   chartChannels: Partial<Record<ChartProvider, ChartChannelConfig[]>>;
+  /** gear choices for the compare-activity advanced-search popup */
+  gear?: readonly GearOption[];
 }) {
   const { act, rows, weather, error, refresh } = useActivityDetail({ id, token, preview });
   /** shared X axis for the stream charts: elapsed time (default) or distance */
@@ -86,7 +90,7 @@ export function ActivityDetail({
       <ActivityRouteReplay series={rows?.[0]?.series ?? null} activityType={act.type} />
       <ActivityWeatherSection weather={weather} />
       <ActivitySplits splits={splits} />
-      <ActivityComparison act={act} comparison={comparison} />
+      <ActivityComparison act={act} comparison={comparison} token={token} gear={gear} />
       <ActivityCharts
         rows={rows}
         act={act}

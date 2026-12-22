@@ -1,19 +1,24 @@
-import { Fragment } from 'react';
-import { fmtDate, fmtKm, fmtMin, unitLabel } from '../../lib/format';
+import { Fragment, useState } from 'react';
+import { fmtDate, unitLabel } from '../../lib/format';
 import { t } from '../../lib/i18n/index';
 import { CompareChart } from '../CompareChart';
+import type { GearOption } from '../ActivityFilterBuilder';
 import type { ActivityDetailRow } from './types';
 import type { useActivityComparison } from './useActivityComparison';
+import { CompareActivityDialog } from './CompareActivityDialog';
 
 export function ActivityComparison({
   act,
   comparison,
+  token,
+  gear,
 }: {
   act: ActivityDetailRow;
   comparison: ReturnType<typeof useActivityComparison>;
+  token: string;
+  gear: readonly GearOption[];
 }) {
   const {
-    similar,
     compareId,
     setCompareId,
     compareAct,
@@ -24,33 +29,38 @@ export function ActivityComparison({
     compareSplitGroups,
     colors,
   } = comparison;
-
-  if (similar === null) return null;
-  if (similar.length === 0) return <p className="empty">{t('compare.none')}</p>;
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
     <section>
       <h3>{t('compare.title')}</h3>
       <div className="cmp-pick-row">
-        <select
-          value={compareId}
-          onChange={(e) => setCompareId(e.target.value)}
-          aria-label={t('compare.pick')}
+        <button
+          type="button"
+          className="btn ghost small"
+          onClick={() => setPickerOpen(true)}
+          aria-haspopup="dialog"
         >
-          <option value="">{t('compare.pick')}</option>
-          {similar.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.headline} · {fmtDate(s.startTime)} ·{' '}
-              {s.distanceM != null ? fmtKm(s.distanceM) : fmtMin(s.durationS)}
-            </option>
-          ))}
-        </select>
+          {t('compare.pick')}
+        </button>
         {compareId ? (
           <button type="button" className="btn ghost small" onClick={() => setCompareId('')}>
             ✕ {t('compare.remove')}
           </button>
         ) : null}
       </div>
+      {pickerOpen && (
+        <CompareActivityDialog
+          token={token}
+          baseId={act.id}
+          gear={gear}
+          onClose={() => setPickerOpen(false)}
+          onSelect={(id) => {
+            setCompareId(id);
+            setPickerOpen(false);
+          }}
+        />
+      )}
       {compareId && !compareAct ? <p>{t('detail.loading')}</p> : null}
       {compareAct ? (
         <>

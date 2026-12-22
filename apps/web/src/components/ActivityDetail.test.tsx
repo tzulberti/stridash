@@ -169,7 +169,9 @@ describe('ActivityDetail', () => {
     expect(tile?.style.width).toBe('40%');
     expect(tile?.style.height).toBe('80%');
     expect(screen.getAllByRole('img').length).toBeGreaterThan(0);
-    expect(await screen.findByText(/No similar activities yet/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Compare' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Compare with…' })).toBeTruthy();
+    expect(apiMock).not.toHaveBeenCalledWith('/activities/a1/similar', { token: 'tok' });
     expect(apiMock).toHaveBeenCalledWith('/activities/a1', { token: 'tok' });
   });
 
@@ -305,15 +307,17 @@ describe('ActivityDetail', () => {
     expect(await screen.findByText(/Re-sync failed: GARMIN — api down/)).toBeTruthy();
   });
 
-  it('compares against a similar activity', async () => {
+  it('compares against an activity selected from the advanced-search popup', async () => {
     apiMock.mockImplementation(async (path: string, opts?: { method?: string }) => {
       if (path === '/activities/a1' && !opts?.method) {
         return { items: [{ ...activity, series }] };
       }
-      if (path === '/activities/a1/similar') {
+      if (path === '/activities/query') {
         return {
           items: [
+            { ...activity, id: 'a1', headline: 'Morning Ride', series: undefined },
             {
+              ...activity,
               id: 'a2',
               headline: 'Other Ride',
               type: 'RIDE',
@@ -322,8 +326,10 @@ describe('ActivityDetail', () => {
               movingTimeS: 3_800,
               distanceM: 31_000,
               avgSpeedMs: 8.0,
+              series: undefined,
             },
           ],
+          nextCursor: null,
         };
       }
       if (path === '/activities/a2') {
@@ -334,12 +340,23 @@ describe('ActivityDetail', () => {
     render(<ActivityDetail {...baseProps} />);
     await screen.findByText(/Morning Ride/);
 
-    await screen.findByRole('option', { name: /Other Ride/ });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Compare with…' }), {
-      target: { value: 'a2' },
+    fireEvent.click(screen.getByRole('button', { name: 'Compare with…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Compare with another activity' });
+    expect(within(dialog).getByRole('heading', { name: 'Query builder' })).toBeTruthy();
+
+    expect(await within(dialog).findByText('Other Ride')).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: /Compare Morning Ride/ })).toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Compare Other Ride' })).toBeTruthy();
+    expect(apiMock).toHaveBeenCalledWith('/activities/query', {
+      method: 'QUERY',
+      token: 'tok',
+      body: expect.objectContaining({ limit: 25 }),
     });
 
-    expect(await screen.findByRole('heading', { name: 'Compare' })).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Compare Other Ride' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Compare with another activity' })).toBeNull();
+    expect(await screen.findByText(/Other Ride/)).toBeTruthy();
     expect((await screen.findAllByText(/Other Ride/)).length).toBeGreaterThan(0);
     expect(apiMock).toHaveBeenCalledWith('/activities/a2', { token: 'tok' });
   });

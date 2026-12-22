@@ -166,6 +166,12 @@ export const es: Record<MsgKey, string> = {
   'detail.noChannelData': 'Sin datos en esta actividad: {channels}',
   'compare.title': 'Comparar',
   'compare.pick': 'Comparar con…',
+  'compare.searchTitle': 'Comparar con otra actividad',
+  'compare.searchHint':
+    'Usa los filtros de búsqueda avanzada para encontrar la actividad con la que quieres comparar.',
+  'compare.results': 'Actividades coincidentes',
+  'compare.activity': 'Actividad',
+  'compare.select': 'Comparar',
   'compare.none':
     'Aún no hay actividades similares: las del mismo tipo con distancia parecida (±25%) aparecerán aquí al sincronizarse.',
   'compare.metric': 'Métrica',

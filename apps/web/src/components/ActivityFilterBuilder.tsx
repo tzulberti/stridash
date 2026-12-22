@@ -135,12 +135,15 @@ export function ActivityFilterBuilder({
   gear,
   loading,
   onSearch,
+  syncUrl = true,
 }: {
   basePath: string;
   gear: readonly GearOption[];
   loading: boolean;
   /** Resolves true when the query succeeded (the builder then syncs the URL). */
   onSearch: (filters: ActivityFilters) => Promise<boolean>;
+  /** Set false inside modal pickers that shouldn't rewrite the page URL. */
+  syncUrl?: boolean;
 }) {
   const [initial] = useState(() => readActivityFilters(window.location.search));
   const [filters, setFilters] = useState<ActivityFilters>(initial.filters);
@@ -177,7 +180,7 @@ export function ActivityFilterBuilder({
     setSubmitting(true);
     try {
       const ok = await onSearch(nextFilters);
-      if (ok) syncActivityFiltersUrl(basePath, nextFilters, nextActive);
+      if (ok && syncUrl) syncActivityFiltersUrl(basePath, nextFilters, nextActive);
     } finally {
       setSubmitting(false);
     }

@@ -166,6 +166,12 @@ export const nl: Record<MsgKey, string> = {
   'detail.noChannelData': 'Geen gegevens in deze activiteit: {channels}',
   'compare.title': 'Vergelijken',
   'compare.pick': 'Vergelijken met…',
+  'compare.searchTitle': 'Vergelijken met een andere activiteit',
+  'compare.searchHint':
+    'Gebruik de uitgebreide zoekfilters om de activiteit te vinden waarmee je wilt vergelijken.',
+  'compare.results': 'Overeenkomende activiteiten',
+  'compare.activity': 'Activiteit',
+  'compare.select': 'Vergelijken',
   'compare.none':
     'Nog geen vergelijkbare activiteiten — activiteiten van hetzelfde type met vergelijkbare afstand (±25%) verschijnen hier na synchronisatie.',
   'compare.metric': 'Metriek',

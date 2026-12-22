@@ -166,6 +166,11 @@ export const ja: Record<MsgKey, string> = {
   'detail.noChannelData': 'このアクティビティにデータがありません: {channels}',
   'compare.title': '比較',
   'compare.pick': '…と比較',
+  'compare.searchTitle': '別のアクティビティと比較',
+  'compare.searchHint': '高度な検索フィルターで比較対象のアクティビティを探します。',
+  'compare.results': '一致するアクティビティ',
+  'compare.activity': 'アクティビティ',
+  'compare.select': '比較',
   'compare.none':
     'まだ類似のアクティビティはありません。同種で距離が近い（±25%）アクティビティは同期後にここに表示されます。',
   'compare.metric': '項目',

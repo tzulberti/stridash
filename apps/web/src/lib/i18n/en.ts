@@ -223,6 +223,12 @@ export const en = {
   'detail.noChannelData': 'No data on this activity: {channels}',
   'compare.title': 'Compare',
   'compare.pick': 'Compare with…',
+  'compare.searchTitle': 'Compare with another activity',
+  'compare.searchHint':
+    'Use the advanced search filters to find the activity you want to compare against.',
+  'compare.results': 'Matching activities',
+  'compare.activity': 'Activity',
+  'compare.select': 'Compare',
   'compare.none':
     'No similar activities yet — same-type activities with a similar distance (±25%) appear here once synced.',
   'compare.metric': 'Metric',
